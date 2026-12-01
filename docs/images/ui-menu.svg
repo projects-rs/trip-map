@@ -1,3 +1,7 @@
+<!--
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 The Trip Map authors
+-->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 790" width="400" height="790" font-family="Helvetica, Arial, sans-serif">
 <rect x="0" y="0" width="400" height="790" fill="#ffffff"/>
 <text x="200.0" y="22" text-anchor="middle" font-size="14" font-weight="bold" fill="#212529">The menu (UI-10)</text>

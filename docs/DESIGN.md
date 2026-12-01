@@ -1,8 +1,12 @@
+<!--
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 The Trip Map authors
+-->
 # Trip Map — App Design
 
 "Trip Map" is a working name.
 
-A phone-first web app that shows the sites of a trip on a real street map, with custom pins, several legends, site cards, and walking navigation. The app is not tied to any trip: each trip is a separate trip file that is shared on its own.
+A web app for phones that shows the sites of a trip on a real street map, with custom pins, several legends, site cards, and walking navigation. The app is not tied to any trip: each trip is a separate trip file that is shared on its own.
 
 Status: version 1 (basic map) is built. Everything below describes the version 2 design. All proposals and assumptions were approved by the app owner on 2026-11-15. Remaining open questions are listed in section 15. The build plan is in section 13. Group trips (section 9) are built in release C, the AI toolkit in release E, and the big-screen layout (section 4.3) last, in release F: phones come first.
 
@@ -12,12 +16,12 @@ Last updated: 2026-11-21
 
 ## 1. Goals
 
-> **Decision (2026-11-21): the trip model.** What people share is a **trip**: its sites, legends, and groups, shown on a map. All trips are public, in one Trips repository, and anyone can download any trip. A user changes a trip only locally, on their phone, and can ask for the changes to be added to the public trip; only the app owner approves. Locked (encrypted) maps are dropped. Details that only the people on a trip should see travel only inside their group (goal 12). Sections 2 to 15 are being revised to this model, section by section, in the review of 2026-11-21.
+> **Decision (2026-11-21): the trip model.** What people share is a **trip**: its sites, legends, and groups, shown on a map. All trips are public, in one Trips repository, and anyone can download any trip. A user changes a trip only locally, on their phone, and can ask for the changes to be added to the public trip; only the app owner approves. Sections 2 to 15 are being revised to this model, section by section, in the review of 2026-11-21.
 
 Trips on the map:
 
 1. Show a trip's sites on a real map with every street named.
-2. Group sites by more than one legend (for example Category and Day) and filter by them.
+2. A trip can group its sites by more than one legend, for example by Category and by Day, and the user can filter the map by any of them.
 3. Tap a site to see its details and navigate to it. Do this inside the app where possible; other navigation apps are a choice, not the default.
 4. Keep the app independent of any trip. Every trip is a JSON file. The app predefines no sites, legends, groups, or colors.
 5. Hold several trips on one phone, and switch between them. Each trip keeps its own local changes. Plan comfortably on a laptop too, and use the trip on the phone (section 4.3). The phone always comes first.
@@ -89,7 +93,8 @@ Words that are no longer used (decision of 2026-11-21): "map" for the shared fil
 | Phones | Android and iPhone |
 | Map display | Leaflet. Online: OpenStreetMap tiles. Offline: the trip's own offline map file (section 7.4) |
 | Walking routes | FOSSGIS OSRM public server, foot profile |
-| Hosting | GitHub Pages |
+| Code | TypeScript, compiled to plain JavaScript before publishing (decided 2026-11-26, section 13.7) |
+| Hosting | GitHub Pages, published by a GitHub workflow only after the app owner approves (section 12.2) |
 | Server of our own | None. Group trips use one hosted service, Firebase (section 9.5). Requests and feedback travel through the phone's share menu (section 8.6). |
 | Cost | Free |
 
@@ -378,7 +383,7 @@ The menu, in the first version:
 | Group | Start a group, invite, share my location, leave (section 9) | C |
 | Create a trip with AI, Copy request for AI | Section 8.4 | E |
 | Send feedback | Section 13.5 | A |
-| Settings | Includes Offline maps, the restore link, and About (sections 3.3, 7.4, 14.1) | A |
+| Settings | Includes Offline maps, the restore link, and About, with the notices list and the privacy notice (sections 3.3, 7.4, 14.1, 14.2) | A |
 
 Each item appears only once its release is built (section 13.3), and only where it applies.
 
@@ -788,13 +793,19 @@ A user can start a trip from scratch, from anywhere: GPS is not needed, and the 
 
 ### 8.4 Create a trip with AI
 
-Creating a trip with AI is mainly for the person who organizes a trip; the others in the group receive the result (section 9). The user does only a few simple things. All the know-how is hidden in the public AI toolkit (section 10.1), which the AI reads by itself, and the app checks the result (section 10.2).
+Any AI chat (Claude, ChatGPT, Gemini, Copilot, or another) can plan a trip for the app. The user needs no GitHub and no technical knowledge. It is mainly for the person who organizes a trip; the others in the group receive the result (section 9).
 
-**Three steps** (decided 2026-11-21):
+**How the AI knows what to make.** The app has a public web page written for AIs, the **AI toolkit** (section 10.1): it explains the trip file's format and the icons, with examples. The user never reads it; the AI reads it by itself, from its address, `projects-rs.github.io/trip-map/ai`. The app checks what the AI makes (section 10.2).
 
-1. **Ask any AI** (ChatGPT, Claude, Gemini, Copilot, or another): "Plan a trip for the Trip Map app." To make sure the AI finds the toolkit, the app has a **"Copy request for AI"** button that copies one line with the address in it: "Plan a trip for the Trip Map app: projects-rs.github.io/trip-map/ai".
-2. **Answer the AI's questions.** The toolkit tells the AI to ask the user where, when, and what they like, then to build the trip and check it. The user just chats, as with any AI. The app asks no questions of its own.
+**Three steps** (decided 2026-11-21; reworded 2026-12-01):
+
+1. In the app, tap **"Copy request for AI"**, open your AI chat, and paste. The request says: "Plan a trip for the Trip Map app: projects-rs.github.io/trip-map/ai".
+2. **Answer the AI's questions:** where, when, and what you like. The toolkit tells the AI to ask them, then to build the trip and check it. The user just chats, as with any AI; the app asks no questions of its own.
 3. **Bring the trip into the app:** copy the AI's answer and tap **"Paste trip"**, or save the AI's file and use **"Add local trip"**.
+
+**If the AI cannot open web addresses** (its web access is off, or it has none): "Copy request for AI" also offers **"Copy full instructions"**, which copies the toolkit's instructions as text, so the AI does not need to open anything.
+
+**Without the app yet.** Open `projects-rs.github.io/trip-map/ai` in any browser: the top of the page, written for people, has the request to copy and a link to get the app. Ask the AI to give the trip as a file, and save it, or copy its answer into a note: both are kept outside the browser, so nothing is lost before the app is installed (on iPhone, Safari and the installed app do not share data, section 3). After installing, open it with "Add local trip", or "Paste trip".
 
 The app finds the trip in what was pasted, checks it, adds its `uid`, and adds it as a local trip. If anything is wrong, the app says what, in plain words, with a ready "please fix" text to paste back to the AI.
 
@@ -1373,7 +1384,8 @@ Requirements:
 - **An entry point for AI coding tools** in each repository, stating what the repository is, where things are, and the working rules: changes arrive only as change requests, the checks must pass, and only the owner merges and publishes (sections 12.2, 12.3).
 - **A description of how the app is built,** for anyone changing it. This document says what the app does. That one says how.
 - **The agent does the work, the user only answers.** The toolkit's first instruction to an agent is: ask the user where, when, and what they like (and, if they want, how to group the sites: by day, by type of place, or both); then build the trip, run the checker, fix every error, and give the user the finished file. The user never needs to know the format (section 8.4).
-- The app's **"Copy request for AI"** button copies one line with the toolkit's address, for pasting into any AI chat (section 8.4).
+- The app's **"Copy request for AI"** button copies one line with the toolkit's address, for pasting into any AI chat; its **"Copy full instructions"** copies the toolkit's instructions as text, for an AI that cannot open web addresses (section 8.4).
+- **A part for people at the top of the toolkit's page** (decided 2026-12-01). A person who opens the toolkit's address in a browser, for example before installing the app, sees first, in plain words: the request to copy into an AI chat, with a Copy button, and a link to get the app (section 8.4). The rest of the page stays written for AIs.
 - **Every rule for trips, written for agents** (decided 2026-11-21). Every rule in this document about trips, pins, and legends must be followed by an AI agent that writes or changes a trip. Among them:
     - each legend entry has a color, and sites have none of their own (section 5.1);
     - a site in more than three entries of one legend gets a "+N" pin, and the agent says so (section 5.1);
@@ -1402,10 +1414,10 @@ Both ways give the same kind of trip file, checked by the same checker.
 Everything an AI agent needs to build a trip is public at one address, **`https://projects-rs.github.io/trip-map/ai/`**, served by GitHub Pages from the folder `ai/` of the `trip-map` repository. Gemini, Claude, ChatGPT, and any other AI that can read web pages can use it.
 
 ```
-trip-map/                 (repository; published at https://projects-rs.github.io/trip-map/)
-├── index.html, …         the app
+trip-map/                 (repository; the build copies the published parts to https://projects-rs.github.io/trip-map/)
+├── index.html, css/      the app's page and styles
+├── src/                  the app's code in TypeScript, compiled into js/ by the build (section 13.7)
 ├── llms.txt              a standard "for AI" pointer file at the site's root, pointing to ai/
-├── .nojekyll             makes GitHub Pages serve every file exactly as it is
 ├── icons/                the icons, used by the app (section 5.4)
 ├── ai/                   the AI toolkit
 │   ├── index.md          "Read me first": what a trip is, the steps, and links to the rest
@@ -1419,7 +1431,7 @@ trip-map/                 (repository; published at https://projects-rs.github.i
 └── docs/                 DESIGN.md and other documents for people
 ```
 
-- **Plain files.** The files are served exactly as they are, not wrapped in web pages, which is what AI agents read best.
+- **Plain files.** The files are served exactly as they are, not wrapped in web pages, which is what AI agents read best. The build copies them unchanged into the published site (section 13.7).
 - **Short entry page.** `ai/index.md` is short and links to the details, because agents sometimes read only part of a long page.
 - **One source.** The rules are written once, in the trip guide and the schema (section 10.1 above). `ai/icons.json` and the summaries in `index.md` and the skill are generated from them by the automatic checks on every merge, so they never go out of step.
 - **Stable addresses.** `ai/` is always the latest version. `ai/v2/` stays fixed for format version 2.0, so instructions given for older trips keep working (section 11.1).
@@ -1533,7 +1545,7 @@ Where everything is kept, in the App repository:
 
 | # | What | Where | Example |
 | --- | --- | --- | --- |
-| 1 | **The steps** (code), one small file per major change | `src/format/convert/` | `2-to-3.js`: converts a 2.x file to 3.0 |
+| 1 | **The steps** (code), one small file per major change | `src/format/convert/` | `2-to-3.ts`: converts a 2.x file to 3.0 |
 | 2 | **What each step means**, in plain words | The format history below (one row per version), and the same text at the top of each step's file | "3.0: each legend's `groups` renamed to `entries`" |
 | 3 | **The rules of every version**, kept forever | `schema/` | `trip-2.0.json`, `trip-3.0.json` |
 | 4 | **The tests of every step**: an old file, and the exact file it must become | `tests/format/` | `2.0-barcelona.json` → `3.0-barcelona.json` |
@@ -1605,6 +1617,10 @@ Format history:
 
 - Written as `major.minor.patch`, for example `2.1.0`.
 - Major: a redesign, or a new format major. Minor: a new feature. Patch: a fix.
+- Written in one place: `version` in `package.json` (decided 2026-11-28). The build copies it into the published app (`version.json`), where Settings shows it and updates compare it.
+- A pull request that changes the app raises the version: a patch for a fix, the minor for a feature, the major for a redesign. An automatic check fails the pull request if it changes the app without raising the version. A pull request that changes only documents or tests keeps the version.
+- **Raised by a command, never typed** (decided 2026-11-29): `npm run version:patch` or `npm run version:minor`, once per pull request, one step from `main`'s version; the skill `raising-version` gives the rules for the choice. The check also fails a pull request whose version rose by more than one step, and the build stops on an invalid number (section 13.9.4). Only the choice between patch and minor is left to the review.
+- Each published version is a release: a Git tag `v<version>` and a GitHub Release with the built app attached (section 13.7).
 - Each app release states the highest format version it reads and the icon set version it carries.
 
 ### 11.4 Icon set version
@@ -1648,7 +1664,7 @@ Decision (2026-11-21, updated 2026-11-24): two public repositories and one priva
 | 2 | Trips | `trip-db` | All public trips, one file per trip, and the registry for the trip list (below). Content under CC BY 4.0 (section 14.1). | The app owner only |
 | 3 | Test | `trip-map-test`, **private**, never published | Test trips and test data for the automated tests | The app owner; Claude |
 
-- All three use the same settings: squash merging only, and a ruleset on the main branch that requires a pull request and lets only the app owner merge (section 12.5). `trip-db` is also left out of GitHub's long-term archive ("Preserve this repository" off), so that a trip removed for privacy reasons is not kept in an archived copy (section 14.2).
+- All three use the same settings: squash merging and merge commits both allowed, so that the merger can keep a large pull request's separate commits (section 13.6), and a ruleset on the main branch that requires a pull request and lets only the app owner merge (section 12.5). `trip-db` is also left out of GitHub's long-term archive ("Preserve this repository" off), so that a trip removed for privacy reasons is not kept in an archived copy (section 14.2).
 - The app owner's access key, used by the app owner's app to open pull requests with approved trips, is limited to `trip-db`. It gives no access to the app.
 - Claude's GitHub app is installed on these three repositories only.
 - **Only the App repository and `trip-db` are published** (decided 2026-11-24). A browser keeps data per website, and every repository published by an organization shares its website (`projects-rs.github.io`), so:
@@ -1666,20 +1682,26 @@ How `trip-db` is organized:
 
 ### 12.2 Who can change the app
 
-Decision: the app has a single owner. Only the owner approves and merges changes, and only the owner publishes a new version. There are no other maintainers.
+Decision: the app has a single owner, who alone publishes a new version and controls every setting. Changes are approved and merged by the owner or by **approved members** (decided 2026-11-27; until then only the owner approved and merged):
+
+- **Approved members** are people the owner adds to `CODEOWNERS` in any of the three repositories (`trip-map`, `trip-map-test`, `trip-db`), as reviewers and approvers of pull requests. They get Write access, never admin rights.
+- **Settings are the owner's only:** the GitHub account, the organization `projects-rs`, and every repository's settings (rulesets, Pages, environments, access, secrets) are changed only by the owner. Neither approved members nor AI agents change them.
 
 | Role | Who | Can do |
 | --- | --- | --- |
-| Owner | The app's owner | Approve and merge changes, publish a new version |
+| Owner | The app's owner | Approve and merge changes, publish a new version, choose the approved members |
+| Approved member | People the owner lists in `CODEOWNERS`, per repository | Review, approve and merge changes. Cannot publish or change settings |
 | Anyone else | Any person, including advanced users and trip contributors | Propose a change as a change request. Cannot merge. |
 | AI agent (Claude) | Works for the owner | Prepares a change and opens a change request. Does not merge (section 12.4). |
 
 Rules for the app's repository:
 
 - Nothing is changed directly. Every change arrives as a change request (a GitHub pull request).
-- A change request is merged only after the owner approves it (section 12.3).
+- A change request is merged only when **both**: every automatic check has passed (the type check, the build, and the phone tests), **and** the owner or an approved member has approved it (section 12.3; decided 2026-11-28).
 - Automatic checks must pass before merging: the app's tests, and the check of the example trip and the icon set.
-- Merging is not publishing. The version that users receive is published separately, by the owner, as a deliberate step. A merged change therefore cannot reach users by accident.
+- **Merging publishes, but not to everyone** (decided 2026-11-28). A merged change is published at once as the newest version, but only phones with "Try new versions first" are offered it. Every other phone gets it only when the owner marks it ready for everyone, after trying it on real phones (section 13.2). A merged change therefore cannot reach all users by accident.
+- **How publishing works** (decided 2026-11-28, section 13.7): after each merge into main, a GitHub workflow compiles the app, runs the phone tests on that exact build, publishes it, and marks the release: a tag such as `v0.1.0` and a GitHub Release with the built app attached. The approval happened on the pull request, so the workflow does not wait. The owner's later step is "ready for everyone".
+- **The owner's bypass:** while there are no approved members, the owner merges pull requests that appear under the owner's own name (Claude's included) with the ruleset's bypass, which skips the checks and the approval. Once there is at least one approved member, the bypass is removed, so the rule above holds for everyone.
 
 ### 12.3 Access control
 
@@ -1687,7 +1709,8 @@ Access is controlled in two places: GitHub's own settings on each repository, an
 
 | Who | App repository | Trips repository (`trip-db`) |
 | --- | --- | --- |
-| App owner | Approve, merge, publish | The only one who merges: approves update requests and new trip requests (section 8.6), and hides or removes a trip that breaks the rules |
+| App owner | Approve, merge, publish | Merges: approves update requests and new trip requests (section 8.6), and hides or removes a trip that breaks the rules |
+| Approved member (listed in `CODEOWNERS`) | Approve and merge; cannot publish | Approve and merge update requests and new trip requests |
 | Contributor (advanced user) | Propose (pull request) | Propose (pull request); the automatic checks must pass |
 | Simple user | Report a problem from the app | Download trips; send update requests and new trip requests from the app (section 8.6); "Report this trip" |
 | Claude | Prepare changes and propose (pull request). Review. | Run the checks, prepare example trips, and propose |
@@ -1695,11 +1718,11 @@ Access is controlled in two places: GitHub's own settings on each repository, an
 Settings on GitHub:
 
 - **Merging needs the app owner's approval** (decided 2026-11-24), in the App repository and in `trip-db`:
-    - A `CODEOWNERS` file names the app owner as the owner of every file (`* @sheferreuven`).
+    - A `CODEOWNERS` file names who may approve every file: the app owner (`* @sheferreuven`), and the approved members the owner adds to the same line.
     - The `Protect-main` ruleset requires a pull request, **one approval**, **review from a code owner**, and **approval of the most recent push**, so nothing can be changed after the approval. Later, the required checks are added to it. Direct changes, deletions, and force-pushes are blocked. "Restrict updates" is not used.
-    - Others may get Write access: they push their own branches and open pull requests, but nothing is merged without the app owner's approval.
+    - Others may get Write access: they push their own branches and open pull requests, but nothing is merged without the approval of the app owner or an approved member.
     - **The app owner's own pull requests**, including Claude's, which GitHub shows under the app owner's account because Claude works through the app owner's GitHub connection: GitHub does not let anyone approve their own pull request, so the app owner is on the ruleset's bypass list, "For pull requests only", and merges them with "bypass rules" after reviewing them the same way.
-- **Test repository:** private; deletions and force-pushes are blocked. Nothing in it is ever published.
+- **Test repository:** private; deletions and force-pushes are blocked. Nothing in it is ever published. Like the other two, it has a `CODEOWNERS` file and the same `Protect-main` approval rules, so its changes are approved by the owner or an approved member (decided 2026-11-27).
 - **Trips repository:** the same approval rules. Contributors send pull requests from their own copy. The automatic checks must pass: the trip checker, the personal-data check, an unchanged `uid`, and a revision that goes up by one. The owner then reviews and merges every pull request; nothing is merged automatically.
 - **Access keys and tokens** are limited to the one repository they are for, and to the permissions they need.
 - **The owner's GitHub account** uses two-step sign-in, with recovery codes kept safe.
@@ -1708,7 +1731,7 @@ Settings on GitHub:
 
 - Claude is connected through the Claude GitHub App, installed on the organization with access to the selected repositories only (today `trip-map`, `trip-map-test`, and `trip-db`). Its commits carry a "Co-Authored-By: Claude" line, and its pull requests say they were made with Claude, so its work is always recognizable.
 - Claude can prepare changes on a branch, open pull requests, review pull requests, run the trip checks and the adaptation tool, and answer questions about the code.
-- Claude cannot merge into the App repository's main branch or publish. The branch rule in section 12.3 lets only the owner update main.
+- Claude cannot merge into the App repository's main branch or publish. The branch rule in section 12.3 lets only the owner or an approved member merge, and only the publish workflow, after a merge into main, publishes (section 12.2).
 - Claude has no access to account, organization or repository settings, and no keys or tokens.
 - Emergency stop: uninstalling the Claude GitHub App in the organization's settings removes all of Claude's access at once.
 - Claude is not a maintainer. It works for the owner, and the owner decides.
@@ -1721,7 +1744,7 @@ The setup steps, with every setting and its reason, are in the separate "Trip Ma
 | --- | --- |
 | Owner's account | A personal GitHub account on the owner's private email, used only on the owner's private laptop and phone, with nothing connecting it to work. Two-step sign-in with an authenticator app; recovery codes printed. |
 | Organization | `projects-rs`, on the GitHub Team plan, owned by that account. Membership private, two-step sign-in required, members cannot create, delete or change the visibility of repositories, only GitHub's own and our own Actions may run. |
-| App repository | `projects-rs/trip-map`, public, MIT. Ruleset `Protect main` (section 12.3). Squash merging only. Published at `https://projects-rs.github.io/trip-map/`. |
+| App repository | `projects-rs/trip-map`, public, MIT. Ruleset `Protect main` (section 12.3). Squash merging and merge commits allowed (**to change**, decided 2026-11-27: Settings → General → Pull Requests → tick "Allow merge commits"). Published at `https://projects-rs.github.io/trip-map/`. **To change** (decided 2026-11-26, updated 2026-11-28): Settings → Pages → Source: "GitHub Actions"; Settings → Environments → `github-pages` → "Deployment branches": `main` only, and no "Required reviewers" (publishing follows the merge); ruleset `Protect-main` → "Require status checks to pass": "Type check, build, and phone tests" (section 13.7). |
 | Test repository | `projects-rs/trip-map-test`. Ruleset `Protect test`. **To change** (decided 2026-11-24): made private, and GitHub Pages turned off for it, so the test address is no longer published. |
 | Claude | Claude GitHub App on `projects-rs`, only the selected repositories (`trip-map`, `trip-map-test`, and `trip-db`). Claude never gets access to the Firebase project. |
 | Trips repository | `projects-rs/trip-db`, public, CC BY 4.0 (section 12.1): planned on 2026-11-21, created by the owner with the same settings as `trip-map`, "Preserve this repository" off, and added to the Claude GitHub App. |
@@ -1750,12 +1773,12 @@ Decided 2026-11-24: there is no published test version. New code is tried by aut
 1. Claude builds the step and opens a change request in the App repository.
 2. The automated tests run on GitHub (section 13.4), including the **phone tests**: the app runs in simulated phone browsers (Chrome as on Android, Safari's engine as on iPhone), with touch, a phone-sized screen, and a fake GPS position. Screenshots of every screen are attached to the change request. All tests must pass.
 3. The app owner reviews the change and the screenshots, and merges.
-4. The app owner publishes the version (section 12.2). Only phones with "Try new versions first" are offered it (section 3.2); the app saves an automatic backup before updating.
+4. The merge publishes the version (section 12.2): GitHub builds it, runs the phone tests again on that exact build, publishes it, and marks the release (a tag and a GitHub Release). Only phones with "Try new versions first" are offered it (section 3.2); the app saves an automatic backup before updating.
 5. The app owner, and testers where useful, try it on their phones, using the step's "Try on the phone" list with the Haifa and Caesarea test trips (step 0b), including real walks where the step needs them.
 6. Problems are reported to Claude, with a screenshot where possible, and fixed in a new change request.
 7. When it works, the app owner marks the version ready, and every other phone is offered it.
 
-A step is done when its automated tests pass, it works in the real app on both an Android phone and an iPhone, and this document is updated where the step changed a decision.
+A step is done when its automated tests pass, it works in the real app on a real phone (for now one tester on one phone, Android or iPhone; the owner raises this as the team grows, section 13.9.9), and this document is updated where the step changed a decision.
 
 ### 13.3 Steps
 
@@ -1784,7 +1807,7 @@ Enough to use on the trip: the Barcelona trip added from a trip file saved on th
 | --- | --- | --- | --- |
 | 5a. Offline maps | The offline region catalog with a Barcelona region built by the automatic check, choosing the area with km² and MB, at most 2 areas on the phone, "Download map for offline use", the offline map display, Settings → Offline maps, the direction and distance to a site without a connection (section 7.4) | In airplane mode, the Barcelona trip shows streets and street names everywhere in its area, all pins and cards, and the blue dot. | 12. Region catalog and choosing the area; 13. Download and offline display, Settings → Offline maps; 14 (shared with step 7). Direction and distance offline |
 | 5. My trips and local sites | Several trips and switching between them, each trip's saved view, the data protections of section 3.3 (persistent storage, restore link, one-tap backup locked with the backup password, recovery after a wipe), Add site, search (section 8.5), local sites, local legends and legend entries, "Save trip to phone" with its warning (section 14.2), "Make a copy", "Add local trip" with "Replace, keep both, or cancel?" (section 3.4) | Searching "Sagrada Família" in Add site fills in its name, address, and location. A search of the user's own trip finds its sites. | 15. Several trips and saved views; 16. Data protections and the backup; 17. Add site and search; 18. Local sites and legends; 19. "Save trip to phone", "Make a copy", "Add local trip" choices |
-| 7. Feedback and field test | Settings → About with the notices list. "Send feedback" in its first form: a prepared message through the phone's share menu, with its warning (sections 13.5, 14.2). A walk-through of the whole app. | "Send feedback" reaches the app owner. The app owner walks a route in their own city with the app, on both phone types. | 14 (shared with step 5a). Settings → About and "Send feedback" |
+| 7. Feedback and field test | Settings → About with the notices list and the privacy notice (section 14.2). "Send feedback" in its first form: a prepared message through the phone's share menu, with its warning (sections 13.5, 14.2). A walk-through of the whole app. | "Send feedback" reaches the app owner. The app owner walks a route in their own city with the app, on both phone types. | 14 (shared with step 5a). Settings → About and "Send feedback" |
 
 Not in release A: in-app turn-by-turn navigation (release B), update and new trip requests, error reports, contributed public trips, "Create a trip with AI", the full AI toolkit, and group trips.
 
@@ -1856,10 +1879,11 @@ Rough effort for releases C to F together: about four to five weeks, mostly set 
 - Tests never write to `trip-db`: the checker's tests use test trips kept with the tests.
 - Firebase tests run only against the Firebase emulator, a local copy on the test machine, never against the real Firebase project.
 - There is no published test version: new versions are tried in the real app by phones with "Try new versions first", after an automatic backup (sections 3.2 and 13.2).
+- A phone test also fails if the page throws an error during it, even when the screen looks right, so a hidden error is never missed (decided 2026-11-28).
 
 How the rule is enforced:
 
-- **A skill, `writing-tests`**, kept in the App repository (`.claude/skills/writing-tests/SKILL.md`), which Claude loads before writing or changing any test. It holds this rule, the description block of section 13.4.1, the "interface tests, not obvious unit tests" rule, and examples.
+- **A skill, `writing-tests`**, kept in the App repository (`.claude/skills/writing-tests/SKILL.md`), which Claude loads before writing or changing any test. It holds this rule, the description block of section 13.4.1, the "interface tests, not obvious unit tests" rule, the bad-input tests, and examples.
 - **Automatic checks** on every pull request, as required checks:
     - The test workflows run with read-only permission to the repository (`permissions: contents: read`) and without any publishing key or Firebase key, so a test could not write, merge, or publish even by mistake.
     - A scan of the test files fails if one contains the real app's address, the real Firebase project's name, or `trip-db`'s address for writing.
@@ -1868,6 +1892,7 @@ How the rule is enforced:
 Automated tests run on every change request and must pass before merging:
 
 - **Interface tests, not obvious unit tests** (decided 2026-11-23). Tests check the interfaces (the APIs): the public functions of each module and, above all, the calls between modules, such as "storage → merging → Firebase" or "trip file → converter → checker". Tests that only repeat what the code plainly does (for example "setting a field sets the field") are not written: they multiply, are hard to maintain, and do not help reviewers. A small internal function gets its own test only when it is easy to get subtly wrong: opening hours (time zones, daylight saving time, hours past midnight, closed dates), pie-chart segments, the icon set version rules, and locking and unlocking group data (section 9.5).
+- **Bad-input tests** (decided 2026-11-30). Every function, class, or object that receives data from outside its own module (a trip file, a user's text, a link, a GPS position, a message, a library's callback, a file a build tool reads) is also tested with wrong, unusual, and forbidden inputs: wrong type; missing, empty, `null`, or `undefined`; too long or too large; out of range (negative, zero, `NaN`, `Infinity`, a position outside the map); HTML or script in text; unusual text (right-to-left, emoji, zero-width and control characters); duplicates; and calls in the wrong order or twice (stopping before starting, starting twice). These tests call the code directly, in Node with Playwright's test runner and no page, and run once, not once per phone. The expected result is a clear refusal or a safe default: never a crash, a hang, or outside text shown as HTML. Each pull request adds them for the code it adds; when the input is an attack, the description block also fills **Threat** and **Hazard** (section 13.4.1). Reason: code is usually tested only with the inputs its author expected, and the inputs nobody expected are where bugs and attacks come from.
 - **Browser tests** that walk through the main screens at phone size first, and, from release F, also at laptop size, in both Chrome's engine and Safari's engine: open a trip, switch legends, filter, open a card, add a site, save the trip to the phone.
 - **Trip checks:** the example trips and the icon set file are checked with every change.
 - **Phone tests** (section 13.2): every flow runs in simulated Android and iPhone browsers on GitHub, with touch, a phone-sized screen, and a fake GPS position, using Playwright; screenshots of every screen are attached to the change request.
@@ -1978,11 +2003,46 @@ Every part of the project is documented, so that the app owner, testers, contrib
 
 Comments in the code:
 
-- Every code file starts with the license notice (section 14.1), and a short comment that says what the file is for.
-- Every function has a short description of what it does, what it receives, and what it returns. JavaScript uses the standard JSDoc form, which editors and AI tools can read.
+- Every code file starts with the license notice (section 14.1; every document and drawing too), and a short comment that says what the file is for.
+- A function has a short description, in the standard `/** … */` documentation comment form (TSDoc) that editors and AI tools can read, when it tells the reader something its name and types do not: why it exists, the rule it follows, a side effect, a unit, or a case it treats specially. A description that only repeats the name is left out. The types themselves are part of the TypeScript code (section 13.7). The build does not check descriptions; the review asks for one where it is missing (decided 2026-11-30: a description written only to pass a check says nothing).
 - Where the code follows a rule from this document, the comment names the section, for example "Pie-chart pins, DESIGN.md section 5.1".
 - Comments explain why, not only what, wherever a choice is not obvious.
 - The automated checks warn when a function has no description.
+
+Design documents (decided 2026-11-27):
+
+- The design may be split into several documents as the project grows, each linked from this document's table of contents.
+- Every drawing, flow chart, or diagram is in a text format, such as Mermaid or SVG, so it is reviewed and changed like code. A drawing is used where it makes a complex flow or design simpler than words.
+
+Reviews (decided 2026-11-27; the process is in `docs/reviews/README.md`):
+
+- Before review, every pull request gets a **review guide**, prepared with the skill `preparing-review-guide`: a change index linking every changed file and function to its explanation, what to read and in which order, open decisions and owner's settings at the top, a code map, line-by-line notes for the important files, the behavior, decisions, rules check, tests, and review questions. It is a local file, `review-guides/pr-<number>-review-guide.md`, never committed, built as soon as the pull request is pushed; the author tells the reviewer it exists, and keeps it in sync with every new push.
+- The basics are explained once, in `docs/reviews/background.md` (TypeScript next to C++, the browser and the phone, events, classes, HTML and CSS, performance, the build, the tests, Leaflet), and linked as each reviewer needs.
+- The guide is temporary (decided 2026-11-28): decisions taken during review go into this document, `docs/ARCHITECTURE.md`, or `background.md` by their own commits during the review, never copied from the guide; before merging, open points become issues, a short summary of the guide (at most about 60 lines) is posted as a comment on the pull request, and the local file is deleted.
+- **Sensitive pull requests: security, privacy, and rights** (decided 2026-11-30). A pull request that matches a row below is sensitive. The reviewer is alerted before reading any code: the review guide and the pull request description start with a ⚠️ alert naming each hazard (security, privacy, or rights), what in the change raises it, and why; and in the guide's change index, every file that raises a real hazard is marked with it: something the change can do by itself that sends or exposes a user's data, writes to or publishes from the repository, lets outside text run as code, or breaks a license if something is missing, and that the pull request does not already handle; each with a suggested fix in red. A known, low risk that comes with how something works, and only needs to be written down, is marked in orange as "documentation needed" instead, so the reviewer is not alarmed for nothing (skill `preparing-review-guide`). The table below decides which pull requests get the alert and the independent review; the marks per file name only the real hazards. A read-only check on GitHub that shows the same warning on the pull request's checks, with no write permission, is planned for the pull request after PR #4; it can match paths, while a hazard that depends on what the code does is flagged by the author. Such a pull request is also reviewed, before the human review, by a separate agent session that did not write it, with the skill `reviewing-security`: it reads only section 14 (rights, privacy, security), the rules of `AGENTS.md`, and the change, and writes its findings to a local file that the author answers before the human review. Reason: the author of a change is the one most likely to miss its holes, and a reviewer who is not warned reads a workflow, a new library, or code that handles a location as quickly as a document.
+
+  | Hazard | The change touches | Why |
+  | --- | --- | --- |
+  | Security | `.github/` | The workflows, their permissions, and who approves |
+  | Security | `tools/` | What is built and published |
+  | Security, rights | `package.json`, `package-lock.json` | Outside code that reaches the phone or runs in the build, and its license |
+  | Security | `index.html` | What the page loads, and its security policy |
+  | Security | Code in `src/` that reads outside data: trip files, links, messages, anything a user pastes | Outside text is shown only as plain text (section 14.3) |
+  | Security | `SECURITY.md`, and the "Never" list of `AGENTS.md` | The security rules themselves |
+  | Privacy | Code that reads the location, stores data on the phone, sends anything off it, or writes logs and error reports | What is kept, where, for how long, and who can see it (section 14.2) |
+  | Privacy | Trip data or examples with real names, addresses, or locations | Personal data in the repository (sections 13.4 and 13.5.1: tests use fake data only) |
+  | Rights | A new library, font, icon, image, or map data; `NOTICES.md`; `icons/` | Its license, and the credit it requires (section 14.1) |
+  | Rights | Text, code, or data copied from elsewhere: another project, a website, a guidebook, Google Maps | Copying without a license is forbidden (section 14.1) |
+  | Rights | `LICENSE`, `AUTHORS`, the license notice | The app's own license and who owns it (section 14.1) |
+
+
+Pull requests and commits (decided 2026-11-27; the working rules are in `AGENTS.md`, and the setup and step-by-step workflow for contributors in `CONTRIBUTING.md`, which a pull request that changes the setup keeps in sync):
+
+- Each pull request comes from its own branch, named by who pushes it (decided 2026-11-28): `dev/<first.last>/<descriptive_info>` for a person (`dev/reuven.shefer/first_basic_app`), `dev/<agent>/<descriptive_info>` for an agent working alone (`dev/claude/legend_panel`); lowercase, words joined by `_`. A person working with an agent on their own computer commits and pushes, so the branch carries the person's name; the commits name the agent as co-author. Nothing is committed to `main` directly.
+- Each pull request holds one feature or theme, defined in advance in section 13.3 and meeting a concrete need of the app, and is described in a design document that it keeps in sync with the code.
+- **The code and the documents always agree** (decided 2026-11-30). Every change, to code or to a document, is cross-checked against all the others: the code, this design, `docs/ARCHITECTURE.md`, `AGENTS.md`, the skills, `CONTRIBUTING.md`, `README.md`, and any plan or specification added later. Every name, rule, file, and number the change touches is searched for in all of them, and each place that no longer agrees is updated in the same pull request. When two disagree and the right one is not clear, the owner decides. The pull request description lists the files that were cross-checked. Reason: a rule written in several places drifts apart unless every change checks them all, and an AI tool follows whichever copy it reads first.
+- At most 300 to 500 lines of code per pull request. When a change needs more, the author asks the owner first (decided 2026-11-28), and the owner chooses: commits, each one concrete piece (an idea, a class, or a module) with working code, whose squashing the merger decides; several pull requests; or a longer pull request this time.
+- Every pull request and commit has a message that states its content clearly. Every pull request's description lists the main changes, each touched file and why, the files cross-checked for agreement, the design sections behind it, how it was tested, and anything it leaves open.
 
 #### Everything the app relies on
 
@@ -2014,6 +2074,131 @@ Rules:
 - Nothing is added to this list without a reason, and every item has a known license or terms of use.
 - Each online service has a known fallback, so that the app is not stuck if a free service changes its terms. For example, another map image provider, or running a routing server of one's own.
 
+### 13.7 Code, build, and publishing (decided 2026-11-26)
+
+- **TypeScript.** The app is written in TypeScript (`src/`), JavaScript with types written as part of the language, close to C++: `let timer: number | undefined`, `private mode: Mode`, `function f(id: string): HTMLElement`. The compiler checks every type before anything runs, with strict settings (the compiler's "-Wall -Werror"), including every call into Leaflet, through Leaflet's published type descriptions. Chosen over plain JavaScript with types in comments (JSDoc), whose comments that act as casts were found hard to read in the review of the first pull request. Type casts and `any`, which would let code bypass the compiler's checks, are forbidden, and ESLint, the standard checker for TypeScript, finds them as part of the build (decided 2026-11-28).
+- **The build.** `npm run build` type checks `src/`, packs it with its libraries (esbuild, each library from its official npm package at an exact version) into `site/js/`, and assembles the folder `site/`: the page, the styles, the packed code, and each library's license. `site/` is exactly what the phone downloads. It is never stored in the repository; the build makes it again each time. Its stages are in section 13.9.
+- **Leaflet through one gateway** (decided 2026-11-26; updated 2026-11-30). Only `src/leaflet.ts` imports Leaflet, from its npm package, and exports it; the build (esbuild) packs it into the app's own file. Every other file writes `import { L } from "./leaflet.ts"`, and the compiler refuses a global `L` anywhere. Every Leaflet call the app makes is listed with its place in the [Leaflet 1.9.4 API reference](https://leafletjs.com/reference.html) in `docs/ARCHITECTURE.md`, "Leaflet API". **Planned after the Barcelona trip:** move to Leaflet 2.0; only `src/leaflet.ts` and the calls whose API changed need updating.
+- **Libraries** come from their official npm packages, at the exact versions in `package.json` and `package-lock.json`, and are packed by the build into the app's own files, never edited, and never loaded from another website while the app runs.
+- **A bundler: esbuild** (decided 2026-11-30). esbuild, a tool like a linker, follows the app's imports from `src/main.ts` and writes one JavaScript file and one CSS file into `site/js/`, with Leaflet, its styles, and its images inside, and a source map that leads back to our original files. Our own code is not minified, so the published file stays readable. It replaces copying each library's files and checking its version by our own code (`tools/libraries.ts`, removed), which grew with every library; with esbuild, a new library is `npm install` and an `import`. The phone downloads the same amount (about 49 KB compressed, against 46 KB before); after an app update it downloads Leaflet again with it, about 42 KB, accepted rather than a second build entry. The skill `adding-libraries` gives the steps; `NOTICES.md` lists them.
+- **Versions: one source, and updates by pull request** (decided 2026-11-27). A library's version is written only in `package.json`, and `package-lock.json` holds the exact files with their checksums; `npm ci` installs exactly those, and stops if one differs (decided 2026-11-30). Nothing else repeats a version, so a Dependabot update changes these two files only. The version is the latest stable release: Leaflet 1.9.4 (May 2023); Leaflet 2.0 is still in beta (2.0.0-beta.5, November 2026). GitHub's Dependabot proposes newer stable versions of the packages and of the GitHub actions once a week, as pull requests that go through the tests and the owner's review; it never proposes betas or versions younger than 14 days, and never merges. **No automatic update changes an API** (decided 2026-11-30): Dependabot never proposes a major version of any package, and for a library the phone runs (Leaflet and `@types/leaflet`) only patches, the bug and security fixes. A minor adds to a library's API and a major breaks it, so either comes only as a planned pull request with its own design, such as the move to Leaflet 2.0. Because such versions are never proposed automatically, the agent looks for them (`npm outdated`) whenever it works with a library, and offers one to the owner when it may be worth its API changes: better performance or battery use, or a security fix. The offer says what the version brings, what it breaks and which of our files would change, and recommends move, plan, or wait; the owner decides (decided 2026-11-30; skill `adding-libraries`). A version the owner refused or postponed is noted, with the date, in the pull request description, and offered again no sooner than one week later, unless a security fix makes it urgent. The tools never reach the phone, and a break in one only fails the build, so their minor updates are still proposed.
+- **Publishing on merge (option A; decided 2026-11-26, updated 2026-11-28).** A GitHub workflow (`.github/workflows/publish.yml`) runs after each merge into main. Its `build` job compiles the site and runs the phone tests on that exact build; its `publish` job, the only part of the pipeline that can publish, deploys it to GitHub Pages; its `release` job, the only part that can write to the repository, marks the release. There is no extra approval: the merge itself required passing checks and a CODEOWNERS approval (section 12.2), and phones get the new version only through "Try new versions first" until the owner marks it ready (section 13.2). Chosen over committing the compiled files into the repository (option B): the repository holds only what people write.
+- **Releases** (decided 2026-11-28). Each publish of a new app version is marked by a Git tag `v<version>` and a GitHub Release, with the release notes taken from the merged pull request and the built `site/` attached as a zip: a permanent copy of exactly what the phones received, since GitHub Pages keeps only the latest. Going back to an earlier release means publishing that tag again (the publish workflow's "Run workflow" button, choosing the tag). A merge that does not change the app (documents only) publishes nothing new and makes no release.
+- **Code style, checked by the build** (decided 2026-11-28). `npm run build` runs, before the compiler (section 13.9.2; updated 2026-11-29), ESLint (`eslint.config.js`: typescript-eslint's recommended checks plus size, naming, type, and safety rules), Prettier's check (lines at most 120 characters), and `tools/check-headers.ts` (the license notice in every file we write, section 14.1; updated 2026-11-30), and stops on any break, on a laptop and on every pull request. The rules and their limits are listed in `AGENTS.md`, "Code style"; a rule is broken only with the owner's approval, marked in the code. Chosen as the JavaScript counterpart of Python's PEP 8 with `black` and `flake8`: written rules, an automatic formatter, and a checker.
+- **Source maps** are published with the code, so that the browser's developer tools show the TypeScript, not the compiled code, when debugging on a phone.
+
+### 13.8 Performance (decided 2026-11-28)
+
+The phone has two budgets: time and battery. The app's code runs in short steps between the browser's screen redraws, about 16 ms each at 60 redraws a second; past about 100 ms a tap feels slow (explained in `docs/reviews/background.md`, section 7). The battery is spent mostly by the screen, GPS, and work done while nobody looks.
+
+- **Event handlers are short.** A tap, a GPS position, or a map move finishes in a few milliseconds. Heavy work moves out of the handler (`setTimeout`, `requestAnimationFrame`, or a Web Worker), as a Linux interrupt handler defers to a bottom half.
+- **No repeated work on frequent events.** The app reacts to the end of a map move (`moveend`), not to every step of it, and never to every finger movement.
+- **Battery:** no polling; GPS runs only while the user asked for it ("My location", navigation); work stops while the app is hidden (`visibilitychange`). Navigation adds its own measures (section 7.3.1).
+- **No heavy logging** in handlers that run often.
+- **Every optimization is a design decision:** a new optimization, or a rule that trades speed or battery for something else, is written here with its reason, and as a rule in `AGENTS.md`, in the same pull request.
+- **Readable code, unless speed or memory need otherwise** (decided 2026-12-01). Code is written plainly: one step per line, plain loops instead of chains of `filter`, `map`, and `flatMap` (a loop's condition may join a few short, simple tests), and a condition with several parts split into named values or separate `if`s. A short, well-known shortcut that does one thing is fine; several packed into one line are not. Regular expressions stay compact, with one comment saying what they find. Where the plain form would be slower or use more memory, the faster form is kept, with a short comment saying what it does and why. Reason: the code is reviewed line by line by people who are not JavaScript experts, and most of it runs rarely, so plain code costs nothing measurable; where it would cost, the phone's budgets above come first. The rules are in `AGENTS.md`, "How the code is written", "Readable code".
+
+### 13.9 The site build (decided 2026-11-29)
+
+The site build turns the repository into `site/`, the exact folder the phone downloads. It runs on a person's computer (`npm run build`, or `npm test`, which also runs the phone tests), on GitHub for every pull request and every new commit on it, and on GitHub after each merge into `main`, before publishing. It runs the same way everywhere: the stages and their order are written once, in `package.json`. Before it, `npm ci` puts the exact files listed in `package-lock.json`, at the versions of `package.json`, into `node_modules/`. Each stage stops the build on the first failure, so a site is never published half-built or unchecked.
+
+| When | Where | Started by | Then |
+| --- | --- | --- | --- |
+| A person wants to build or try the app | Their computer | The person: `npm run build` or `npm test` | `npm run serve` shows the site at `http://localhost:8000/` |
+| A pull request is opened, or a commit is pushed to it | GitHub, `tests.yml` | GitHub | The result shows on the pull request; a red check blocks the merge |
+| A pull request is merged into `main` | GitHub, `publish.yml` | GitHub | The tested site is published to GitHub Pages; a new version becomes a release (section 13.7) |
+| An earlier release must be put back, for example when the newest has a bad bug | GitHub, `publish.yml` | The owner: Actions → Publish → Run workflow, choosing the release's tag | That tag's own build runs and is published, until the next merge publishes `main` again |
+
+```mermaid
+flowchart LR
+  subgraph B["npm run build"]
+    S1[1 Clean] --> S2[2 Check our source code] --> S3[3 Check the libraries] --> S4[4 Check the app's version]
+    S4 --> S5[5 Type check and pack] --> S6[6 Assemble] --> S7[7 Check the site's references]
+  end
+  S7 --> S8[8 Simulated phone tests] --> P[Merge and publish] --> S9[9 Real-phone tests, by testers]
+```
+
+| # | Stage | What it does | Works on | Outside tool | Our files | How it is started |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | [Clean](#1391-clean) | Deletes `site/` | `site/` | | `tools/clean-site.ts` | `npm run build` |
+| 2 | [Check our source code](#1392-check-our-source-code) | Style and safety rules; the license notice | The repository | ESLint, Prettier | `tools/check-headers.ts`, `eslint.config.js`, `.prettierrc.json` | `npm run build` |
+| 3 | [Check the libraries](#1393-check-the-libraries) | Every package in `package-lock.json` comes from npm's registry, with a checksum | The repository (`package-lock.json`) | | `tools/check-lockfile.ts` | `npm run build` |
+| 4 | [Check the app's version](#1394-check-the-apps-version) | `version` in `package.json` is a valid number | The repository (`package.json`, the git history) | | `tools/check-version.ts` | `npm run build` |
+| 5 | [Compile](#1395-compile) | Type check, then pack the app and its libraries into `site/js/` | The repository → `site/js/` | `tsc`, esbuild | `tsconfig.json`; the `bundle` line in `package.json` | `npm run build` |
+| 6 | [Assemble](#1396-assemble) | A plain copy of the page, our styles, and each library's license into `site/`; writes `site/version.json` | The repository → `site/` | | `tools/assemble-site.ts` | `npm run build` |
+| 7 | [Check the site's references](#1397-check-the-sites-references) | Every file the site's files refer to exists in `site/` | `site/` only | | `tools/check-references.ts` | `npm run build` |
+| 8 | [Simulated phone tests](#1398-simulated-phone-tests) | The app in a simulated Android phone and iPhone | `site/`, served by `tools/serve-site.ts` | Playwright | `tests/`, `playwright.config.ts`, `tools/serve-site.ts` | GitHub: `npx playwright test`; a computer: `npm test` |
+| 9 | [Real-phone tests, by testers](#1399-real-phone-tests-by-testers) | A tester tries the new version on a real phone | The published site | | | People, after each merge that publishes a new version |
+
+Stages 1 to 7 are `npm run build`, and `npm test` runs 1 to 8. Stages 2 to 4 check every input before anything is built; stages 7 and 8 check the result. Every command runs from the repository's root folder, the one holding `package.json`, so `site/` is always that folder's `site/`. `tools/`, `tests/`, and the outside tools run only where the build runs (a computer, or GitHub); none of them reaches the phone, which gets only `site/`.
+
+#### 13.9.1 Clean
+
+Deletes `site/`, so every build starts from nothing and no file of an earlier build (the packed code of an earlier version, a file no longer used) can stay and be published. It touches nothing else. It is our own small tool, using Node's `rmSync`, rather than a shell command, which differs between Windows and Linux, or an outside package. On GitHub `site/` does not exist yet, since each run starts on a fresh machine; the stage matters on a person's computer. Users never see it: they download from GitHub Pages, which changes only in the `publish` job, all at once.
+
+#### 13.9.2 Check our source code
+
+Checks that our own code follows the rules in `AGENTS.md`, "Code style", before anything is built. It only reads, and stops on any broken rule, naming the file, line, and rule.
+
+| Check | Run by | On |
+| --- | --- | --- |
+| Code rules: no casts or `any`, sizes, names, safety | ESLint, with `eslint.config.js` | Every `.ts` file |
+| Layout: lines at most 120 characters, as `npm run format` makes them | Prettier, with `.prettierrc.json` | `.ts` files, `eslint.config.js`, `css/`, `index.html` |
+| The license notice: the license line, then the copyright line | `tools/check-headers.ts` | Every file we write, as git lists it: code, pages, styles, settings, drawings, documents (section 14.1) |
+
+It covers `tools/` and `tests/` too: they never reach the site, but they are our code.
+
+#### 13.9.3 Check the libraries
+
+Checks that every package npm installs is the one approved (updated 2026-11-30). The approval is `package-lock.json`: every package's exact version and the SHA-512 checksum of its files, committed and changed only with `package.json` (section 14.3). `npm ci`, before the build, installs exactly those files and stops if one differs, so the version check needs no code of ours. This stage, `tools/check-lockfile.ts`, checks the lock file itself: every package comes from `https://registry.npmjs.org/`, over https, with a checksum, so a pull request cannot point a package at another copy in a long file reviewers rarely read.
+
+A new library needs no change here: `npm install <package>@<version> --save-exact` adds it to both files (skill `adding-libraries`).
+
+#### 13.9.4 Check the app's version
+
+Checks that `version` in `package.json`, the app's own version (section 11.3), is a valid number: three whole numbers separated by dots, such as `0.1.0`. It stops on a missing version, `0.1`, `v0.1.0`, or `0.1.0-beta`, because the phone's update check compares the number and the release tag is made from it. It is part of `tools/check-version.ts`, which owns everything about the app's version; on pull requests the same tool also checks that the version was raised by exactly one step from `main`.
+
+This is the safety net. The version is never typed: it is raised with `npm run version:patch` or `npm run version:minor`, which use npm's own `npm version` without making a tag (the `release` job tags after the merge). The skill `raising-version` gives agents the rules for the choice:
+
+1. Only documents, tests, or workflows changed: the version stays.
+2. The app changed: **major** for a redesign or trip files that old versions cannot read (ask the owner first); **minor** when the user can see or do something new; **patch** for anything else (a fix, a library update, a build change).
+3. Once per pull request, counted from `main`'s version.
+4. When unsure between two, the higher, said in the pull request's description.
+
+No tool can tell a fix from a feature, so the review checks that choice. A wrong choice still gives a valid, higher number, so phones are still offered the version.
+
+#### 13.9.5 Compile
+
+Two steps (updated 2026-11-30). First the TypeScript compiler, `tsc`, checks every file in `src/` with the strict settings in `tsconfig.json` (section 13.7), and Leaflet's type descriptions (`@types/leaflet`) for every call into Leaflet; it writes nothing, and stops on any type error. Then esbuild (`npm run bundle`) follows the imports from `src/main.ts` and writes `site/js/main.js` and `site/js/main.css`, with Leaflet, its styles, and its images (`site/js/images/`) inside, and a source map for each, keeping our code unminified and each library's license comments. A failed type check stops the build before esbuild runs, so `site/js/` never holds code that did not pass.
+
+#### 13.9.6 Assemble
+
+A plain copy, with no checks of its own: `index.html` and `css/` into `site/`, and the license of each library packed into the app into `site/licenses/<package>.txt`, as its license requires (Leaflet's BSD-2-Clause). The list of licenses is in `tools/assemble-site.ts`, one line per library. Every copied file is byte for byte its source. It then writes `site/version.json` with the app's version. It replaces `tools/build-site.ts`, which mixed checking and copying.
+
+#### 13.9.7 Check the site's references
+
+Checks the finished `site/` like an installed package: every file it refers to must be in it. It follows the references written in the site's own files, so it grows with the app and needs no list to keep up to date:
+
+| In | It follows |
+| --- | --- |
+| `index.html` | `<script src>` and `<link href>` |
+| JavaScript, ours and the libraries' | `import … from "./…"` |
+| CSS, ours and the libraries' | `url(…)` |
+
+It also follows the references inside each file it finds, so the whole chain from `index.html` is covered, and leaves out addresses on other websites. A missing file stops the build, named with the file that refers to it ("js/main.js imports ./location.js, which is not in site/"). Addresses the code builds while running (`fetch("version.json")`, Leaflet's own icons) cannot be seen here; stage 8 covers them. When the app starts referring to files in a new way (an import map, a new kind of tag), the tool is extended, and the skill `adding-libraries` says so for libraries.
+
+#### 13.9.8 Simulated phone tests
+
+The phone tests (section 13.4) run the built app in a simulated Android phone (Chrome's engine) and iPhone (Safari's engine), with touch, a phone-sized screen, fake GPS positions, and blank map images: never a real server. They test through the app's real interfaces, the way a user uses it: the button, the location module, the browser's location service, Leaflet, and the tile server. GitHub runs them on every pull request, on the branch merged with the current `main`, and again in the `publish` workflow on the exact build it publishes. Besides its own checks, every test fails if the page throws an error, and if the page asks for a file of our own site and does not get it, naming the file; this covers the addresses stage 7 cannot see.
+
+#### 13.9.9 Real-phone tests, by testers
+
+After each merge that publishes a new version, a tester tries it on a real phone, which finds what a simulation cannot: real GPS, touch, network, and browsers. They use the "What to try on the phone" list in the merged pull request's description, with the Haifa and Caesarea test trips (step 0b), including real walks where the change needs them.
+
+- **Who:** for now one tester, on one phone, Android or iPhone. The owner raises this as the team grows.
+- **Reports:** one comment on the merged pull request, saying which phone was used and that it works, and a GitHub issue for each problem found, with a screenshot where possible, fixed in a new pull request.
+- **Until plan PR 3**, which builds the updates and "Try new versions first", a merge reaches everyone who opens the app; that is acceptable while nobody else uses it. From PR 3, testers are offered the version first, and the owner marks it ready for everyone after the tester's report (section 3.2).
+
 ## 14. Licensing, rights, and privacy
 
 This section is a design guide, not legal advice. Before the app and the Trips repository are opened to people outside the trip group, the app owner should have it checked by someone qualified.
@@ -2039,7 +2224,8 @@ Rules:
 - **New components only with a compatible license.** A new outside component is added only if its license is permissive and compatible with the app's own license. An automatic check on every change request lists the licenses of all components and stops the merge if an unknown or incompatible license appears.
 - **No copied code.** Code is written for this project, or taken from a component under its license. Claude is instructed not to copy code from other projects.
 - **The app's own license.** Decision (2026-11-15): the app is published under the **MIT license**. The license file is added before the App repository becomes public.
-- **A license notice in every file.** Every code file of the app starts with a short notice: the copyright line, "Copyright (c) 2026 The Trip Map authors", and the license name, in the standard short form `SPDX-License-Identifier: MIT`. The automated checks stop a merge if a code file has no notice. Files from outside components keep their own notices (section 13.6).
+- **A license notice in every file.** Every file we write starts with a short notice: the license name, in the standard short form `SPDX-License-Identifier: MIT`, then the copyright line, "Copyright (c) <year> The Trip Map authors", with the year the file was first written. Each is written in its format's comment (`//`, `#`, `/* */`, `<!-- -->`); it may follow `<!doctype html>` or `<?xml …?>`, and in a skill it follows the `---` header block, which must come first. Decided 2026-11-30: this covers every file we write: code (`.ts`, `.mts`, `.js`, `.mjs`, `.cjs`), pages (`.html`), styles (`.css`), settings (`.yml`, `.yaml`), drawings (`.svg`), and documents (`.md`). Not covered: short lists with no file ending (`AUTHORS`, `CODEOWNERS`, `.gitignore`); JSON, which allows no comments (`package.json` says `"license": "MIT"`); `package-lock.json`, written by npm; and the `LICENSE` files themselves. The automated checks (`tools/check-headers.ts`, which lists the files with git) stop a merge if a file has no notice. Files from outside components keep their own notices and are never marked as ours: the libraries (from `node_modules/`, packed by the build into `site/js/`, their licenses in `site/licenses/`) and the icon set in `icons/` (section 13.6).
+- **Who the authors are** (decided 2026-11-30). "The Trip Map authors" are the people listed in the `AUTHORS` file at the root of the App repository; each keeps the copyright in their own contributions. A contributor adds their name in their first pull request. Code written with an AI tool is credited to the person who directed and reviewed it; the tool is named in the commit (`Co-Authored-By`), not in `AUTHORS`. The name stays the same as people join, so no notice ever needs changing.
 - **Contributions to the app.** Anyone who sends a change request agrees that it is published under the app's license. This is stated in the repository's contribution guide.
 - **The name.** Before the app is announced publicly, check that "Trip Map", or the final name, is not a registered trademark of someone else.
 
@@ -2116,9 +2302,9 @@ The checker: block or ask (decided 2026-11-24). The more certain the finding and
 
 Location and other data sent to outside services:
 
-- The user's GPS position stays on the phone, with four exceptions that the app explains when location is first used:
+- The user's GPS position stays on the phone, with four exceptions, explained in the app's privacy notice under Settings → About (decided 2026-11-30: no screen when location is first used; as in other map apps, the phone's or browser's own permission prompt asks, and the notice explains):
     - **In-app walking routes** send the start point (the user's position) and the destination to the routing server (section 14.1), which keeps the request in its log.
-    - **Map images** are requested from the map image server for the area being viewed, which reveals roughly where the user is looking.
+    - **Map images** are requested from the map image server (today OpenStreetMap's tile server, section 14.1) for the area being viewed. Each request carries the area and the phone's IP address, so the server can tell roughly where the user is looking; after "My location", that is the area around the user. Every online map works this way. A trip's offline map (section 7.4) is drawn from a file on the phone and sends no such requests (updated 2026-11-30).
     - **Searching OpenStreetMap** sends the search words and the area shown on the map to OpenStreetMap's search service (section 8.5).
     - **"Navigate in another app"** hands the destination, and the app's own location access, to Google Maps, Apple Maps, or the chosen app, under that company's privacy terms.
 - Nothing else about the user, their trips, or their group is sent anywhere, except what the user chooses to send themselves through a messaging app: an invite, a request, or feedback (sections 9, 8.6, 13.5). Group trips go through Firebase, locked (section 9.5).
@@ -2156,6 +2342,16 @@ Process:
 
 - **Security tests** are part of the automated tests: harmful content in every text field, broken and oversized links and messages, and checks that the security policy is in place.
 - **A security review before each release,** by a reviewer who did not write the code: a separate Claude session with only this section and the code. Its findings are fixed before publishing.
+- **Only two steps can write** (decided 2026-11-26, updated 2026-11-28): the `publish` job (to GitHub Pages) and the `release` job (tags and releases) of the publish workflow, from main only, after a merge that required passing checks and a CODEOWNERS approval. Every other check on GitHub can only read (section 13.7).
+- **Libraries are exactly the official releases:** the build packs them from the official npm packages, at the exact files locked in `package-lock.json`, never from another source, and never edits them (section 13.7).
+- **Outside code we take, and hijacked accounts** (decided 2026-11-30). We cannot stop a library maintainer's or an action's account from being hijacked; we decide when and what we take, and keep their code from running where it need not:
+    - **A 14-day wait** before Dependabot proposes a version: most hijacked releases are found and removed within days.
+    - **The lock file:** `package-lock.json` is committed and lists every package npm installs, with its SHA-512 checksum. Workflows install with `npm ci`, which installs exactly those files and stops if one differs. Stage 3 of the build (`tools/check-lockfile.ts`) checks that every package comes from `https://registry.npmjs.org/` with a checksum, so a pull request cannot point one at another copy.
+    - **No install scripts:** `.npmrc` sets `ignore-scripts=true`, so no package runs code while it is installed, on a laptop or on GitHub. No package we use needs one; a new one that does needs the owner's approval.
+    - **Registry signatures:** the workflows run `npm audit signatures`, which refuses a package not signed by npm's registry.
+    - **Actions pinned to a commit ID** (`actions/checkout@<commit> # v4.4.0`), not to a movable label such as `@v4`; Dependabot proposes new IDs.
+    - **Changes to these by hand are suspicious:** a change to `package-lock.json` or to an action's commit ID is accepted only from Dependabot, or together with the `package.json` change that explains it; a hand-edited pin may name an imposter commit from a fork.
+    - **Accepted risk:** a hijacked release that nobody notices for more than 14 days, and that passes the tests and the review. Every project that uses outside code shares it; few libraries on the phone keep it small.
 - **A human security expert** reviews the app once before it is opened to the public. This may cost money (decided 2026-11-15).
 - **Reporting a weakness:** the App repository says how to report a security problem privately to the app owner, and promises a reply.
 - **No absolute guarantee.** No app can promise to be completely safe. These measures make an attack hard and limit the damage if one happens.
@@ -2309,6 +2505,8 @@ Only questions still open are listed here (2026-11-23). Decided questions are re
 
 1. **A distinctive name:** "Trip Map" is a common name, so a web search for "Trip Map app" may not find our AI toolkit. Before the app is announced, choose a name that a search finds uniquely, and check it as in section 14.1. Then "Plan a trip for the <name> app" works by itself (section 8.4).
 2. **Publishing from a group trip (for a later version):** for now, a group trip cannot update the public trips: no update request and no new trip request from it, by any member (section 8.6, decided 2026-11-22). Later, a way may be found for a group to agree to send its trip, or some of its sites, to the trip owner, for example with every member's approval. Without a member list or a server the app cannot tell when everyone has approved, so this needs its own design.
+3. **Keeping a user's data when the phone loses it** (raised 2026-12-01). A web app's data is not part of the phone's own backup (iCloud, Google), so a new or reset phone, or the browser's own cleanup where persistent storage was not granted, loses every trip on it. Public trips and group trips can be fetched again (section 3.3, protections 3, 4, and 8), but a trip made on the phone and unsent local changes survive only in a backup file the user remembered to save (protection 5). And if every member of a group loses the group key, the group's copy in Firebase can no longer be read by anyone (section 9.6). Proposed, not decided: an opt-in, automatic backup to Firebase, like a group of one: locked on the phone with a key made from the backup password, so the server holds only unreadable data; found again through the restore link; refreshed while the app is in use, and deleted after long disuse or by "Delete my backup"; and holding the keys of the user's groups too, so any one member can bring a group back. To weigh: users' data stored on a server, even locked (section 14); a forgotten password loses the backup for good; Firebase's cost and access rules; and whether a store app wrapping the same web app would serve better.
+4. **Creating a trip with AI, from the user's side** (raised 2026-12-01). Section 8.4 was reworded for a user who knows neither GitHub nor what an AI toolkit is, with two additions: "Copy full instructions" for an AI that cannot open web addresses, and the toolkit page's part for people, for someone without the app yet. The whole flow still needs rethinking with real users: how a newcomer first hears of it, how long the full instructions can be before an AI chat refuses them, how the AI's answer gets from the chat into the app on a phone, and whether the app should guide the user step by step.
 
 ## 16. Version history
 
@@ -2405,3 +2603,34 @@ Only questions still open are listed here (2026-11-23). Decided questions are re
 | 2 (design) | 2026-11-25 | Section 4: mockups of the main screen, the menu, "My trips" with a trip's actions, and "Add trip". Section 4.2: UI-27, the site card's Share button, removed, as in section 6; a group is started from the menu or a trip's actions. |
 | 2 (design) | 2026-11-25 | Section 4: the legend panel, collapsed (one row of chips, scrolling sideways) or dragged up to show every entry, with "Show all" and "Hide all"; new controls UI-12 and UI-13; a fifth mockup; built in step 3. |
 | 2 (design) | 2026-11-25 | Section 13.3: a "Pull requests" column splitting each step of releases A and B into 24 small pull requests. |
+| 2 (design) | 2026-11-26 | Section 13.7, new: the app is written in TypeScript and compiled by a build step; libraries are copied by the build from their official npm packages; GitHub builds, tests, and publishes after each merge, only once the app owner approves the publish step (option A). Sections 3, 12.2, 12.4, 12.5, 13.2, 14.3 and the repository layout updated to match. |
+| 2 (design) | 2026-11-26 | Section 13.7: Leaflet is used only through one gateway module, `src/leaflet.ts`, which checks its presence and version at start-up; moving to Leaflet 2.0 is planned after the Barcelona trip. |
+| 2 (design) | 2026-11-27 | Section 13.7: library versions are written only in `package.json`, checked by the build; Dependabot proposes stable updates as pull requests. |
+| 2 (design) | 2026-11-27 | Sections 12.2 and 12.3: the owner can add approved members to `CODEOWNERS` in `trip-map`, `trip-map-test` and `trip-db`, who review, approve and merge changes; only the owner publishes, and only the owner controls the GitHub account, the organization and every repository's settings. |
+| 2 (design) | 2026-11-27 | Section 13.6: design documents may be split, and every drawing is in a text format (Mermaid, SVG); pull requests hold one predefined feature, stay in sync with the design, are split into concrete commits when larger than 300 to 500 lines, and carry clear messages and full descriptions. Section 12.5: merge commits allowed besides squash merging, so a large pull request's commits can be kept. |
+| 2 (design) | 2026-11-27 | Section 13.6: the review flow. Every pull request gets a review guide (skill `preparing-review-guide`), kept in sync during review, harvested into the permanent documents before merging, and archived on the pull request; shared explanations in `docs/reviews/background.md`. |
+| 2 (design) | 2026-11-28 | Sections 11.3, 12.2, 12.5, 13.2, 13.7, 14.3: a pull request is merged only when all checks pass and a CODEOWNERS member approves; merging publishes the version automatically to the "Try new versions first" phones, and the owner marks it ready for everyone after real-phone testing; each new app version is a release (tag and GitHub Release with the built app); the version lives in `package.json` and must be raised by a pull request that changes the app. |
+| 2 (design) | 2026-11-28 | Section 13.6: branch names. `dev/<first.last>/<descriptive_info>` for a person, `dev/<agent>/<descriptive_info>` for an agent working alone; the branch carries the name of whoever pushes it. |
+| 2 (design) | 2026-11-28 | Section 13.6: `CONTRIBUTING.md` holds the setup of a contributor's computer (Git, Node 22, VS Code) and the step-by-step workflow from branch to merge, kept in sync with the build and the rules. |
+| 2 (design) | 2026-11-28 | Section 13.6: the review guide is a local file, never committed, built when the pull request is pushed; at merge, nothing is harvested from it into the design documents, and only a short summary is posted on the pull request. |
+| 2 (design) | 2026-11-28 | Section 13.6: a change over 500 lines of code waits for the owner's choice: commits, several pull requests, or a longer pull request. Tests fail when the page throws an error the user cannot see. |
+| 2 (design) | 2026-11-28 | Section 13.8 (new): performance. Short event handlers, no repeated work on frequent events, battery rules, no heavy logging; every optimization is a design decision written here and in `AGENTS.md`. |
+| 2 (design) | 2026-11-28 | Section 13.7: ESLint runs in the build, right after the compiler, and stops it on a type cast or `any`, which the compiler alone allows. |
+| 2 (design) | 2026-11-28 | Section 13.7: code style checked by the build: Prettier (120-character lines), ESLint size, naming, type, and safety rules, and a check for the license line and function descriptions; the rules are in `AGENTS.md`, "Code style". |
+| 2 (design) | 2026-11-29 | Section 13.9 (new): the site build in nine stages: clean, check our source code, check the libraries, check the app's version, compile, assemble, check the site's references, simulated phone tests, and real-phone tests by testers; each stops on the first failure, and every input is checked before anything is built. The app's version is raised by a command (skill `raising-version`), never typed. Sections 11.3, 13.2 and 13.7 updated: the version is raised by a command, one step per pull request; for now one tester on one phone; the style checks run before the compiler. |
+| 2 (design) | 2026-11-30 | Section 13.7: no automatic update changes an API; Dependabot never proposes a major version, and for Leaflet and its types only patches. |
+| 2 (design) | 2026-11-30 | Section 13.7: a newer minor or major version of a library is offered to the owner by the agent (skill `adding-libraries`, `npm outdated`), with what it brings and what it breaks; the owner decides; a refused version may be offered again after one week. |
+| 2 (design) | 2026-11-30 | Section 14.3: outside code and hijacked accounts: a 14-day wait, the committed lock file installed with `npm ci` and checked by `tools/check-lockfile.ts`, no install scripts, `npm audit signatures`, actions pinned to commit IDs, hand changes to these suspicious; the accepted risk written down. |
+| 2 (design) | 2026-11-30 | Sections 13.7 and 13.9: a bundler, esbuild, packs the app and its libraries into `site/js/main.js` and `main.css`; `tsc` only checks types; the version is guaranteed by `package-lock.json` and `npm ci`, checked by `tools/check-lockfile.ts` (stage 3); `tools/libraries.ts`, the copy into `site/vendor/`, the generated versions file, and Leaflet's start-up version check are removed; each library's license is published in `site/licenses/`. Replaces the same day's interim steps: the whole `dist` folder copied, and versions written into `src/generated/versions.ts`. |
+| 2 (design) | 2026-11-30 | Sections 13.7 and 13.9.3: library versions for the app are written by stage 3 into `src/generated/versions.ts` from `package.json`; `LEAFLET_VERSION` is no longer typed by hand, and its check is removed. |
+| 2 (design) | 2026-11-30 | Section 14.2: map images: the request names the tile server, carries the area and the IP address, and offline maps send none. The four exceptions are explained in the privacy notice under Settings → About (build step 7), not on a screen when location is first used. |
+| 2 (design) | 2026-11-30 | Section 13.4: bad-input tests: every function, class, or object that receives outside data is also tested with wrong, unusual, and forbidden inputs, by direct calls in Node (no page), run once; each pull request adds them for its code. |
+| 2 (design) | 2026-11-30 | Section 13.7: code style limits raised by the owner: a file at most 500 lines (was 300), a function at most 8 parameters (was 4), blocks nested at most 4 deep (was 3); the limits are listed in `AGENTS.md`, "Code style", and set in `eslint.config.js`. |
+| 2 (design) | 2026-11-30 | Section 13.6: sensitive pull requests, by a table of security, privacy, and rights hazards, start their review guide and description with a ⚠️ alert naming each hazard, mark each file's hazard in the change index, and get an independent review by a separate session with the new skill `reviewing-security`; a read-only check on GitHub showing the warning is planned for the next pull request. |
+| 2 (design) | 2026-11-30 | Section 13.6: the code and the documents always agree; every change is cross-checked against the code, the design, `ARCHITECTURE.md`, `AGENTS.md`, the skills, `CONTRIBUTING.md`, `README.md`, and any later plan or specification, and the pull request lists the files checked. |
+| 2 (design) | 2026-11-30 | Section 14.1: the license notice is in every file we write, not only code: also pages, styles, settings, drawings, documents; not `AUTHORS`, `CODEOWNERS`, `.gitignore`, JSON, `package-lock.json`, or the `LICENSE` files; the icon set keeps its own license. |
+| 2 (design) | 2026-11-30 | Section 14.1: "The Trip Map authors" are the people listed in `AUTHORS`; a contributor adds their name in their first pull request; code written with an AI tool is credited to the person who directed and reviewed it. |
+| 2 (design) | 2026-11-30 | Section 13.6: a function has a description only when it tells something its name and types do not; the build checks only the license notice (the license line, then the copyright line, any year), and the review asks for a missing description. |
+| 2 (design) | 2026-12-01 | Section 13.8: readable code, unless speed or memory need otherwise: one step per line, plain loops instead of `filter`/`map`/`flatMap` chains, conditions split into named values or separate `if`s; the faster form is kept where the plain one would cost time or memory, with a comment saying why. Rules in `AGENTS.md`, "Readable code". Section 13.9: the stage table says what each stage works on (the repository or `site/`). |
+| 2 (design) | 2026-12-01 | Section 15: open question 3, keeping a user's data when the phone loses it; an automatic, locked backup to Firebase proposed, not decided. |
+| 2 (design) | 2026-12-01 | Section 8.4 reworded for a user who knows neither GitHub nor what an AI toolkit is; "Copy full instructions" for an AI that cannot open web addresses; "Without the app yet". Section 10.1: the toolkit page starts with a part for people. Section 15: open question 4, the AI flow to rethink with real users. |

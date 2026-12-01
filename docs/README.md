@@ -1,3 +1,7 @@
+<!--
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 The Trip Map authors
+-->
 # Trip Map documentation
 
 | File | What it is |

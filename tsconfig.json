@@ -1,0 +1,33 @@
+{
+  // The TypeScript compiler's settings for the app (src/). Like a C++ compiler's
+  // flags: strict, and every warning is an error, so the build fails on any
+  // type mistake. It only checks (stage 5, DESIGN.md section 13.9.5): esbuild, the
+  // next step of the same stage, writes the JavaScript into site/js/.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM"],
+    "noEmit": true,
+
+    // Imports name the real files ("./map.ts"); esbuild follows them as they are.
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+
+    // No global type packages. Leaflet's types (package @types/leaflet) are
+    // imported only by src/leaflet.ts, the one gateway to Leaflet; using a
+    // global "L" anywhere is a compile error.
+    "types": [],
+
+    // Strict checking: the compiler's -Wall -Werror.
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noUncheckedIndexedAccess": true
+  },
+  "include": ["src"]
+}
