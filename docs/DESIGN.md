@@ -1618,7 +1618,7 @@ Format history:
 - Written as `major.minor.patch`, for example `2.1.0`.
 - Major: a redesign, or a new format major. Minor: a new feature. Patch: a fix.
 - Written in one place: `version` in `package.json` (decided 2026-11-28). The build copies it into the published app (`version.json`), where Settings shows it and updates compare it.
-- A pull request that changes the app raises the version: a patch for a fix, the minor for a feature, the major for a redesign. An automatic check fails the pull request if it changes the app without raising the version. A pull request that changes only documents or tests keeps the version.
+- A pull request that changes the app raises the version: a patch for a fix, the minor for a feature, the major for a redesign. An automatic check fails the pull request if it changes the app without raising the version. A pull request that changes only documents, tests, workflows, or the build and test tools that never reach the phone keeps the version (updated 2026-12-01).
 - **Raised by a command, never typed** (decided 2026-11-29): `npm run version:patch` or `npm run version:minor`, once per pull request, one step from `main`'s version; the skill `raising-version` gives the rules for the choice. The check also fails a pull request whose version rose by more than one step, and the build stops on an invalid number (section 13.9.4). Only the choice between patch and minor is left to the review.
 - Each published version is a release: a Git tag `v<version>` and a GitHub Release with the built app attached (section 13.7).
 - Each app release states the highest format version it reads and the icon set version it carries.
@@ -2122,7 +2122,7 @@ flowchart LR
 | 1 | [Clean](#1391-clean) | Deletes `site/` | `site/` | | `tools/clean-site.ts` | `npm run build` |
 | 2 | [Check our source code](#1392-check-our-source-code) | Style and safety rules; the license notice | The repository | ESLint, Prettier | `tools/check-headers.ts`, `eslint.config.js`, `.prettierrc.json` | `npm run build` |
 | 3 | [Check the libraries](#1393-check-the-libraries) | Every package in `package-lock.json` comes from npm's registry, with a checksum | The repository (`package-lock.json`) | | `tools/check-lockfile.ts` | `npm run build` |
-| 4 | [Check the app's version](#1394-check-the-apps-version) | `version` in `package.json` is a valid number | The repository (`package.json`, the git history) | | `tools/check-version.ts` | `npm run build` |
+| 4 | [Check the app's version](#1394-check-the-apps-version) | `version` in `package.json` is a valid number | The repository (`package.json`, the git history) | | `tools/check-version.ts`, `tools/package-fields.ts` | `npm run build` |
 | 5 | [Compile](#1395-compile) | Type check, then pack the app and its libraries into `site/js/` | The repository → `site/js/` | `tsc`, esbuild | `tsconfig.json`; the `bundle` line in `package.json` | `npm run build` |
 | 6 | [Assemble](#1396-assemble) | A plain copy of the page, our styles, and each library's license into `site/`; writes `site/version.json` | The repository → `site/` | | `tools/assemble-site.ts` | `npm run build` |
 | 7 | [Check the site's references](#1397-check-the-sites-references) | Every file the site's files refer to exists in `site/` | `site/` only | | `tools/check-references.ts` | `npm run build` |
@@ -2159,8 +2159,8 @@ Checks that `version` in `package.json`, the app's own version (section 11.3), i
 
 This is the safety net. The version is never typed: it is raised with `npm run version:patch` or `npm run version:minor`, which use npm's own `npm version` without making a tag (the `release` job tags after the merge). The skill `raising-version` gives agents the rules for the choice:
 
-1. Only documents, tests, or workflows changed: the version stays.
-2. The app changed: **major** for a redesign or trip files that old versions cannot read (ask the owner first); **minor** when the user can see or do something new; **patch** for anything else (a fix, a library update, a build change).
+1. Only documents, tests, workflows, or tools that never reach the phone changed: the version stays. "The app" is what can change the phone's files: `src/`, `index.html`, `css/`, `icons/`, `tsconfig.json`, `tools/assemble-site.ts`, and, in `package.json`, the version of each package packed into the app or building it (Leaflet, esbuild) and the `bundle` command. Updating Playwright, ESLint, Prettier, TypeScript, or type descriptions (`@types/…`) leaves the phone's files as they were, so the version stays (decided 2026-12-01: otherwise every Dependabot update of a tool would fail its check, or make a release with nothing new).
+2. The app changed: **major** for a redesign or trip files that old versions cannot read (ask the owner first); **minor** when the user can see or do something new; **patch** for anything else (a fix, an update of a library packed into the app, a build change).
 3. Once per pull request, counted from `main`'s version.
 4. When unsure between two, the higher, said in the pull request's description.
 
@@ -2634,3 +2634,4 @@ Only questions still open are listed here (2026-11-23). Decided questions are re
 | 2 (design) | 2026-12-01 | Section 15: open question 3, keeping a user's data when the phone loses it; an automatic, locked backup to Firebase proposed, not decided. |
 | 2 (design) | 2026-12-01 | Section 8.4 reworded for a user who knows neither GitHub nor what an AI toolkit is; "Copy full instructions" for an AI that cannot open web addresses; "Without the app yet". Section 10.1: the toolkit page starts with a part for people. Section 15: open question 4, the AI flow to rethink with real users. |
 | 2 (design) | 2026-12-01 | Coherency pass before merging PR #4: 13.6 no longer says the checks warn about a missing function description (the build does not check them); 13.9.7 lists every reference stage 7 follows; 12.2, 12.5, and 13.2 say "Try new versions first" comes in plan PR 3 and the owner's settings were set on 2026-11-28; "compiles" became "builds" where esbuild now packs; libraries are installed with `--save-dev --save-exact`. |
+| 2 (design) | 2026-12-01 | Sections 11.3 and 13.9.4: the version stays when only build and test tools that never reach the phone change (Playwright, ESLint, Prettier, TypeScript, `@types/…`); `tools/check-version.ts` compares only the lines of `package.json` that shape the phone's files (Leaflet's and esbuild's versions, the `bundle` command). Section 13.7: Dependabot proposes no major version of an action either, as the design already said. |

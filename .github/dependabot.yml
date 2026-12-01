@@ -41,3 +41,8 @@ updates:
     cooldown:
       default-days: 14
     open-pull-requests-limit: 3
+    # A major version of an action changes how it behaves: never proposed, as for the
+    # npm packages above; moving an action to a new major is a planned pull request.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

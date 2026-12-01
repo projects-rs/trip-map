@@ -10,15 +10,29 @@
 //                                         app raises the version by exactly one step
 //                                         from <base>, for example "origin/main"
 //
-// A pull request that changes only documents or tests may keep the version.
+// A pull request that changes only documents, tests, workflows, or the build and
+// test tools that never reach the phone may keep the version.
 // The version is raised with npm run version:patch or version:minor, never typed
 // (skill raising-version); this tool is the safety net. Exits with 1 on failure.
 
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { fieldIn, versionIn } from "./package-fields.ts";
 
 /** The files and folders whose change means the app changed, and so needs a new version. */
-const APP_PATHS = ["src", "index.html", "css", "icons", "package.json", "tsconfig.json", "tools/assemble-site.ts"];
+const APP_PATHS = ["src", "index.html", "css", "icons", "tsconfig.json", "tools/assemble-site.ts"];
+
+/**
+ * The lines of package.json that can change what the phone downloads: the packages packed
+ * into the app or building it, and the command that packs it. Any other line (test and
+ * check tools, their scripts) leaves the app as it was (DESIGN.md section 13.9.4).
+ * A library packed into the app is added here (skill adding-libraries).
+ */
+const APP_FIELDS: [string, string][] = [
+  ["devDependencies", "leaflet"],
+  ["devDependencies", "esbuild"],
+  ["scripts", "bundle"],
+];
 
 /** A version as its three numbers: major, minor, patch. */
 type Parts = [number, number, number];
@@ -26,17 +40,6 @@ type Parts = [number, number, number];
 /** Runs git with these arguments and returns what it prints. */
 function git(...args: string[]): string {
   return execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-}
-
-/**
- * The "version" field of a package.json text.
- * Receives the file's text. Returns the version, or null if there is none.
- */
-function versionIn(packageJson: string): string | null {
-  const data: unknown = JSON.parse(packageJson);
-  if (typeof data !== "object" || data === null) return null;
-  const version: unknown = Reflect.get(data, "version");
-  return typeof version === "string" ? version : null;
 }
 
 /**
@@ -72,24 +75,49 @@ function checkCurrent(): string {
 }
 
 /**
+ * The base's package.json text, or null when the base has none yet (before the first app code).
+ * Receives the base commit.
+ */
+function basePackageJson(base: string): string | null {
+  try {
+    return git("show", `${base}:package.json`);
+  } catch {
+    return null; // git show fails when the file is not in the base: any valid version is then new
+  }
+}
+
+/**
+ * What changed in the app since the base: its files (APP_PATHS) and its lines of package.json (APP_FIELDS).
+ * Receives the base commit and the base's package.json text. Returns one entry per change; empty if none.
+ */
+function appChanges(base: string, baseJson: string | null): string[] {
+  const changes: string[] = [];
+  const files = git("diff", "--name-only", base, "HEAD", "--", ...APP_PATHS).trim();
+  if (files !== "") changes.push(...files.split("\n"));
+
+  const currentJson = readFileSync("package.json", "utf8");
+  for (const [section, name] of APP_FIELDS) {
+    const before = baseJson === null ? null : fieldIn(baseJson, section, name);
+    const now = fieldIn(currentJson, section, name);
+    if (before !== now) changes.push(`package.json ${section}.${name}`);
+  }
+  return changes;
+}
+
+/**
  * The pull request's check: a changed app raises the version by exactly one step from the base.
  * Receives the base commit and the PR's (already valid) version. Returns nothing; exits with 1 on failure.
  */
 function checkRaised(base: string, current: string): void {
-  const changed = git("diff", "--name-only", base, "HEAD", "--", ...APP_PATHS).trim();
-  let previous: string | null = null;
-  try {
-    previous = versionIn(git("show", `${base}:package.json`));
-  } catch {
-    // The base has no package.json yet (before the first app code): any valid version is new.
-  }
-  if (changed === "") {
-    console.log(`The app is unchanged (documents or tests only): version ${current} may stay.`);
+  const baseJson = basePackageJson(base);
+  const previous = baseJson === null ? null : versionIn(baseJson);
+  const changes = appChanges(base, baseJson);
+  if (changes.length === 0) {
+    console.log(`The app is unchanged (documents, tests, or tools only): version ${current} may stay.`);
   } else if (previous === null || isOneStep(current, previous)) {
     console.log(`The app changed, and its version rises from ${previous ?? "none"} to ${current}.`);
   } else {
-    const changedFiles = changed.split("\n").join(", ");
-    console.error(`The app changed (${changedFiles}), but its version is ${current}.`);
+    console.error(`The app changed (${changes.join(", ")}), but its version is ${current}.`);
     console.error(
       `Raise it one step from ${previous}: npm run version:patch for a fix, version:minor for a feature ` +
         `(skill raising-version, DESIGN.md section 11.3).`,

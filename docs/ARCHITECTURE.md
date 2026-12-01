@@ -42,7 +42,9 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `eslint.config.js` | ESLint's settings: the code style rules of AGENTS.md (size, names, types, safety); run by `npm run build` |
 | `.prettierrc.json` | Prettier's settings: lines at most 120 characters (`npm run format` lays out the code) |
 | `tools/check-headers.ts` | Part of `npm run build`: every file we write (code, pages, styles, settings, drawings, documents) starts with the license notice (license line, then copyright line) |
-| `tools/check-version.ts` | Build stage 4: `version` in `package.json` is a valid number. On every pull request, also: a change to the app raises it by exactly one step from `main` |
+| `tools/check-version.ts` | Build stage 4: `version` in `package.json` is a valid number. On every pull request, also: a change to the app (its files, or a line of `package.json` that shapes the phone's files) raises it by exactly one step from `main` |
+| `tools/package-fields.ts` | Reads single fields of a `package.json` text for `check-version.ts`, refusing text that is not a JSON object; a module of its own so its bad-input tests can call it |
+| `tests/*.node.spec.ts` | Bad-input tests that call code directly, with no page: Playwright's "Node" project runs them once, not once per phone |
 | `.claude/skills/reviewing-security/` | The independent review of a sensitive pull request, for security, privacy, and rights, by a session that did not write it (DESIGN.md section 13.6) |
 | `.claude/skills/raising-version/` | The rules for choosing and raising the version (`npm run version:patch` or `version:minor`) |
 
