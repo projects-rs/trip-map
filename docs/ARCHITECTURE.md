@@ -8,7 +8,7 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 
 ## Principles
 
-- **TypeScript, compiled before publishing** (DESIGN.md section 13.7). The code in `src/` has its types in the code itself, checked by the compiler with strict settings. `npm run build` compiles it to plain JavaScript and assembles `site/`, the exact folder the phone downloads, in the stages of DESIGN.md section 13.9: every input is checked first, and the finished site is checked for every file it refers to.
+- **TypeScript, compiled before publishing** (DESIGN.md section 13.7). The code in `src/` has its types in the code itself, checked by the compiler with strict settings. `npm run build` type checks it, packs it with its libraries into plain JavaScript (esbuild), and assembles `site/`, the exact folder the phone downloads, in the stages of DESIGN.md section 13.9: every input is checked first, and the finished site is checked for every file it refers to.
 - **Classes for entities with state and behavior; plain objects for data; plain functions for calculations** (AGENTS.md).
 - **Libraries come from their official npm packages** at exact versions, locked by `package-lock.json`, and packed by the build (esbuild) into the app's own file; never loaded from another website while the app runs.
 
@@ -16,7 +16,7 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The only page. Loads Leaflet, the styles, and the compiled `js/main.js` |
+| `index.html` | The only page. Loads `js/main.css` (Leaflet's styles), `css/app.css`, and `js/main.js` (our code with Leaflet packed in) |
 | `css/app.css` | The app's styles |
 | `src/main.ts` | The starting point: checks that every element the app needs is on the page (`requireElement`), creates the map, and connects the buttons |
 | `src/leaflet.ts` | The one gateway to Leaflet: imports it from its npm package (the minified `dist/leaflet.js`) with its styles, and exports `L` and its types. No other file imports Leaflet, and a global `L` is a compile error |
@@ -37,7 +37,7 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `icons/` | The icon set (DESIGN.md section 5.4) |
 | `tests/` | Phone tests, and bad-input tests that call the code directly (DESIGN.md section 13.4), with `playwright.config.ts` |
 | `tools/check-tests.ts` | Checks the tests themselves: description blocks and no real addresses |
-| `.github/workflows/tests.yml` | On every pull request: the test check, the version check, the type check and build, and the phone tests. Read-only. A pull request can merge only if it passes |
+| `.github/workflows/tests.yml` | On every pull request: `npm ci`, the registry's signatures, the test check, the version check, the type check and build, and the phone tests. Read-only. A pull request can merge only if it passes |
 | `.github/workflows/publish.yml` | After each merge into main: build and test that exact build, publish it to GitHub Pages, and mark a new version as a release (a tag `v<version>` and a GitHub Release with the built site attached) |
 | `eslint.config.js` | ESLint's settings: the code style rules of AGENTS.md (size, names, types, safety); run by `npm run build` |
 | `.prettierrc.json` | Prettier's settings: lines at most 120 characters (`npm run format` lays out the code) |
@@ -57,7 +57,7 @@ flowchart LR
   M --> B["publish.yml, build: type check src/, pack it with Leaflet<br/>(esbuild) into site/js/, copy index.html, css/,<br/>run the phone tests on this build"]
   B --> P["publish: deploy site/ to GitHub Pages"]
   P --> L["release: tag v&lt;version&gt;,<br/>GitHub Release with the built site"]
-  P --> F["Phones with 'Try new versions first'<br/>get it; everyone else when the owner<br/>marks it ready (DESIGN.md 13.2)"]
+  P --> F["From plan PR 3: phones with 'Try new versions first'<br/>get it; everyone else when the owner<br/>marks it ready (DESIGN.md 13.2). Until then, everyone"]
 ```
 
 ## How the parts connect

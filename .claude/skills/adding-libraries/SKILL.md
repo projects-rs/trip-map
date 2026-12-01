@@ -24,13 +24,13 @@ A library the app loads runs with the same power as the app's own code, so it mu
 4. **Publish its license:** add one line to `LICENSES` in `tools/assemble-site.ts` (the package and the file in it that holds the license); the build copies it to `site/licenses/<package>.txt`.
 5. **Add a row to `NOTICES.md`**: name, use, license, and the credit the license asks for.
 6. **Add it to Dependabot** in `.github/dependabot.yml`: a group with its type package, if it has one, so both update together; and, for both, an `ignore` entry for `version-update:semver-minor`, so only patches are proposed (DESIGN.md section 13.7). Majors are already ignored for every package.
-7. **Install and test:** `npm install <package>@<version> --save-exact` (and the same for its `@types/` package), which writes `package.json` and `package-lock.json`; then `npm test`. Commit both files together. If the package asks to run an install script, stop and ask the owner: install scripts are off (`.npmrc`, DESIGN.md section 14.3).
+7. **Install and test:** `npm install <package>@<version> --save-dev --save-exact` (and the same for its `@types/` package), which writes `package.json` and `package-lock.json`; then `npm test`. Commit both files together. If the package asks to run an install script, stop and ask the owner: install scripts are off (`.npmrc`, DESIGN.md section 14.3).
 
-Never edit, rebuild, or bundle a library's files, and never take them from anywhere but the official npm package. If the package cannot be installed, stop and tell the owner; do not build your own copy.
+Never edit a library's files or rebuild them from its source, and never take them from anywhere but the official npm package: esbuild packs them as npm installed them. If the package cannot be installed, stop and tell the owner; do not build your own copy.
 
 ## Updating a library
 
-Dependabot proposes only patches of a library (bug and security fixes, the same API), as pull requests that change `package.json` only. A minor or major version changes the API, so it is never proposed: it is a planned pull request, with the library's changelog read and the design updated. Update its `@types/` package to the same major.minor version in the same pull request. The pull request says what changed in the library (its changelog). Moving to a new major version (Leaflet 2.0) is a planned change, not a routine update.
+Dependabot proposes only patches of a library (bug and security fixes, the same API), as pull requests that change `package.json` and `package-lock.json` together. A minor or major version changes the API, so it is never proposed: it is a planned pull request, with the library's changelog read and the design updated. Update its `@types/` package to the same major.minor version in the same pull request. The pull request says what changed in the library (its changelog). Moving to a new major version (Leaflet 2.0) is a planned change, not a routine update.
 
 ## Offering a newer version to the owner
 

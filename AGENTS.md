@@ -54,7 +54,7 @@ The limits the build checks automatically are in "Code style" below; this sectio
 **Language and build**
 
 - TypeScript in `src/`, the page in `index.html`, and its look in `css/`. No framework such as React: only the browser itself and Leaflet (DESIGN.md section 13.7).
-- `npm run build` checks every input first, then compiles the TypeScript into JavaScript with strict settings and puts everything the phone needs into `site/`, the folder GitHub publishes (the stages are in DESIGN.md section 13.9).
+- `npm run build` checks every input first, then type checks the TypeScript with strict settings, packs it with its libraries into JavaScript (esbuild), and puts everything the phone needs into `site/`, the folder GitHub publishes (the stages are in DESIGN.md section 13.9).
 - Never commit `site/`: it is output, rebuilt from the sources on every build, like a compiled program.
 
 **Every file**
@@ -104,7 +104,7 @@ The limits the build checks automatically are in "Code style" below; this sectio
 
 - Libraries come only from their official npm packages, at exact versions written in one place, `package.json`, with their files' checksums in `package-lock.json`. Our code imports them (`import … from "leaflet/…"`), and the build (esbuild) packs them into the app's own file; never load one from another website.
 - Dependabot proposes updates as pull requests, reviewed like any other: never a major version, and for a library the phone runs (Leaflet) only patches. A newer minor or major version is never taken alone: when it may be worth its API changes (performance, battery, security), the agent offers it to the owner with what it brings and what it breaks, and the owner decides (skill `adding-libraries`; DESIGN.md section 13.7).
-- Install with `npm ci`, which installs exactly the files in `package-lock.json`; use `npm install <package>@<version> --save-exact` only to add or change a library, and commit `package.json` and `package-lock.json` together. Never run a package's install scripts (`.npmrc`), and never edit `package-lock.json` or an action's commit ID by hand: those change only through Dependabot, or with the `package.json` change that explains them (DESIGN.md section 14.3).
+- Install with `npm ci`, which installs exactly the files in `package-lock.json`; use `npm install <package>@<version> --save-dev --save-exact` only to add or change a library, and commit `package.json` and `package-lock.json` together. Never run a package's install scripts (`.npmrc`), and never edit `package-lock.json` or an action's commit ID by hand: those change only through Dependabot, or with the `package.json` change that explains them (DESIGN.md section 14.3).
 - Every library is listed in [NOTICES.md](NOTICES.md). Load the skill [`adding-libraries`](.claude/skills/adding-libraries/SKILL.md) before adding or updating one.
 
 ## Code style (enforced by `npm run build`)

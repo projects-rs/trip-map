@@ -35,4 +35,4 @@ flowchart LR
 
 | PR | Plan step | What it reviewed | Guide |
 | --- | --- | --- | --- |
-| [#4](https://github.com/projects-rs/trip-map/pull/4) | Step 1, PR 1 | The map and My location, TypeScript and the build, publishing on merge and releases, the project rules and CONTRIBUTING.md | A Claude Doc (before guides became local files); summary on the PR at merge |
+| [#4](https://github.com/projects-rs/trip-map/pull/4) | Step 1, PR 1 | The map and My location, TypeScript and the build, publishing on merge and releases, the project rules and CONTRIBUTING.md | Started as a Claude Doc, then a local file once guides became local; summary on the PR at merge |

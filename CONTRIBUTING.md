@@ -97,7 +97,7 @@ flowchart LR
 4. **Raise the version** if the change touches the app: `npm run version:patch` for a fix, `npm run version:minor` for a feature (DESIGN.md section 11.3; never type the number). Raise it once per pull request, one step from `main`'s version; the rules are in the skill `raising-version`. A check fails the pull request otherwise.
 5. **Push and open a pull request** into `main`. By opening it, you agree that your change is published under the app's MIT license ([LICENSE](LICENSE), DESIGN.md section 14.1). In your first pull request, add your name to [AUTHORS](AUTHORS). Every new file you write starts with the license notice (AGENTS.md, "How the code is written"). Write it with the full description AGENTS.md asks for: main changes, each file and why, the files cross-checked so the code and the documents agree, the design sections behind it, how it was tested, and what is left open. One feature or theme per pull request, at most 300 to 500 lines of code; if it needs more, ask the owner first whether to split it into commits or pull requests, or allow it.
 6. **Review:** prepare the review guide (AGENTS.md, "Review"). If the pull request is sensitive, with a security, privacy, or rights hazard (DESIGN.md section 13.6), start the guide and the description with the ⚠️ alert, mark each file's hazard in the change index, and have a new session that did not write it review it with the skill `reviewing-security` before the human review. Answer every comment in its own thread; only the reviewer marks a thread as resolved. A fix may be a new commit, or folded into an earlier commit of the branch (`git commit --amend`); after rewriting a commit already pushed, push with `git push --force-with-lease`, which refuses if someone else pushed to the branch meanwhile.
-7. **Merge** on github.com, once the checks pass and a CODEOWNERS member approves. The merge publishes the new version to the phones that try new versions first.
+7. **Merge** on github.com, once the checks pass and a CODEOWNERS member approves. The merge publishes the new version: to everyone for now, and from plan PR 3 first to the phones that try new versions first (DESIGN.md section 13.9.9).
 
 ## 5. Review a pull request
 
@@ -133,8 +133,8 @@ The Claude Code extension (Anthropic) needs a paid Claude plan; sign in from its
 | PowerShell: "running scripts is disabled on this system" | Once: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, or use Command Prompt or Git Bash in the terminal |
 | `npm ci`: "Could not read package.json" | You are not in the `trip-map` folder, or on a branch that does not have the app yet |
 | `npm test`: a browser executable doesn't exist | `npx playwright install chromium webkit` |
-| `npm test` fails here but passes on GitHub, or the reverse | `node -v` must be 22; run `npm ci` after pulling a change to `package.json` |
-| The build stops: a library version disagrees with `package.json` | `npm ci` |
+| `npm test` fails here but passes on GitHub, or the reverse | `node -v` must be 22; run `npm ci` after pulling a change to `package-lock.json` |
+| `npm ci` stops: `package.json` and `package-lock.json` are not in sync | A library was changed in one file only: install it with `npm install <package>@<version> --save-dev --save-exact`, which writes both, and commit both (skill `adding-libraries`) |
 | The build stops: "site/ could not be deleted" | Close what has a file of `site/` open (a browser tab from `npm run serve`, an editor), then build again |
 | The build stops: "… refers to …, which is not in site/" | A file the page needs is missing: check the address in `index.html` or the CSS; a library's files come only through an `import` in `src/` |
 | The build stops: the app's version is not valid | Set it with `npm version <x.y.z> --no-git-tag-version` (skill `raising-version`) |
