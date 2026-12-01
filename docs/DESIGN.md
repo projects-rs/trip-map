@@ -2349,7 +2349,7 @@ Process:
     - **No install scripts:** `.npmrc` sets `ignore-scripts=true`, so no package runs code while it is installed, on a laptop or on GitHub. No package we use needs one; a new one that does needs the owner's approval.
     - **Registry signatures:** the workflows run `npm audit signatures`, which refuses a package not signed by npm's registry.
     - **Actions pinned to a commit ID** (`actions/checkout@<commit> # v4.4.0`), not to a movable label such as `@v4`; Dependabot proposes new IDs.
-    - **The test image pinned by its digest** (`mcr.microsoft.com/playwright:v1.63.0-noble@sha256:…`, decided 2026-12-01): Microsoft's official Playwright image, taken by its checksum, so a changed image under the same name is refused. It runs only the build and the tests, never publishes, and holds no key.
+    - **The test image pinned by its digest** (`mcr.microsoft.com/playwright:v<version>-noble@sha256:…`, decided 2026-12-01): Microsoft's official Playwright image, taken by its checksum, so a changed image under the same name is refused. It runs only the build and the tests, never publishes, and holds no key.
     - **Changes to these by hand are suspicious:** a change to `package-lock.json` or to an action's commit ID is accepted only from Dependabot, or together with the `package.json` change that explains it; a hand-edited pin may name an imposter commit from a fork.
     - **Accepted risk:** a hijacked release that nobody notices for more than 14 days, and that passes the tests and the review. Every project that uses outside code shares it; few libraries on the phone keep it small.
 - **A human security expert** reviews the app once before it is opened to the public. This may cost money (decided 2026-11-15).
