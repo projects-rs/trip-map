@@ -8,8 +8,8 @@
 #   publish  deploys it to GitHub Pages (the only job that can publish)
 #   release  marks a new app version with a tag v<version> and a GitHub Release
 #            with the built site attached (the only job that can write)
-# Phones get the new version through "Try new versions first" until the owner
-# marks it ready for everyone (section 3.2).
+# From plan PR 3, phones get the new version through "Try new versions first" until
+# the owner marks it ready for everyone (section 3.2); until then, everyone gets it.
 #
 # To go back to an earlier release: Actions → Publish → Run workflow, and choose
 # that release's tag under "Use workflow from".
@@ -33,6 +33,10 @@ jobs:
     name: Build and test the site
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # The same image as tests.yml, so the published build is tested exactly as every pull request is.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
+      options: --user 1001
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
@@ -53,9 +57,6 @@ jobs:
       - name: Type check and build the site
         run: npm run build
 
-      - name: Install the simulated phone browsers
-        run: npx playwright install --with-deps chromium webkit
-
       - name: Run the phone tests on this exact build
         run: npx playwright test
 
@@ -63,14 +64,12 @@ jobs:
         id: version
         run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
 
-      - name: Pack the built site for the release
-        run: cd site && zip -qr "../trip-map-v${{ steps.version.outputs.version }}.zip" .
-
-      - name: Keep the packed site for the release job
+      # The image has no zip tool, so the release job packs it (GitHub's own machine has one).
+      - name: Keep the built site for the release job
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: release-zip
-          path: trip-map-v${{ steps.version.outputs.version }}.zip
+          name: release-site
+          path: site
           retention-days: 7
 
       - name: Hand the built site to the publish job
@@ -103,10 +102,14 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       TAG: v${{ needs.build.outputs.version }}
     steps:
-      - name: Get the packed site
+      - name: Get the built site
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          name: release-zip
+          name: release-site
+          path: site
+
+      - name: Pack the built site for the release
+        run: cd site && zip -qr "../trip-map-$TAG.zip" .
 
       - name: Create the release, unless this version already has one
         run: |

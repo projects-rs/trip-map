@@ -33,6 +33,8 @@ Never edit a library's files or rebuild them from its source, and never take the
 
 Dependabot proposes only patches of a library (bug and security fixes, the same API), as pull requests that change `package.json` and `package-lock.json` together. A minor or major version changes the API, so it is never proposed: it is a planned pull request, with the library's changelog read and the design updated. Update its `@types/` package to the same major.minor version in the same pull request. The pull request says what changed in the library (its changelog). Moving to a new major version (Leaflet 2.0) is a planned change, not a routine update.
 
+**Playwright moves with its image.** The tests run inside Playwright's official image, pinned in `.github/workflows/tests.yml` and `publish.yml` (`mcr.microsoft.com/playwright:v<version>-noble@sha256:<digest>`), whose version must equal `playwright`'s in `package.json`. Dependabot does not update the image, so a pull request that changes Playwright's version, Dependabot's included, also sets the image's new tag and digest in both files (the digest is the `Docker-Content-Digest` that `mcr.microsoft.com/v2/playwright/manifests/v<version>-noble` answers). If it is forgotten, the tests stop at once with "browser not found" (DESIGN.md section 13.9.8).
+
 ## Offering a newer version to the owner
 
 Sometimes a version that changes the API is worth the work: it is faster, lighter on the battery, or closes a security hole. Because Dependabot never proposes those versions, nobody would notice them, so the agent looks and asks.
