@@ -1,3 +1,7 @@
+<!--
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 The Trip Map authors
+-->
 # Trip Map icon set
 
 The icons used on the map's pins and in the legends (DESIGN.md section 5.4). The app loads them from this folder, and the design document shows the same files.

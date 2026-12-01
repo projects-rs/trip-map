@@ -1,0 +1,158 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The Trip Map authors
+//
+// Stage 7 of the site build (DESIGN.md section 13.9.7): checks the finished site/
+// like an installed package: every file its own files refer to must be in it.
+// It starts at index.html and follows the references written in each file it
+// reaches, so it grows with the app and needs no list of files:
+//
+//   HTML         <script src>, <link href>, <img src>, <source src>
+//   JavaScript   import … from "./…", import "./…", import("./…"), and the source map
+//   CSS          url(…) and @import, and the source map
+//
+// Addresses on other websites (https:, data:, …) and in-page anchors (#…) are left
+// out. Addresses the code builds while running cannot be seen here; the phone
+// tests catch those (section 13.9.8). Exits with 1 if a file is missing.
+//
+// Run with: node tools/check-references.ts   (part of npm run build)
+
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, extname, join, normalize, relative, sep } from "node:path";
+
+/** The folder the build wrote, relative to the repository's root, where npm runs every command. */
+const SITE = "site";
+
+/** The page the phone opens first: every chain of references starts here. */
+const START = "index.html";
+
+/** For each kind of file, the patterns whose first group is a referenced address. */
+const PATTERNS: Record<string, RegExp[]> = {
+  ".html": [/<(?:script|link|img|source)\b[^>]*?\s(?:src|href)\s*=\s*["']([^"']+)["']/gi],
+  // Static imports only at the start of a statement (a line, or after ";" in minified code),
+  // so an example of an import inside a comment is not taken for a real one.
+  ".js": [
+    /(?:^|;)\s*(?:import|export)\b[^"'`;]*?\bfrom\s*["'](\.{1,2}\/[^"']+)["']/gm,
+    /(?:^|;)\s*import\s*["'](\.{1,2}\/[^"']+)["']/gm,
+    /\bimport\(\s*["'](\.{1,2}\/[^"']+)["']\s*\)/g,
+    /^\/\/# sourceMappingURL=(\S+)\s*$/gm,
+  ],
+  ".css": [/url\(\s*["']?([^"')]+?)["']?\s*\)/g, /@import\s+["']([^"']+)["']/g, /\/\*# sourceMappingURL=(\S+) \*\//g],
+};
+
+/**
+ * Whether an address points outside our site, so there is no file in site/ to check.
+ *   - In our site: a file in site/, named relative to the file that refers to it
+ *     ("js/main.js", "./images/x.png"). These are checked.
+ *   - Outside: a file on another website ("https://…", "//host/…"), data written inside
+ *     the address itself ("data:…"), or no file at all: a place in the page ("#top"),
+ *     an action ("mailto:…", "tel:…"). These are left out.
+ * Receives the address as written. Returns true if the check leaves it out.
+ */
+function isOutside(address: string): boolean {
+  const hasScheme = /^[a-z][a-z0-9+.-]*:/i.test(address); // https:…, data:…, mailto:…
+  const isOtherWebsite = address.startsWith("//"); // //cdn.example.com/a.js
+  const isAnchorInPage = address.startsWith("#"); // #top
+  return hasScheme || isOtherWebsite || isAnchorInPage;
+}
+
+/**
+ * The addresses one file of the site refers to.
+ * Receives the file's path inside site/, such as "js/main.js". Returns the addresses as written in it.
+ */
+function referencesIn(file: string): string[] {
+  const patterns = PATTERNS[extname(file)] ?? [];
+  const text = readFileSync(join(SITE, file), "utf8");
+
+  const addresses: string[] = [];
+  for (const pattern of patterns) {
+    // A pattern can match many times in one file; match[1] is the part in round brackets.
+    for (const match of text.matchAll(pattern)) {
+      addresses.push(match[1] ?? "");
+    }
+  }
+  return addresses;
+}
+
+/**
+ * Turns an address written in a file into a path inside site/, or explains why it cannot be one.
+ * Receives the referring file and the address. Returns the path (with "/"), or an error text.
+ */
+function resolveAddress(from: string, address: string): { path: string } | { error: string } {
+  // "images/x.png?v=2#top" → "images/x.png": what follows ? or # does not name a file.
+  const withoutQuery = address.split(/[?#]/)[0] ?? "";
+  // "my%20map.png" → "my map.png": the name the file has on disk.
+  const fileName = decodeURIComponent(withoutQuery);
+
+  // "/js/main.js" would point at the root of github.io, not at the app's own folder.
+  if (fileName.startsWith("/")) {
+    return { error: `${from} refers to ${address}: an address from the root breaks on GitHub Pages` };
+  }
+
+  // An address is relative to the folder of the file that holds it:
+  // "images/x.png" written in "js/main.css" → "js/images/x.png".
+  const fullPath = normalize(join(SITE, dirname(from), fileName));
+  const pathInSite = relative(SITE, fullPath);
+
+  // "../../secret.txt" climbs out of site/: the phone could never get it.
+  if (pathInSite.startsWith("..")) {
+    return { error: `${from} refers to ${address}, which is outside site/` };
+  }
+
+  // Windows writes "js\images\x.png"; always use "/", so each file has one name.
+  return { path: pathInSite.split(sep).join("/") };
+}
+
+/**
+ * Follows every reference from index.html, file by file, and each new file's own references in turn.
+ * Follows only file names written as they are (PATTERNS):
+ *   - HTML: files the page loads: <script src>, <link href> (styles, icons), <img src>, <source src>.
+ *   - JavaScript: imports: import … from "./…", export … from "./…", import "./…", import("./…"),
+ *     and the source map (//# sourceMappingURL=…).
+ *   - CSS: url(…) (images, fonts), @import, and the source map.
+ * Does not follow files the code opens while running (fetch("…"), a service worker, a Worker),
+ * names built in variables, or links to other pages (<a href>); the phone tests catch those.
+ * Receives nothing. Returns the files reached and the problems found.
+ */
+function followReferences(): { reached: Set<string>; problems: string[] } {
+  const reached = new Set<string>([START]); // every file seen so far, so none is read twice
+  const queue = [START]; // the files still to read; a new file joins at the end
+  const problems: string[] = [];
+
+  let file = queue.shift();
+  while (file !== undefined) {
+    for (const address of referencesIn(file)) {
+      if (address === "" || isOutside(address)) continue; // not a file in site/
+
+      const resolved = resolveAddress(file, address);
+      if ("error" in resolved) {
+        problems.push(resolved.error);
+        continue;
+      }
+      if (!existsSync(join(SITE, resolved.path))) {
+        problems.push(`${file} refers to ${address}, which is not in site/`);
+        continue;
+      }
+      if (!reached.has(resolved.path)) {
+        reached.add(resolved.path);
+        queue.push(resolved.path); // its own references are read in a later round
+      }
+    }
+    file = queue.shift();
+  }
+  return { reached, problems };
+}
+
+// The script's work starts here: node runs the file from the top, and everything above only defines.
+if (!existsSync(join(SITE, START))) {
+  throw new Error(`site/${START} is missing: stage 6 did not run`);
+}
+
+const { reached, problems } = followReferences();
+for (const problem of problems) {
+  console.error(problem);
+}
+console.log(`Followed the references of ${reached.size} file(s) from ${START}: ${problems.length} missing.`);
+
+if (problems.length > 0) {
+  process.exit(1); // stops npm run build
+}
