@@ -4,7 +4,7 @@
 # Publishes the app after each merge into main (DESIGN.md sections 12.2, 13.2,
 # and 13.7). A merge already required passing checks and a CODEOWNERS approval,
 # so this workflow does not wait:
-#   build    compiles the site and runs the phone tests on that exact build
+#   build    builds the site and runs the phone tests on that exact build
 #   publish  deploys it to GitHub Pages (the only job that can publish)
 #   release  marks a new app version with a tag v<version> and a GitHub Release
 #            with the built site attached (the only job that can write)

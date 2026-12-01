@@ -26,11 +26,11 @@ The app is being built in steps (see the design, section 13). Today it shows the
 
 ## Running it on a computer
 
-The app is written in TypeScript and built into the folder `site/` (DESIGN.md section 13.7):
+The app is written in TypeScript and built into the folder `site/` (DESIGN.md sections 13.7 and 13.9):
 
 ```sh
-npm install                      # the build and test tools, at exact versions
-npm run build                    # type check, compile, and assemble site/
+npm ci                           # the build and test tools, exactly as package-lock.json lists them
+npm run build                    # check, type check, pack with esbuild, and assemble site/
 npm run serve                    # serve site/ at http://localhost:8000/
 ```
 

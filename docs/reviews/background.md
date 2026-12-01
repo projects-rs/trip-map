@@ -43,7 +43,7 @@ TypeScript is JavaScript with types written in the code, checked by a compiler b
 | `unknown`-like `void*` | `unknown` | "Could be anything": must be checked before use. `any` turns checking off; not used |
 | `decltype(x)` | `typeof x` in a type | In code, `typeof x` is instead a run-time operator returning `"object"`, `"string"`… |
 
-**Type guards:** a function returning `value is SomeType` is a check whose `true` result tells the compiler the type, so no cast is needed (`isLeaflet` in `src/leaflet.ts`).
+**Type guards:** a function returning `value is SomeType` is a check whose `true` result tells the compiler the type, so no cast is needed. The app has none yet: `requireElement` in `src/main.ts` checks with `instanceof`, which teaches the compiler the type the same way.
 
 **Types in the browser:** `document`, `navigator`, `HTMLButtonElement`, `setTimeout` are built into every browser, like the C library and the operating system's API. Their types come with TypeScript (`"lib": ["DOM"]` in `tsconfig.json`), so no file imports them. Their reference is [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/API), the "header file" for browser APIs, with a compatibility table on each page.
 
@@ -67,7 +67,7 @@ Each `.ts` file is a module. A name at the top of a file is private to it, like 
 | `from map import create_map` | `import { createMap } from "./map.ts";` |
 | `import map` then `map.create_map()` | `import * as map from "./map.ts";` |
 
-- A path starting with `./` is relative to the importing file. A plain name (`"leaflet"`) is an installed package, found in `node_modules/`, which `npm install` creates from `package.json` and git never stores.
+- A path starting with `./` is relative to the importing file. A plain name (`"leaflet"`) is an installed package, found in `node_modules/`, which `npm ci` creates from `package-lock.json` and git never stores.
 - Each module runs once, the first time it is imported; every importer shares it.
 - All imports run before the importing file's first line; a missing name fails before anything runs, like an undefined symbol at link time.
 - `import type` brings types only: erased from the output.
@@ -183,7 +183,7 @@ flowchart LR
 
 - `npm run build` checks `src/` with the compiler, packs it with its libraries using esbuild (a tool like a linker), and assembles `site/`, exactly what the phone downloads, in the stages of DESIGN.md section 13.9; `site/` is never stored in git.
 - A library's version is written only in `package.json`; `package-lock.json` holds the exact files, and `npm ci` installs exactly those. Dependabot proposes newer stable versions as pull requests, never one that changes an API: no major versions, and for Leaflet only patches (bug and security fixes). A newer version that changes the API can still be worth it, for speed or security: the agent offers it, and the owner decides (skill `adding-libraries`).
-- A pull request merges only if every check passes and a CODEOWNERS member approves it. After each merge, GitHub builds, tests that exact build, publishes it, and marks a new version as a release. Phones with "Try new versions first" get it at once; everyone else when the owner marks it ready, after trying it on real phones (DESIGN.md sections 12.2, 13.2, 13.7).
+- A pull request merges only if every check passes and a CODEOWNERS member approves it. After each merge, GitHub builds, tests that exact build, publishes it, and marks a new version as a release. From plan PR 3, phones with "Try new versions first" get it at once, and everyone else when the owner marks it ready, after trying it on real phones; until then, everyone gets it (DESIGN.md sections 12.2, 13.2, 13.7, 13.9.9).
 
 ### npm, and the two kinds of package.json
 
@@ -191,7 +191,7 @@ flowchart LR
 
 | Job | Command | In Python |
 | --- | --- | --- |
-| Install the libraries and tools, at the exact versions in `package.json`, into `node_modules/` | `npm install` | `pip install -r requirements.txt` into a virtual environment |
+| Install the libraries and tools, exactly the files `package-lock.json` lists, into `node_modules/` | `npm ci` | `pip install -r requirements.txt` into a virtual environment |
 | Run one of the project's commands, written in `package.json` → `"scripts"` | `npm run build`, `npm test`, `npm run format` | `make build`, `make test` |
 | Run an installed tool | `npx tsc`, `npx playwright test` | `python -m pytest` |
 
@@ -200,7 +200,7 @@ flowchart LR
 | File | Written by | Says |
 | --- | --- | --- |
 | `trip-map/package.json` | us | which versions we ask for: `"leaflet": "1.9.4"`, like `requirements.txt` |
-| `node_modules/leaflet/package.json` | Leaflet's authors; unpacked by `npm install` with the rest of the package | which version is installed: `"version": "1.9.4"`, like a package's installed `METADATA` |
+| `node_modules/leaflet/package.json` | Leaflet's authors; unpacked by `npm ci` with the rest of the package | which version is installed: `"version": "1.9.4"`, like a package's installed `METADATA` |
 
 `npm ci` installs exactly what `package-lock.json` lists, and stops if anything differs. The phone never uses npm: it gets only what the build packs.
 
@@ -219,7 +219,7 @@ The same path as a C++ release:
 
 | C++ world | Trip Map |
 | --- | --- |
-| A build server compiles | The publish workflow's `build` job compiles `src/` into `site/` on a GitHub machine, and runs the phone tests on that exact build |
+| A build server compiles | The publish workflow's `build` job builds `site/` from `src/` (type check, then esbuild) on a GitHub machine, and runs the phone tests on that exact build |
 | A package (zip, installer) | `upload-pages-artifact` packs `site/` into an archive, the "Pages artifact", kept with the run only briefly |
 | Upload to the download server | The `publish` job deploys that archive to GitHub Pages, GitHub's web hosting |
 | A release, kept for good | The `release` job tags the commit `v<version>` and creates a GitHub Release with the built site attached as a zip |
