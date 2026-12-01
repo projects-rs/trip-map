@@ -21,6 +21,13 @@ jobs:
     name: Type check, build, and phone tests (Android and iPhone)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Playwright's official image, with the phone browsers and their system libraries already
+    # installed: no download from an Ubuntu mirror, which took from 46 s to over 10 minutes.
+    # Pinned by digest (DESIGN.md section 14.3); its version must equal playwright's in
+    # package.json, or the tests stop at once with "browser not found" (section 13.9.8).
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
+      options: --user 1001   # GitHub's own runner user, so the checked-out files stay writable
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -46,9 +53,6 @@ jobs:
 
       - name: Type check, lint, and build the site (fails on any type error or code style break)
         run: npm run build
-
-      - name: Install the simulated phone browsers
-        run: npx playwright install --with-deps chromium webkit
 
       - name: Run the phone tests on the built site
         run: npx playwright test

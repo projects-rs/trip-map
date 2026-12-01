@@ -37,8 +37,8 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `icons/` | The icon set (DESIGN.md section 5.4) |
 | `tests/` | Phone tests, and bad-input tests that call the code directly (DESIGN.md section 13.4), with `playwright.config.ts` |
 | `tools/check-tests.ts` | Checks the tests themselves: description blocks and no real addresses |
-| `.github/workflows/tests.yml` | On every pull request: `npm ci`, the registry's signatures, the test check, the version check, the type check and build, and the phone tests. Read-only. A pull request can merge only if it passes |
-| `.github/workflows/publish.yml` | After each merge into main: build and test that exact build, publish it to GitHub Pages, and mark a new version as a release (a tag `v<version>` and a GitHub Release with the built site attached) |
+| `.github/workflows/tests.yml` | On every pull request: `npm ci`, the registry's signatures, the test check, the version check, the type check and build, and the phone tests, inside Playwright's official image with the browsers already installed. Read-only. A pull request can merge only if it passes |
+| `.github/workflows/publish.yml` | After each merge into main: build and test that exact build in the same image, publish it to GitHub Pages, and mark a new version as a release (a tag `v<version>` and a GitHub Release with the built site attached as a zip, packed by the `release` job) |
 | `eslint.config.js` | ESLint's settings: the code style rules of AGENTS.md (size, names, types, safety); run by `npm run build` |
 | `.prettierrc.json` | Prettier's settings: lines at most 120 characters (`npm run format` lays out the code) |
 | `tools/check-headers.ts` | Part of `npm run build`: every file we write (code, pages, styles, settings, drawings, documents) starts with the license notice (license line, then copyright line) |
