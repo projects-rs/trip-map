@@ -21,8 +21,11 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    { name: "Android phone", use: { ...devices["Pixel 7"] } },
-    { name: "iPhone", use: { ...devices["iPhone 15"] } },
+    { name: "Android phone", use: { ...devices["Pixel 7"] }, testIgnore: /\.node\.spec\.ts$/ },
+    { name: "iPhone", use: { ...devices["iPhone 15"] }, testIgnore: /\.node\.spec\.ts$/ },
+    // Bad-input tests that call the code directly, with no page: run once, not once per phone
+    // (DESIGN.md section 13.4). Their files end in .node.spec.ts.
+    { name: "Node", testMatch: /\.node\.spec\.ts$/ },
   ],
   // Serves the built site/ folder, exactly as GitHub Pages will, with the
   // project's own Node server (tools/serve-site.ts), so the tests run on
