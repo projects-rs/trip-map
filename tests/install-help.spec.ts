@@ -25,6 +25,34 @@ async function fakeTiles(page: Page): Promise<void> {
   );
 }
 
+/** The name under which the card keeps when it was closed, as src/install.ts writes it. */
+const CLOSED_KEY = "trip-map.install-help-closed";
+
+/** One day, in milliseconds. */
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Before the page's code runs, keeps a value under CLOSED_KEY, as an earlier visit would have.
+ * @param value  The value, or a number of days ago for "closed then" (as a time).
+ */
+async function keepClosed(page: Page, value: string | number): Promise<void> {
+  const stored = typeof value === "number" ? String(Date.now() - value * DAY_MS) : value;
+  await page.addInitScript(([key, kept]) => localStorage.setItem(key, kept), [CLOSED_KEY, stored]);
+}
+
+/**
+ * Before the page's code runs, makes Chrome's "is this app installed?" answer what
+ * window.installedNow says, which a test can change later.
+ */
+async function fakeInstalledAnswer(page: Page, installed: boolean): Promise<void> {
+  await page.addInitScript((first) => {
+    Reflect.set(window, "installedNow", first);
+    Reflect.set(navigator, "getInstalledRelatedApps", async () =>
+      Reflect.get(window, "installedNow") === true ? [{ platform: "webapp" }] : [],
+    );
+  }, installed);
+}
+
 /** Opens the app with blank map images. */
 async function openApp(page: Page): Promise<void> {
   await fakeTiles(page);
@@ -45,12 +73,12 @@ test.afterEach(() => {
 });
 
 /**
- * What: The first open on Android shows the install card with its button; Close hides it, for good.
+ * What: The first open on Android shows the install card with its button; Close hides it, also after a reload.
  * How: Open the app; expect the card's text and button. Tap Close; expect the card gone.
  *      Open the app again; expect no card.
  * Interface: index.html #install-help → install.InstallHelp → the phone's storage (module: install)
  */
-test("the first open shows the install card, and Close hides it for good", async ({ page }) => {
+test("the first open shows the install card, and Close hides it", async ({ page }) => {
   await openApp(page);
   const card = page.locator("#install-help");
   await expect(card).toBeVisible();
@@ -200,4 +228,68 @@ test("on iPhone, no install card yet", async ({ page }) => {
   await openApp(page);
   await expect(page.locator("#map")).toBeVisible();
   await expect(page.locator("#install-help")).toBeHidden();
+});
+
+/**
+ * What: ✕ hides the card for 7 days, then the card comes back; an old "yes" from version 0.3.0
+ *       counts as not closed.
+ * How: Open the app as if ✕ was tapped 1 day ago; expect no card. As if 8 days ago; expect the card.
+ *      With the old value "yes", and with an unreadable value; expect the card.
+ * Interface: install.InstallHelp.wasClosedRecently → the phone's storage
+ * Specifics: The kept value is planted before the page's code runs.
+ */
+test("Close hides the card for 7 days, then it comes back", async ({ browser }) => {
+  const cases: { kept: string | number; shown: boolean }[] = [
+    { kept: 1, shown: false },
+    { kept: 8, shown: true },
+    { kept: "yes", shown: true },
+    { kept: "not a time", shown: true },
+  ];
+  for (const { kept, shown } of cases) {
+    const context = await browser.newContext({ userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 7)" });
+    const page = await context.newPage();
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+    await keepClosed(page, kept);
+    await openApp(page);
+    await expect(page.locator("#map")).toBeVisible();
+    if (shown) await expect(page.locator("#install-help"), `kept ${kept}`).toBeVisible();
+    else await expect(page.locator("#install-help"), `kept ${kept}`).toBeHidden();
+    await context.close();
+  }
+});
+
+/**
+ * What: Installing forgets ✕, so removing the app later gives a fresh start.
+ * How: Open the app as if ✕ was tapped 1 day ago; send "appinstalled"; expect nothing kept any more.
+ * Interface: Chrome's appinstalled → install.InstallHelp.onInstalled → the phone's storage
+ */
+test("installing forgets Close", async ({ page }) => {
+  await keepClosed(page, 1);
+  await openApp(page);
+  await expect(page.locator("#install-help")).toBeHidden();
+
+  await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
+  const kept = await page.evaluate((key) => localStorage.getItem(key), CLOSED_KEY);
+  expect(kept).toBeNull();
+});
+
+/**
+ * What: When Chrome reports the app installed, a browser tab shows no card; once the app is
+ *       removed and the user comes back to the tab, the card appears again.
+ * How: Make Chrome answer "installed", open the app; expect no card. Change the answer to
+ *      "not installed" and send "visibilitychange"; expect the card.
+ * Interface: install.isInstalledOnPhone → navigator.getInstalledRelatedApps; install.InstallHelp.onVisible
+ * Specifics: Chrome's answer is planted: a test browser has no installed app.
+ */
+test("installed, then removed: the card comes back on returning to the tab", async ({ page }) => {
+  await fakeInstalledAnswer(page, true);
+  await openApp(page);
+  await expect(page.locator("#map")).toBeVisible();
+  await expect(page.locator("#install-help")).toBeHidden();
+
+  await page.evaluate(() => {
+    Reflect.set(window, "installedNow", false);
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(page.locator("#install-help")).toBeVisible();
 });
