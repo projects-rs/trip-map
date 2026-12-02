@@ -6,6 +6,7 @@
 
 import { createMap } from "./map.ts";
 import { MyLocation } from "./location.ts";
+import { InstallHelp, browserStorage } from "./install.ts";
 
 /** How long a message stays on the screen, in milliseconds. */
 const MESSAGE_TIME_MS = 6000;
@@ -34,6 +35,19 @@ function requireElement<T extends HTMLElement>(id: string, kind: new () => T): T
 // Start-up, part 1: check every element the app needs, before anything else.
 const messageBox = requireElement("message", HTMLParagraphElement);
 const button = requireElement("my-location", HTMLButtonElement);
+const installParts = {
+  card: requireElement("install-help", HTMLElement),
+  text: requireElement("install-text", HTMLParagraphElement),
+  installButton: requireElement("install-button", HTMLButtonElement),
+  closeButton: requireElement("install-close", HTMLButtonElement),
+  userAgent: navigator.userAgent,
+  isInstalled: window.matchMedia("(display-mode: standalone)").matches,
+  storage: browserStorage(),
+};
+
+// The install card starts now, not with the map: Chrome may offer to install as soon as
+// the page is ready, and the card must be listening by then (DESIGN.md section 3.1).
+new InstallHelp(installParts);
 
 /**
  * Shows a short message above the buttons, and hides it after a few seconds.

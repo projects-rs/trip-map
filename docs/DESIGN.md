@@ -133,7 +133,8 @@ Every link is an ordinary web address that starts with the app's address. The us
 
 Laptops and desktops (section 4.3): the app opens in Chrome, Edge, Firefox, or Safari on a Mac, at the same address. Chrome and Edge can install it as a desktop app ("Install app" in the address bar), and Safari on a Mac with "Add to Dock".
 
-- **Links opened inside WhatsApp** open in WhatsApp's own small browser, which can show the map but cannot add it to the home screen. The app detects this and shows "Open in Chrome" (Android) or "Open in Safari" (iPhone), with the menu item to tap.
+- **Links opened inside WhatsApp**, Telegram, Facebook, or Instagram open in that app's own small browser, which can show the map but cannot add it to the home screen. The app detects this and shows "Open in Chrome" (Android; built in plan PR 5) or "Open in Safari" (iPhone; plan PR 27), with the menu item to tap.
+- **One install card, the same on every phone** (decided 2026-12-02): the first time the app opens in a browser, not yet installed, a card at the top offers **Install Trip Map**, with a close button. What the button does depends on the phone: on Android with Chrome's install offer, Chrome's own install window (one tap, then Install); on Android without it, the ⋮ menu's item to tap; on iPhone, the picture guide (plan PR 27; until then the card is not shown on iPhone). It is not shown again once the app is installed or the card is closed. A browser cannot install a web app by itself: the user always taps.
 - **Security and permissions:** the app runs inside the browser's security sandbox, like any web page. It cannot read the phone's files, contacts, photos, or other apps. The only permission it asks for is location, the first time the user taps "My location" or starts navigation, and the user can refuse or withdraw it in the phone's settings. Sections 14.3 and 14.4 cover the app's own security rules.
 
 #### 3.1.3 What "installed" means, step by step
@@ -143,7 +144,7 @@ Adding the app to the home screen does three things: it saves the app's files in
 Android (Chrome):
 
 1. Open the app's link in Chrome.
-2. The app shows an "Add to home screen" button. Tap it, or open Chrome's ⋮ menu → **Add to Home screen** (or **Install app**).
+2. The app shows its install card with an **Install Trip Map** button. Tap it, or open Chrome's ⋮ menu → **Add to Home screen** (or **Install app**), as the card says when Chrome makes no offer.
 3. Tap **Install**. The icon appears on the home screen. Trips are then added from inside the app (section 3.4).
 4. To remove it: long-press the icon → **Uninstall** (or remove).
 
@@ -2267,6 +2268,12 @@ How the screen looks:
 - **"Public" warnings** (rows 5 and 6) are the strongest, because they cannot be taken back once published.
 - **Near a private place:** for "Share my location", if the position is within about 100 m of a site marked "Group only" (such as the apartment) or named "home", the warning adds "You seem to be near *Apartment*." The app cannot know where anyone lives, but it can notice this.
 
+#### What the app keeps on the phone
+
+- **The install card's "closed" flag** (decided 2026-12-02, plan PR 5): the first thing the app keeps on the phone, in the browser's local storage, so the install card is not shown again. One word, nothing personal, never sent anywhere. Clearing the browser's data removes it, and the card shows again. While the card shows, it stops Chrome's own install banner, so there is one place to install; once the card is closed, Chrome may show its banner again.
+- **Where it is kept:** everything the app keeps on the phone is stored under the app's origin, `projects-rs.github.io`, which every Pages site of the organization shares (section 15, question 6): any of them could read it. Harmless for this flag; every item added to this list later has the same exposure until the app has its own domain.
+- Trips, settings, and the backup come with step 2 and later (section 3.3).
+
 #### Keeping private information out of trips
 
 Principle: no trip contains private information. The one exception, decided by the app owner, is the exact location of a "Home / accommodation" site in a trip that only the group, or only the user, sees (layer 2 below).
@@ -2683,6 +2690,7 @@ Only questions still open are listed here (2026-11-23). Decided questions are re
 | 2 (design) | 2026-12-02 | Section 13.8 and `AGENTS.md` "Readable code": collect first, then print and decide once; stop at the first matching rule when that answers the question, collect every match only when a later one adds information (lessons of plan PR 3's review). |
 | 2 (design) | 2026-12-02 | Sections 14.2 and 14.3: a phone test fails if the app contacts any place but our site and the map server; CodeQL's default setup, an owner's setting, scans the code and the workflows. |
 | 2 (design) | 2026-12-02 | Section 14.3: the checks done by hand, in their own page, `docs/manual-checks.md`, so they are not lost in this document. |
+| 2 (design) | 2026-12-02 | Plan PR 5, install help on Android: sections 3.1.2 and 3.1.3, one install card, the same on every phone, whose button opens Chrome's install window, the ⋮ menu's item otherwise, or, in an app's own browser, "Open in Chrome"; section 14.2, "What the app keeps on the phone": the card's "closed" flag, the first thing kept. Version 0.3.0. |
 | 2 (design) | 2026-12-02 | Section 13.3: install help split (owner's decision): on Android, plan PR 5, stays in step 1, before the Barcelona group trip, whose four users are all on Android (an install button where Chrome allows it, the ⋮ menu's item otherwise, and "Open in Chrome" in in-app browsers); on iPhone, the picture guide and "Open in Safari", plan PR 27, in part A3, after the trip. |
 | 2 (design) | 2026-12-02 | Section 13.3: plan PR 4 (app updates, "Try new versions first", backup before updating) moved from step 1 to part A3, after the Barcelona group trip: until then nobody else uses the app, and during it only four known users; section 13.9.9 asks for careful merging during the trip. The numbers stay, so nothing else is renumbered. |
 | 2 (design) | 2026-12-02 | Section 13.3: plan PR 5 added to step 1, "Install help": the iPhone picture guide and the "Open in Chrome" or "Open in Safari" note for WhatsApp's browser, moved out of plan PR 2 to keep it small (sections 3.1.2, 3.1.3); plan PRs from step 2 on move up by two (step 2 starts at plan PR 6). |

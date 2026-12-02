@@ -84,6 +84,49 @@ body {
   z-index: 1000;
 }
 
+/* The install card (DESIGN.md section 3.1): at the top, clear of the notch and of the
+   buttons at the bottom; its own close button at the top right. */
+.install-help {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: calc(12px + env(safe-area-inset-left, 0px));
+  right: calc(12px + env(safe-area-inset-right, 0px));
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 14px 44px 14px 16px;
+  border-radius: 12px;
+  background: var(--button-bg);
+  color: var(--button-fg);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  font-size: 15px;
+  line-height: 1.4;
+  z-index: 1000;
+}
+.install-help p {
+  margin: 0 0 10px;
+}
+#install-button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 22px;
+  background: var(--active);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+}
+#install-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--button-fg);
+  font-size: 18px;
+}
+
 [hidden] {
   display: none !important;
 }
