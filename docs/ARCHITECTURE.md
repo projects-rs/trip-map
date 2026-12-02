@@ -16,7 +16,9 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The only page. Loads `js/main.css` (Leaflet's styles), `css/app.css`, and `js/main.js` (our code with Leaflet packed in) |
+| `index.html` | The only page. Its browser security policy comes first (DESIGN.md section 14.3); it loads `js/main.css` (Leaflet's styles), `css/app.css`, and `js/main.js` (our code with Leaflet packed in), and links the manifest and the icons |
+| `manifest.webmanifest` | Lets the phone install the app: its name, icons, color, and a full-screen view (DESIGN.md section 3.1) |
+| `app-icon/` | The app's own icon: `icon.svg`, drawn for Trip Map, and its PNG sizes for Android and the iPhone |
 | `css/app.css` | The app's styles |
 | `src/main.ts` | The starting point: checks that every element the app needs is on the page (`requireElement`), creates the map, and connects the buttons |
 | `src/leaflet.ts` | The one gateway to Leaflet: imports it from its npm package (the minified `dist/leaflet.js`) with its styles, and exports `L` and its types. No other file imports Leaflet, and a global `L` is a compile error |
@@ -29,7 +31,7 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `tsconfig.json` | The compiler's settings: strict, every warning an error; it only checks (`noEmit`), and esbuild writes the JavaScript |
 | `tools/clean-site.ts` | Build stage 1 (DESIGN.md section 13.9): deletes `site/`, so every build starts from nothing |
 | `tools/assemble-site.ts` | Build stage 6: a plain copy of `index.html` and `css/` into `site/`, each library's license into `site/licenses/`, and `site/version.json` |
-| `tools/check-references.ts` | Build stage 7: from `index.html`, follows every file the site's files refer to (HTML, JavaScript, CSS) and checks each is in `site/` |
+| `tools/check-references.ts` | Build stage 7: from `index.html`, follows every file the site's files refer to (HTML, JavaScript, CSS, and the manifest's icons, read as JSON) and checks each is in `site/`. Tested by running it on small fake sites in a temporary folder (`tests/check-references.node.spec.ts`) |
 | `tools/serve-site.ts` | Serves `site/` on this computer (`npm run serve`, and for the tests), with Node's own modules only, so it works on Windows, Mac and Linux; sends nothing outside `site/` |
 | `docs/reviews/` | How pull requests are reviewed (`README.md`), and background for reviewers (`background.md`) |
 | `CONTRIBUTING.md` | Setting up a computer to work on the project, and the path of a change from branch to merge; kept in sync with the build and the rules |
@@ -44,7 +46,8 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `tools/check-headers.ts` | Part of `npm run build`: every file we write (code, pages, styles, settings, drawings, documents) starts with the license notice (license line, then copyright line) |
 | `tools/check-version.ts` | Build stage 4: `version` in `package.json` is a valid number. On every pull request, also: a change to the app (its files, or a line of `package.json` that shapes the phone's files) raises it by exactly one step from `main` |
 | `tools/package-fields.ts` | Reads single fields of a `package.json` text for `check-version.ts`, refusing text that is not a JSON object; a module of its own so its bad-input tests can call it |
-| `tests/*.node.spec.ts` | Bad-input tests that call code directly, with no page: Playwright's "Node" project runs them once, not once per phone |
+| `tests/install-and-security.spec.ts` | Phone tests of the manifest, the icons, and the security policy, which must block a planted script and never block the app itself |
+| `tests/*.node.spec.ts` | Tests of the build tools, with no page: bad inputs called directly, or a tool run on fake files in a temporary folder; Playwright's "Node" project runs them once, not once per phone |
 | `.claude/skills/reviewing-security/` | The independent review of a sensitive pull request, for security, privacy, and rights, by a session that did not write it (DESIGN.md section 13.6) |
 | `.claude/skills/raising-version/` | The rules for choosing and raising the version (`npm run version:patch` or `version:minor`) |
 

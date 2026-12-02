@@ -6,6 +6,8 @@
 // file is byte for byte its source: nothing is edited, combined, or minified.
 //
 //   site/index.html, site/css/   copied from the repository
+//   site/manifest.webmanifest,   the manifest and the app's icons, for installing
+//   site/app-icon/               on the home screen (DESIGN.md section 3.1)
 //   site/licenses/<package>.txt  the license of each library packed into the app,
 //                                which its license requires us to publish with it
 //   site/version.json            the app's version, from package.json
@@ -18,7 +20,7 @@ import { join } from "node:path";
 const SITE = "site";
 
 /** The app's own files, copied as they are. */
-const APP_FILES = ["index.html", "css"];
+const APP_FILES = ["index.html", "css", "manifest.webmanifest", "app-icon"];
 
 /** Each library packed into the app, and the file in its npm package that holds its license (NOTICES.md). */
 const LICENSES: Record<string, string> = { leaflet: "LICENSE" };

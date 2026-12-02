@@ -16,7 +16,7 @@ The app's version is `version` in `package.json` (DESIGN.md sections 11.3 and 13
 Compare the pull request with `main` (`git diff --name-only origin/main...HEAD`).
 
 - Only documents, tests, workflows, or tools that never reach the phone changed: **do not raise** the version. Updating Playwright, ESLint, Prettier, TypeScript, or `@types/…` is such a change.
-- Any app file changed (`APP_PATHS` in `tools/check-version.ts`: `src/`, `index.html`, `css/`, `icons/`, `tsconfig.json`, `tools/assemble-site.ts`), or a line of `package.json` that shapes the phone's files (`APP_FIELDS`: the versions of `leaflet` and `esbuild`, and the `bundle` command): go on to step 2 (DESIGN.md section 13.9.4).
+- Any app file changed (`APP_PATHS` in `tools/check-version.ts`: `src/`, `index.html`, `css/`, `icons/`, `manifest.webmanifest`, `app-icon/`, `tsconfig.json`, `tools/assemble-site.ts`), or a line of `package.json` that shapes the phone's files (`APP_FIELDS`: the versions of `leaflet` and `esbuild`, and the `bundle` command): go on to step 2 (DESIGN.md section 13.9.4).
 
 ## 2. Which step
 
