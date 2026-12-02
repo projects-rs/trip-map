@@ -28,8 +28,9 @@ Trip Map is a web app for phones. The design is in [docs/DESIGN.md](docs/DESIGN.
 - **A pull request that changes the app raises its version** in `package.json`: a patch for a fix, the minor for a feature (DESIGN.md section 11.3). Never type the number: run `npm run version:patch` or `npm run version:minor`, and load the skill [`raising-version`](.claude/skills/raising-version/SKILL.md) before opening a pull request and before every later push to one. A check fails the pull request if the app changed and the version did not rise by exactly one step. Its merge becomes a release.
 - **Every pull request and commit has a message that states its content clearly:** a first line of at most 72 characters saying what changed, then, after a blank line, why.
 - **Every pull request has a full description:**
+    - the main features added, as a short list: what is new for the user or for the project;
     - the main changes;
-    - each touched file, and why it was needed;
+    - each touched file, why it was needed, and whether it is sensitive (DESIGN.md section 13.6): its hazard and how it is handled, or "—";
     - the files cross-checked for agreement ("The owner decides");
     - the design sections that drive the change, with links;
     - how it was tested, and what the owner should try on the phone;
@@ -45,7 +46,7 @@ Trip Map is a web app for phones. The design is in [docs/DESIGN.md](docs/DESIGN.
     - The author answers every comment in that comment's own thread, so each question and its answer stay together.
     - Only the reviewer marks a thread as resolved, once the answer or the fix is enough.
     - An answer that explains something worth keeping, such as how a lasting feature works or a reason that will matter later, is also added to the permanent document it belongs to: `docs/DESIGN.md`, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), or [docs/reviews/background.md](docs/reviews/background.md). This is a judgment, not a must: an answer that matters only to this pull request stays in its thread and the review guide.
-- **A sensitive pull request,** one that raises a security, privacy, or rights hazard listed in DESIGN.md section 13.6 (workflows, build tools, `index.html`, code that reads outside data; code that reads the location, stores or sends data; a new library, font, icon, image, or map data, or anything copied from elsewhere), starts its review guide and its description with a ⚠️ alert naming each hazard, what raises it, and why, and marks each file's hazard in the guide's change index, so the reviewer is warned before reading any code. It is also reviewed, before the human review, by a separate agent session that did not write it, with the skill [`reviewing-security`](.claude/skills/reviewing-security/SKILL.md).
+- **A sensitive pull request,** one that raises a security, privacy, or rights hazard listed in DESIGN.md section 13.6 (workflows, build tools, `index.html`, code that reads outside data; code that reads the location, stores or sends data; a new library, font, icon, image, or map data, or anything copied from elsewhere), starts its review guide and its description with a ⚠️ alert naming each hazard, what raises it, and why, and marks each file's hazard in the guide's change index, so the reviewer is warned before reading any code. It is also reviewed, before the human review, by a separate agent session that did not write it, with the skill [`reviewing-security`](.claude/skills/reviewing-security/SKILL.md): start the agent [`security-reviewer`](.claude/agents/security-reviewer.md), which begins with none of the author's context. A check on GitHub fails a pull request that changes a sensitive path without the alert; the pull request template (`.github/pull_request_template.md`) starts with it.
 
 ## How the code is written
 
@@ -80,6 +81,8 @@ The limits the build checks automatically are in "Code style" below; this sectio
 - Regular expressions are the exception: keep them compact, with one comment saying what they find. Splitting one, or adding an example per pattern, does not make it clearer.
 - Loops (`for`, `while`) are written plainly: the loop's header only walks the items, and the work is in the body, one step per line. No chain of `filter`, `map`, `flatMap`, or `reduce` with functions inside, in a loop's header or in one long line, when a plain loop does the same. A loop's condition may join a few short, simple tests with `&&` or `||` (`while (i < count && !found)`), as long as none of them is a complex function call.
 - A condition with several parts is split when that is easy and clearer: into named values (`const isOtherWebsite = address.startsWith("//")`), or into separate `if`s, each with a short comment.
+- **Collect first, then print and decide once.** Gather everything in a loop, then report it in one place and decide in one place; never repeat the same output in several `if / else` branches that differ only in a heading.
+- **When matching rules, stop at the first match if that answers the question** (yes or no, or rules that cannot overlap). Collect every match only when a later one adds information the reader needs, such as a second hazard of the same file.
 - **Speed and memory come first:** when the plain form would make the code slower or use more memory (an event that runs often, a long list), keep the faster form and add a short comment saying what it does and why it is written that way. Most code runs rarely, so this is the exception.
 - An example: `tools/check-references.ts`.
 

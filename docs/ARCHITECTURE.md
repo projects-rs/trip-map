@@ -30,23 +30,29 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `src/location.ts` | class `MyLocation`: the "My location" button and the blue dot (UI-08) |
 | `tsconfig.json` | The compiler's settings: strict, every warning an error; it only checks (`noEmit`), and esbuild writes the JavaScript |
 | `tools/clean-site.ts` | Build stage 1 (DESIGN.md section 13.9): deletes `site/`, so every build starts from nothing |
-| `tools/assemble-site.ts` | Build stage 6: a plain copy of `index.html` and `css/` into `site/`, each library's license into `site/licenses/`, and `site/version.json` |
-| `tools/check-references.ts` | Build stage 7: from `index.html`, follows every file the site's files refer to (HTML, JavaScript, CSS, and the manifest's icons, read as JSON) and checks each is in `site/`. Tested by running it on small fake sites in a temporary folder (`tests/check-references.node.spec.ts`) |
+| `tools/assemble-site.ts` | Build stage 6: a plain copy of `index.html`, `css/app.css`, the manifest, and the five icon files, each named one by one, into `site/`, each library's license into `site/licenses/`, and `site/version.json` |
+| `tests/security-policy.node.spec.ts` | Holds `index.html`'s security policy to the table in DESIGN.md 14.3, rule for rule, and refuses inline code, `eval`, and `*` |
+| `tools/check-references.ts` | Build stage 7: from `index.html`, follows every file the site's files refer to (HTML, JavaScript, CSS, and the manifest's icons, read as JSON) and checks each is in `site/`; refuses an SVG that could run code. Tested by running it on small fake sites in a temporary folder (`tests/check-references.node.spec.ts`) |
 | `tools/serve-site.ts` | Serves `site/` on this computer (`npm run serve`, and for the tests), with Node's own modules only, so it works on Windows, Mac and Linux; sends nothing outside `site/` |
 | `docs/reviews/` | How pull requests are reviewed (`README.md`), and background for reviewers (`background.md`) |
+| `docs/manual-checks.md` | The security and privacy checks done by hand: before each release, when the policy changes, and every few months |
 | `CONTRIBUTING.md` | Setting up a computer to work on the project, and the path of a change from branch to merge; kept in sync with the build and the rules |
 | `.github/dependabot.yml` | Once a week, GitHub's Dependabot proposes newer stable versions of the packages and actions as pull requests (never betas, never versions younger than 14 days, never a major version; for Leaflet, patches only) |
 | `icons/` | The icon set (DESIGN.md section 5.4) |
 | `tests/` | Phone tests, and bad-input tests that call the code directly (DESIGN.md section 13.4), with `playwright.config.ts` |
 | `tools/check-tests.ts` | Checks the tests themselves: description blocks and no real addresses |
-| `.github/workflows/tests.yml` | On every pull request: `npm ci`, the registry's signatures, the test check, the version check, the type check and build, and the phone tests, inside Playwright's official image with the browsers already installed. Read-only. A pull request can merge only if it passes |
+| `.github/workflows/tests.yml` | On every pull request: GitHub's dependency review (no version listed as vulnerable or harmful); `npm ci`, the registry's signatures, the test check, the version check, the type check and build, and the phone tests, inside Playwright's official image with the browsers already installed. Read-only. A pull request can merge only if it passes |
+| `.github/workflows/pr-description.yml` | On every pull request, and when its description is edited: a sensitive path changed needs the ⚠️ alert at the top of the description (`main`'s copy of `tools/check-sensitive.ts`, which the pull request cannot change). Read-only, no packages installed |
+| `.github/pull_request_template.md` | The description every pull request starts with: the sections AGENTS.md asks for, and the alert hidden until the author writes it |
+| `.claude/agents/security-reviewer.md` | The agent that runs the skill `reviewing-security` in a fresh context, for a sensitive pull request |
+| `tools/check-sensitive.ts` | The sensitive-files check: DESIGN.md 13.6's path rows as code; tested by running it with fake changed files and descriptions (`tests/check-sensitive.node.spec.ts`) |
 | `.github/workflows/publish.yml` | After each merge into main: build and test that exact build in the same image, publish it to GitHub Pages, and mark a new version as a release (a tag `v<version>` and a GitHub Release with the built site attached as a zip, packed by the `release` job) |
 | `eslint.config.js` | ESLint's settings: the code style rules of AGENTS.md (size, names, types, safety); run by `npm run build` |
 | `.prettierrc.json` | Prettier's settings: lines at most 120 characters (`npm run format` lays out the code) |
 | `tools/check-headers.ts` | Part of `npm run build`: every file we write (code, pages, styles, settings, drawings, documents) starts with the license notice (license line, then copyright line) |
 | `tools/check-version.ts` | Build stage 4: `version` in `package.json` is a valid number. On every pull request, also: a change to the app (its files, or a line of `package.json` that shapes the phone's files) raises it by exactly one step from `main` |
 | `tools/package-fields.ts` | Reads single fields of a `package.json` text for `check-version.ts`, refusing text that is not a JSON object; a module of its own so its bad-input tests can call it |
-| `tests/install-and-security.spec.ts` | Phone tests of the manifest, the icons, and the security policy, which must block a planted script and never block the app itself |
+| `tests/install-and-security.spec.ts` | Phone tests of the manifest, the icons, and the security policy, which must block a planted script and never block the app itself; and that nothing leaves the phone except to our site and the map server |
 | `tests/*.node.spec.ts` | Tests of the build tools, with no page: bad inputs called directly, or a tool run on fake files in a temporary folder; Playwright's "Node" project runs them once, not once per phone |
 | `.claude/skills/reviewing-security/` | The independent review of a sensitive pull request, for security, privacy, and rights, by a session that did not write it (DESIGN.md section 13.6) |
 | `.claude/skills/raising-version/` | The rules for choosing and raising the version (`npm run version:patch` or `version:minor`) |
@@ -55,14 +61,14 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 
 ```mermaid
 flowchart LR
-  PR["Pull request"] --> T["tests.yml: test check, version check,<br/>type check and build, phone tests"]
+  PR["Pull request"] --> T["tests.yml: dependency review, test check,<br/>version check, type check and build, phone tests"]
   PR --> R["Review: a CODEOWNERS approval"]
   T --> M{"Merge allowed only if<br/>both pass"}
   R --> M
   M --> B["publish.yml, build: type check src/, pack it with Leaflet<br/>(esbuild) into site/js/, copy index.html, css/,<br/>run the phone tests on this build"]
   B --> P["publish: deploy site/ to GitHub Pages"]
   P --> L["release: tag v&lt;version&gt;,<br/>GitHub Release with the built site"]
-  P --> F["From plan PR 3: phones with 'Try new versions first'<br/>get it; everyone else when the owner<br/>marks it ready (DESIGN.md 13.2). Until then, everyone"]
+  P --> F["From plan PR 4: phones with 'Try new versions first'<br/>get it; everyone else when the owner<br/>marks it ready (DESIGN.md 13.2). Until then, everyone"]
 ```
 
 ## How the parts connect

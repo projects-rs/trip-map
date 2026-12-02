@@ -19,6 +19,7 @@ The app is being built in steps (see the design, section 13). Today it shows the
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Setting up a computer, and how a change goes from the editor to the phone |
 | [AGENTS.md](AGENTS.md) | Rules for AI coding tools, and for anyone writing code here |
 | [docs/reviews/](docs/reviews/README.md) | How pull requests are reviewed, and background for reviewers |
+| [docs/manual-checks.md](docs/manual-checks.md) | The security and privacy checks done by hand, and when |
 | [NOTICES.md](NOTICES.md) | The libraries and data the app uses, with their licenses |
 | [AUTHORS](AUTHORS) | The Trip Map authors named in the copyright notice |
 | [SECURITY.md](SECURITY.md) | How to report a security problem |

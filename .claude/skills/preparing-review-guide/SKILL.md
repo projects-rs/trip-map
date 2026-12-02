@@ -48,9 +48,18 @@ Use this order. Leave out a part marked "when" if it does not apply; keep every 
 | 13 | Review questions | Where to look hardest: failure paths, event order, cleanup, security, privacy, performance | Always |
 | 14 | Try it | Steps on the phone, or in Chrome's phone simulation with a fake GPS position | When the user sees a change |
 
-**The hazard alert (part 1).** When the PR matches a row of the sensitive table in DESIGN.md section 13.6, the guide starts with a ⚠️ alert, before anything else, with one line per hazard: **security**, **privacy**, or **rights** (copyright and licenses); what in the change raises it (a path, a new library and its license, code that reads the location, copied text); and why. Look at what the code does, not only at paths: a privacy or rights hazard often hides in a file no path rule names. The PR description starts with the same alert. Mark those files **review carefully** in the reading order.
+**The hazard alert (part 1).** When the PR matches a row of the sensitive table in DESIGN.md section 13.6, the guide starts with a ⚠️ alert, before anything else, with one line per hazard: **security**, **privacy**, or **rights** (copyright and licenses); what in the change raises it (a path, a new library and its license, code that reads the location, copied text); why; and **how and when it is handled**, so no point looks dropped:
 
-**The independent review (part 1).** Every sensitive PR (a row of the table in DESIGN.md section 13.6 matches, even when no real hazard is left to mark) is reviewed by a new agent session that did not write it, with the skill `reviewing-security`, before the human review. The header shows its state on one line, right after the alert or alone when there is none: **pending**; or **done**, with the path of its findings file (`review-guides/pr-<number>-security-review.md`) and how many findings are answered. Tell the owner when it is due: after the PR is pushed, and again after a push that changes a sensitive file.
+- **Handled in this PR, before its merge:** name each step (a test, a check, the independent review, the reviewer's reading) and mark it done or pending.
+- **Moved to another PR:** name it by its plan number (plan PR 3) and say what it will do; that PR's guide carries the point.
+- **Later, at a named time:** "before release C", with the DESIGN.md section 15 question that keeps it.
+- **Waiting for the owner:** the setting, listed under "Owner's settings" (part 3).
+
+After the lines, a short **"Where each point stands"** block sums them up in three lists: solved in this PR, moved elsewhere (where, and when), and waiting for the owner. Findings of a wider security walk-through, not caused by this PR, follow in a table with their level, solution, and state.
+
+Look at what the code does, not only at paths: a privacy or rights hazard often hides in a file no path rule names. Link the reviewer to [Reviewing sensitive files](../../../docs/reviews/background.md#11-reviewing-sensitive-files) for what to check in each kind of file. The PR description starts with the same alert. Mark those files **review carefully** in the reading order.
+
+**The independent review (part 1).** Every sensitive PR (a row of the table in DESIGN.md section 13.6 matches, even when no real hazard is left to mark) is reviewed by a new agent session that did not write it, with the skill `reviewing-security`, before the human review. The header shows its state on one line, right after the alert or alone when there is none: **pending**; or **done**, with the path of its findings file (`review-guides/pr-<number>-security-review.md`) and how many findings are answered. Tell the owner when it is due: after the PR is pushed, and again after a push that changes a sensitive file; the agent `security-reviewer` runs it.
 
 **Open decisions and owner's settings (part 3)** sit at the top of the guide, right after the summary, so the reviewer sees at once what waits for them:
 
@@ -76,7 +85,7 @@ Use this order. Leave out a part marked "when" if it does not apply; keep every 
   VS Code's preview shows the colors; the 🔴 and 🟠 keep them visible where colors are stripped. The alert at the top uses the same level: ⚠️ when there is a real hazard, 🟠 when there are only points to document. A file with a hazard is always **review carefully**.
 - **Name:** the names the file adds, changes, or removes; a removed name is marked "removed".
 - **Kind:** constant, type, class, method, field, function, or file; several, when the row lists several names.
-- **What it does:** a few sentences: what the file does, how its names work together, and, for a file to review carefully, why it needs care. A row changed after review says what changed and in which commit.
+- **What it does:** a few sentences: what the file does, how its names work together, and, for a file to review carefully, why it needs care. A row changed after review says what changed and in which commit. For a file on a row of DESIGN.md section 13.6's table, it ends with **"You check:"** and that kind of file's questions from [background.md, section 11](../../../docs/reviews/background.md#11-reviewing-sensitive-files), each answered in a few words where the guide can ("permissions: still `contents: read`"), so the reviewer confirms instead of searching.
 - **Explained in:** a link to every part that covers the row: its code map, its line-by-line table, the behavior drawing, a decision. Each file gets its own heading in parts 7 and 8, such as `### 7. Code map: src/location.ts`, so the link is the heading's anchor: lowercase, spaces as `-`, punctuation dropped (`#7-code-map-srclocationts`). VS Code's Markdown preview and GitHub both follow these links.
 - Order the rows as in the reading order (part 6), and check after every update that every link still lands on its heading.
 
