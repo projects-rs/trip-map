@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The Trip Map authors
+#
+# The sensitive-files check (DESIGN.md section 13.6): a pull request that changes a
+# sensitive path must start its description with the ⚠️ alert. A workflow of its own,
+# so editing the description reruns only this short check, not the phone tests.
+# Read-only, no keys, no installed packages: it runs one tool with Node's own modules.
+
+name: PR description
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  sensitive-alert:
+    name: Sensitive paths need the ⚠️ alert
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false # no GitHub key left on the machine
+          fetch-depth: 0 # the history, to list the changed files
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      # The description and the author come in through variables, never written into the
+      # command itself, so no text in a description can become part of a shell command.
+      # It runs main's copy of the check, which this pull request cannot change: a pull
+      # request that edits the check is judged by the check as it was (plan PR 3's security
+      # review). Only the very first pull request, before main has the check, runs its own.
+      - name: Check that a sensitive change starts with the alert
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          BASE: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          CHANGED_FILES="$(git diff --name-only "origin/$BASE...$HEAD_SHA")"
+          COMMIT_AUTHORS="$(git log --format=%an "origin/$BASE..$HEAD_SHA")"
+          export CHANGED_FILES COMMIT_AUTHORS
+          CHECK="$RUNNER_TEMP/check-sensitive.ts"
+          if git cat-file -e "origin/$BASE:tools/check-sensitive.ts" 2>/dev/null; then
+            git show "origin/$BASE:tools/check-sensitive.ts" > "$CHECK"
+          else
+            cp tools/check-sensitive.ts "$CHECK"
+          fi
+          node "$CHECK"

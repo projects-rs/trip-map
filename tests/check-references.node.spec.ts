@@ -193,3 +193,50 @@ test("a site without index.html is refused", () => {
   expect(run.output).toContain("site/index.html is missing");
   expect(run.code).not.toBe(0);
 });
+
+/**
+ * What: An address with a broken %-code is refused with a clear message, not a crash with a stack trace.
+ * How: Give the manifest an icon "app-icon/a%E0%A4%A.png"; expect a failed run naming the address.
+ * Interface: tools/check-references.ts → resolveAddress
+ */
+test("an address with a broken %-code is refused with a clear message", () => {
+  const run = checkSite(withManifest(JSON.stringify({ icons: [{ src: "app-icon/a%E0%A4%A.png" }] })));
+  expect(run.output).toContain("refers to app-icon/a%E0%A4%A.png, whose %-codes are broken");
+  expect(run.output).not.toContain("URIError");
+  expect(run.code).toBe(1);
+});
+
+/**
+ * What: An SVG the site reaches may hold no script, event handler, embedded HTML, or javascript: address.
+ * How: Link the page to an SVG holding each in turn; expect a failed run naming the file.
+ *      Then link a plain SVG; expect a pass.
+ * Interface: tools/check-references.ts → referencesIn (ACTIVE_SVG)
+ * Threat: Script inside an SVG (stored XSS), run when the SVG is opened by itself.
+ * Hazard: Code from a published file would run under the app's address, outside its security policy.
+ */
+test("an SVG that could run code is refused", () => {
+  const page = GOOD_SITE["index.html"] + '\n<link rel="icon" href="app-icon/icon.svg" />';
+  const svgs = [
+    "<svg><script>alert(1)</script></svg>",
+    '<svg><rect onclick="alert(1)" /></svg>',
+    "<svg><foreignObject><p>text</p></foreignObject></svg>",
+    '<svg><a href="javascript:alert(1)"><rect /></a></svg>',
+    // The tricks found by plan PR 3's security review: a prefix, a character code, a tab, a prefixed event.
+    '<svg xmlns:h="http://www.w3.org/1999/xhtml"><h:script>alert(1)</h:script></svg>',
+    "<svg><svg:foreignObject><p>text</p></svg:foreignObject></svg>",
+    '<svg><a href="&#106;avascript:alert(1)"><rect /></a></svg>',
+    '<svg><a href="java\tscript:alert(1)"><rect /></a></svg>',
+    '<svg><rect xlink:onclick="alert(1)" /></svg>',
+  ];
+  for (const svg of svgs) {
+    const run = checkSite({ ...GOOD_SITE, "index.html": page, "app-icon/icon.svg": svg });
+    expect(run.output).toContain(
+      "site/app-icon/icon.svg holds a script, an event handler, embedded HTML, or a &# code",
+    );
+    expect(run.code).not.toBe(0);
+  }
+
+  const plain = '<svg viewBox="0 0 10 10"><rect width="10" height="10" fill="#1a73e8" /></svg>';
+  const run = checkSite({ ...GOOD_SITE, "index.html": page, "app-icon/icon.svg": plain });
+  expect(run.code).toBe(0);
+});

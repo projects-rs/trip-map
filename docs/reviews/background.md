@@ -18,6 +18,7 @@ Explanations shared by every review, for reviewers who know C, C++, or Python bu
 8. [The build and publishing](#8-the-build-and-publishing)
 9. [The tests](#9-the-tests)
 10. [Leaflet and the map](#10-leaflet-and-the-map)
+11. [Reviewing sensitive files](#11-reviewing-sensitive-files): what to check in each kind of sensitive file
 
 ## 1. TypeScript next to C++
 
@@ -183,7 +184,7 @@ flowchart LR
 
 - `npm run build` checks `src/` with the compiler, packs it with its libraries using esbuild (a tool like a linker), and assembles `site/`, exactly what the phone downloads, in the stages of DESIGN.md section 13.9; `site/` is never stored in git.
 - A library's version is written only in `package.json`; `package-lock.json` holds the exact files, and `npm ci` installs exactly those. Dependabot proposes newer stable versions as pull requests, never one that changes an API: no major versions, and for Leaflet only patches (bug and security fixes). A newer version that changes the API can still be worth it, for speed or security: the agent offers it, and the owner decides (skill `adding-libraries`).
-- A pull request merges only if every check passes and a CODEOWNERS member approves it. After each merge, GitHub builds, tests that exact build, publishes it, and marks a new version as a release. From plan PR 3, phones with "Try new versions first" get it at once, and everyone else when the owner marks it ready, after trying it on real phones; until then, everyone gets it (DESIGN.md sections 12.2, 13.2, 13.7, 13.9.9).
+- A pull request merges only if every check passes and a CODEOWNERS member approves it. After each merge, GitHub builds, tests that exact build, publishes it, and marks a new version as a release. From plan PR 4, phones with "Try new versions first" get it at once, and everyone else when the owner marks it ready, after trying it on real phones; until then, everyone gets it (DESIGN.md sections 12.2, 13.2, 13.7, 13.9.9).
 
 ### npm, and the two kinds of package.json
 
@@ -252,3 +253,24 @@ End-to-end interface tests (DESIGN.md section 13.4) drive the real, built app in
 - **Options** are objects of named settings, like Python `**kwargs`.
 - **Map tiles:** the map is a mosaic of 256×256-pixel images. Leaflet works out which tiles cover the screen and requests each from `https://tile.openstreetmap.org/{z}/{x}/{y}.png`: zoom `z` (a grid of 2^z × 2^z tiles), column `x` from the west, row `y` from the north. No `{s}` subdomains: OpenStreetMap asks for one host name, since HTTP/2 makes them unnecessary.
 - **Privacy:** OpenStreetMap's servers see each tile request: an IP address, the map area viewed, the time, the browser type, and our site's address; not a name, an account, or the GPS position. Someone intercepting the connection sees only that the phone talks to the tile server, not which tiles (HTTPS). Offline maps remove even the tile requests.
+
+## 11. Reviewing sensitive files
+
+A pull request that touches a row of the sensitive table (DESIGN.md section 13.6) starts with a ⚠️ alert. Each line of the alert says what is risky, how it is handled, and **when**: in this pull request before its merge, moved to another one (by its name, such as plan PR 3), or waiting for the owner.
+
+For each kind of file, the machine checks what it can decide for sure; **you answer only the questions in the last column**, most of them "did anything get looser?". The independent security review asks the same, so every file has two pairs of eyes. The review guide copies each flagged file's questions into its change index.
+
+| The change touches | Checked automatically | **You check** |
+| --- | --- | --- |
+| Workflows (`.github/workflows/`) | Actions pinned to a commit ID (Dependabot proposes new ones); the dependency review | 1. Does `permissions:` say anything but `contents: read`? Only the `publish` and `release` jobs may write. 2. Is a secret or key added? 3. Does a step put text from the pull request (title, description, branch name) straight into a `run:` command, instead of through `env:`? |
+| Other `.github/` files (Dependabot, CODEOWNERS, the template) | — | 1. Does Dependabot now propose a major version, or a minor of Leaflet? 2. Does CODEOWNERS add or remove an approver? |
+| Build tools (`tools/`) | The tests; build stages 3, 4, and 7 | 1. Did a check get weaker: a line, a test, or a limit removed or raised? 2. Does a tool read or copy something new, and is it named one by one? |
+| `package.json`, `package-lock.json` | The version and lock-file checks, npm's signatures, the dependency review | 1. Did a library line change? Then the skill `adding-libraries` was followed: deps.dev looked up, a row in `NOTICES.md`. 2. Did a command under `scripts` change, and what does it run? |
+| `index.html` | The security policy test; the phone tests (a planted script blocked, the app breaking no rule) | 1. Does it load anything from another website? 2. If the policy changed, did DESIGN.md 14.3 change with it, and why? |
+| The rules: `AGENTS.md`, `SECURITY.md`, `CLAUDE.md`, `.claude/` (skills, agents) | — | 1. Was a rule removed or weakened? Compare the old and new wording. 2. Does a skill now allow something `AGENTS.md` forbids? |
+| The safety settings (`.npmrc`, `eslint.config.js`, `tsconfig.json`, `playwright.config.ts`, `.gitignore`) and the security tests | The build and the tests still run | 1. Was a setting turned off, a rule removed, or a test weakened or deleted? 2. Is the reason written in DESIGN.md? |
+| `src/` code that reads outside data (flagged by the author) | ESLint forbids `innerHTML` and its relatives; the bad-input tests | 1. Is outside text shown only with `textContent`? 2. Are links `https` only? |
+| The location, stored data, anything sent off the phone, logs (flagged by the author) | — | 1. What is kept, where, for how long, and who sees it? 2. Does DESIGN.md 14.2, and the privacy notice, say the same? |
+| A new picture or font | — | One line: the source the author names is on DESIGN.md 14.1's trusted list (drawn for Trip Map, Material Design Icons, Google Fonts). You cannot tell who owns a picture by looking at it, so do not try; anything else needs the owner's decision |
+| A new library, map data, or copied text | The dependency review (libraries) | 1. Does its license allow our use? 2. Does `NOTICES.md` give the credit it asks for? |
+| `LICENSE`, `AUTHORS`, `NOTICES.md` | The license-notice check | 1. Is the license still MIT? 2. Did each new name in `AUTHORS` contribute? |

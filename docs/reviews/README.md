@@ -22,7 +22,18 @@ flowchart LR
 
 - **The review guide** is a temporary document for one pull request: what to read, in which order, what each part does, and where to look hardest. It is a local file, `review-guides/pr-<number>-review-guide.md`, in a folder `.gitignore` keeps out of the repository, because its line numbers and code maps go stale. The author builds it when the PR is pushed and tells the reviewer where it is.
 - **What lasts** goes into the documents during the review, by its own commits: decisions into DESIGN.md, the code's organization into `docs/ARCHITECTURE.md`, general explanations into [background.md](background.md). Nothing is copied from the guide. At merge, open points become issues and a short summary of the guide (at most about 60 lines) is posted on the PR.
-- **Sensitive pull requests:** a pull request that raises a security, privacy, or rights hazard listed in DESIGN.md section 13.6 starts its guide and its description with a ⚠️ alert naming each hazard, and the change index marks each file's hazard: read those files with the most care. Security: workflows, build tools, libraries, `index.html`, code that reads outside data. Privacy: the location, what is stored or sent, logs. Rights: licenses of libraries, fonts, icons, images, map data, and anything copied. Before the human review, a separate agent session that did not write it reviews it with the skill `reviewing-security`, and the alert links to its findings and the author's answers.
+- **Sensitive pull requests:** a pull request that raises a security, privacy, or rights hazard listed in DESIGN.md section 13.6 starts its guide and its description with a ⚠️ alert naming each hazard, and the change index marks each file's hazard: read those files with the most care. Security: workflows, build tools, libraries, `index.html`, code that reads outside data. Privacy: the location, what is stored or sent, logs. Rights: licenses of libraries, fonts, icons, images, map data, and anything copied. Before the human review, a separate agent session that did not write it reviews it with the skill `reviewing-security` (the agent `security-reviewer`), and the alert links to its findings and the author's answers. Who does what is below.
+
+## Who does what
+
+The machine checks what it can decide for sure, the author explains, the security agent doubts, and the reviewer decides. The reviewer never has to find problems alone in raw code.
+
+| Who | When | What they do |
+| --- | --- | --- |
+| **The checks on GitHub** | Every push, and every edit of the description | Everything a machine can decide: the tests and the build, the version and the lock file, npm's signatures, the dependency review, the security policy test, harmful SVGs, and the ⚠️ alert when a sensitive path changed. A red check means: do not approve yet |
+| **The author** (a person or an agent), with the skill `preparing-review-guide` | Before asking for review | Writes the alert: each hazard, why, and how and when it is handled. Flags what no check can see: code that reads the location or outside data, stores or sends data, or copies text. Names the source of every new picture or font. Builds the guide, with each flagged file's questions from [background.md, section 11](background.md#11-reviewing-sensitive-files) |
+| **The agent `security-reviewer`**, with the skill `reviewing-security` | After the push, before the reviewer | Reads only the code, `AGENTS.md`, and DESIGN.md section 14, in a fresh context. Looks for anything that got looser and anything the author missed. The author answers every finding before the human review |
+| **The reviewer** | Last | Checks that the checks are green; answers each flagged file's questions (section 11), mostly "did anything get looser?"; accepts or questions each answer to the security agent's findings; decides the open decisions and makes the owner's settings; then approves |
 
 ## Files here
 
@@ -35,4 +46,6 @@ flowchart LR
 
 | PR | Plan step | What it reviewed | Guide |
 | --- | --- | --- | --- |
-| [#4](https://github.com/projects-rs/trip-map/pull/4) | Step 1, PR 1 | The map and My location, TypeScript and the build, publishing on merge and releases, the project rules and CONTRIBUTING.md | Started as a Claude Doc, then a local file once guides became local; summary on the PR at merge |
+| [#4](https://github.com/projects-rs/trip-map/pull/4) | Step 1, plan PR 1 | The map and My location, TypeScript and the build, publishing on merge and releases, the project rules and CONTRIBUTING.md | Started as a Claude Doc, then a local file once guides became local; summary on the PR at merge |
+| [#16](https://github.com/projects-rs/trip-map/pull/16) | Step 1, plan PR 2 | Install on the home screen (the manifest, the icon), the browser security policy, stage 7 reading the manifest, and the security walk-through's findings | A local file; independent security review after the merge (4 low findings, fixed in plan PR 3); summary on the PR |
+| [#17](https://github.com/projects-rs/trip-map/pull/17) | Step 1, plan PR 3 | Safer pull requests and reviews: dependency review, the sensitive-files check, the PR template, the security-review agent, the privacy and policy tests, the checks done by hand, and the fixes from plan PR 2's and its own security reviews | A local file; independent security review before the human review (9 findings, all answered); summary on the PR |

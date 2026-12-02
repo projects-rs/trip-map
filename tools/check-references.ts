@@ -14,6 +14,10 @@
 // Addresses on other websites (https:, data:, …) and in-page anchors (#…) are left
 // out. Addresses the code builds while running cannot be seen here; the phone
 // tests catch those (section 13.9.8). Exits with 1 if a file is missing.
+// Every SVG it reaches must hold none of the known ways to run code (ACTIVE_SVG): an SVG
+// opened by itself runs them, outside the page's security policy (section 14.3). It is a
+// filter, not a full reader: the real protection is publishing only named files, drawn
+// for Trip Map or from a trusted source (section 14.1).
 //
 // Run with: node tools/check-references.ts   (part of npm run build)
 
@@ -39,6 +43,17 @@ const PATTERNS: Record<string, RegExp[]> = {
   ],
   ".css": [/url\(\s*["']?([^"')]+?)["']?\s*\)/g, /@import\s+["']([^"']+)["']/g, /\/\*# sourceMappingURL=(\S+) \*\//g],
 };
+
+/**
+ * Finds the known ways an SVG runs code: <script> and <foreignObject> (HTML inside), also with a prefix
+ * (<svg:script>); an on…= event handler; javascript:, also with spaces or tabs between its letters, which
+ * browsers drop; and any &#… character code, which could spell any of these. Our drawings need none of them.
+ */
+const ACTIVE_SVG =
+  /<(?:[\w-]+:)?(?:script|foreignObject)\b|\s(?:[\w-]+:)?on[a-z]+\s*=|j\s*a\s*v\s*a\s*s\s*c\s*r\s*i\s*p\s*t\s*:|&#/i;
+
+/** Why an SVG must hold none of them (DESIGN.md section 14.3): the page's security policy does not cover it. */
+const SVG_RISK = "an SVG opened by itself, outside the page, would run it";
 
 /**
  * Whether an address points outside our site, so there is no file in site/ to check.
@@ -100,6 +115,9 @@ function iconAddresses(manifestText: string, fileName: string): string[] {
  */
 function referencesIn(file: string): string[] {
   const text = readFileSync(join(SITE, file), "utf8");
+  if (extname(file) === ".svg" && ACTIVE_SVG.test(text)) {
+    throw new Error(`site/${file} holds a script, an event handler, embedded HTML, or a &# code: ${SVG_RISK}`);
+  }
   if (extname(file) === ".webmanifest") return iconAddresses(text, `site/${file}`);
 
   const patterns = PATTERNS[extname(file)] ?? [];
@@ -122,7 +140,13 @@ function resolveAddress(from: string, address: string): { path: string } | { err
   // "images/x.png?v=2#top" → "images/x.png": what follows ? or # does not name a file.
   const withoutQuery = address.split(/[?#]/)[0] ?? "";
   // "my%20map.png" → "my map.png": the name the file has on disk.
-  const fileName = decodeURIComponent(withoutQuery);
+  let fileName: string;
+  try {
+    fileName = decodeURIComponent(withoutQuery);
+  } catch {
+    // "a%E0%A4%A.png" has a broken %-code: name the file and the address, not a stack trace.
+    return { error: `${from} refers to ${address}, whose %-codes are broken` };
+  }
 
   // "/js/main.js" would point at the root of github.io, not at the app's own folder.
   if (fileName.startsWith("/")) {

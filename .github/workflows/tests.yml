@@ -3,7 +3,7 @@
 #
 # The automated checks, on every pull request and every change to main
 # (DESIGN.md sections 13.2 and 13.4): the type check and build, the check on
-# the tests, and the phone tests. Read-only: nothing here can write to the
+# the tests, the phone tests, and, on a pull request, the dependency review. Read-only: nothing here can write to the
 # repository, merge, or publish, and it gets no keys of any kind.
 
 name: Tests
@@ -17,6 +17,18 @@ permissions:
   contents: read
 
 jobs:
+  # GitHub's dependency review (DESIGN.md section 14.3): fails a pull request that adds or
+  # updates a package or an action to a version GitHub's advisory database lists as
+  # vulnerable or harmful. It checks only what the pull request changes, reads only, and
+  # posts no comment.
+  dependency-review:
+    name: Dependency review (known vulnerable or harmful versions)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+
   phone-tests:
     name: Type check, build, and phone tests (Android and iPhone)
     runs-on: ubuntu-latest

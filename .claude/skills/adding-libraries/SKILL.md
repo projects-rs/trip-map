@@ -15,6 +15,7 @@ A library the app loads runs with the same power as the app's own code, so it mu
 
 - Ask the owner first. A new library is a design decision: say what it is for, its size, its license, and why the app's own code or the browser cannot do the job.
 - Only libraries with a license that allows this use (MIT, BSD, Apache-2.0, ISC). Never GPL code in the app.
+- **Look it up on deps.dev** (`https://deps.dev/npm/<package>`, Google's open-source insights, DESIGN.md section 14.3) and tell the owner what it shows: known vulnerabilities in the version chosen, its OpenSSF Scorecard (how well the project is run: code review, signed releases, maintainers' two-step sign-in), and how many packages it pulls in. A low score or a known vulnerability is not a ban, but the owner decides with it in hand.
 
 ## Steps
 

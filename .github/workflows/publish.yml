@@ -8,7 +8,7 @@
 #   publish  deploys it to GitHub Pages (the only job that can publish)
 #   release  marks a new app version with a tag v<version> and a GitHub Release
 #            with the built site attached (the only job that can write)
-# From plan PR 3, phones get the new version through "Try new versions first" until
+# From plan PR 4, phones get the new version through "Try new versions first" until
 # the owner marks it ready for everyone (section 3.2); until then, everyone gets it.
 #
 # To go back to an earlier release: Actions → Publish → Run workflow, and choose

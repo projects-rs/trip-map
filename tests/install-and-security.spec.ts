@@ -2,7 +2,7 @@
 // Copyright (c) 2026 The Trip Map authors
 //
 // Phone tests of installing the app on the home screen and of the browser security
-// policy (DESIGN.md sections 3.1 and 14.3; build step 1, plan PR 2).
+// policy (DESIGN.md sections 3.1 and 14.3; plan PR 2).
 // Fake data only: a fake GPS position and blank map images (DESIGN.md section 13.4).
 import { test, expect, type Page } from "playwright/test";
 
@@ -161,4 +161,44 @@ test("the app breaks no rule of its own security policy", async ({ page, context
   await page.mouse.up();
 
   expect(await policyBreaks(page)).toEqual([]);
+});
+
+/** The only places outside our own site the app may contact: OpenStreetMap's map server (DESIGN.md 14.2). */
+const ALLOWED_OUTSIDE = ["https://tile.openstreetmap.org/"];
+
+/**
+ * What: Nothing leaves the phone except to our own site and the map server: no tracker,
+ *       no analytics, no other website, while the map and "My location" are used.
+ * How: Record every request the page makes, open the app, tap "My location", and drag
+ *      the map. Expect every address to be our site's, the map server's, or inline data.
+ * Interface: the whole app → the network (DESIGN.md sections 14.2 and 14.3)
+ * Specifics: Fake GPS position; map images are replaced by a blank image, but their requests are still seen.
+ * Threat: A tracker, an analytics script, or code that sends data to another website (data leaving the phone).
+ * Hazard: The user's location, trips, or habits would reach someone the design never named.
+ */
+test("nothing leaves the phone except to our site and the map server", async ({ page, context, baseURL }) => {
+  const elsewhere: string[] = [];
+  page.on("request", (request) => {
+    const url = request.url();
+    const isOurs = baseURL !== undefined && url.startsWith(baseURL);
+    const isInline = url.startsWith("data:") || url.startsWith("blob:");
+    const isAllowed = ALLOWED_OUTSIDE.some((place) => url.startsWith(place));
+    if (!isOurs && !isInline && !isAllowed) elsewhere.push(url);
+  });
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation(HAIFA);
+  await fakeTiles(page);
+  await page.goto("index.html");
+
+  await page.locator("#my-location").tap();
+  await expect(page.locator(".blue-dot")).toBeVisible();
+  const map = await page.locator("#map").boundingBox();
+  if (!map) throw new Error("the map is not on the screen");
+  await page.mouse.move(map.x + map.width / 2, map.y + map.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(map.x + map.width / 2 - 60, map.y + map.height / 2 - 30, { steps: 5 });
+  await page.mouse.up();
+  await page.waitForLoadState("networkidle");
+
+  expect(elsewhere, "requests to places the design does not name").toEqual([]);
 });
