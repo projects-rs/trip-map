@@ -9,6 +9,7 @@
 //   HTML         <script src>, <link href>, <img src>, <source src>
 //   JavaScript   import … from "./…", import "./…", import("./…"), and the source map
 //   CSS          url(…) and @import, and the source map
+//   Manifest     the icons it lists (manifest.webmanifest, read as JSON)
 //
 // Addresses on other websites (https:, data:, …) and in-page anchors (#…) are left
 // out. Addresses the code builds while running cannot be seen here; the phone
@@ -56,12 +57,52 @@ function isOutside(address: string): boolean {
 }
 
 /**
+ * A manifest's text, read as a JSON object.
+ * Receives the text and the file's name, for the error message. Stops with a clear error if it is not a JSON object.
+ */
+function parsed(manifestText: string, fileName: string): object {
+  let data: unknown;
+  try {
+    data = JSON.parse(manifestText);
+  } catch (error) {
+    throw new Error(`${fileName} is not valid JSON: ${String(error)}`);
+  }
+  if (typeof data !== "object" || data === null || Array.isArray(data)) {
+    throw new Error(`${fileName} must hold a JSON object`);
+  }
+  return data;
+}
+
+/**
+ * The icon addresses a manifest lists, as written ("app-icon/icon-192.png"). A manifest is JSON,
+ * so its icons are read as data, not found by a pattern in its text.
+ * Receives the manifest's text and its name, for the error messages. Returns the addresses;
+ * stops with a clear error if the text is not a JSON object, or its icon list is not well formed.
+ */
+function iconAddresses(manifestText: string, fileName: string): string[] {
+  const icons: unknown = Reflect.get(parsed(manifestText, fileName), "icons");
+  if (icons === undefined) return []; // a manifest may have no icons
+  if (!Array.isArray(icons)) throw new Error(`${fileName}: "icons" must be a list`);
+
+  const addresses: string[] = [];
+  for (const icon of icons) {
+    if (typeof icon !== "object" || icon === null) throw new Error(`${fileName}: every icon must be an object`);
+    const src: unknown = Reflect.get(icon, "src");
+    if (typeof src !== "string" || src === "") throw new Error(`${fileName}: every icon needs a "src" text`);
+    addresses.push(src);
+  }
+  return addresses;
+}
+
+/**
  * The addresses one file of the site refers to.
  * Receives the file's path inside site/, such as "js/main.js". Returns the addresses as written in it.
  */
 function referencesIn(file: string): string[] {
-  const patterns = PATTERNS[extname(file)] ?? [];
   const text = readFileSync(join(SITE, file), "utf8");
+  if (extname(file) === ".webmanifest") return iconAddresses(text, `site/${file}`);
+
+  const patterns = PATTERNS[extname(file)] ?? [];
 
   const addresses: string[] = [];
   for (const pattern of patterns) {
@@ -109,6 +150,7 @@ function resolveAddress(from: string, address: string): { path: string } | { err
  *   - JavaScript: imports: import … from "./…", export … from "./…", import "./…", import("./…"),
  *     and the source map (//# sourceMappingURL=…).
  *   - CSS: url(…) (images, fonts), @import, and the source map.
+ *   - The manifest (manifest.webmanifest): the icons it lists.
  * Does not follow files the code opens while running (fetch("…"), a service worker, a Worker),
  * names built in variables, or links to other pages (<a href>); the phone tests catch those.
  * Receives nothing. Returns the files reached and the problems found.

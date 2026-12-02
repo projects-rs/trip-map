@@ -9,10 +9,28 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- The browser security policy (DESIGN.md section 14.3, threat 1), first so it covers
+       everything after it: the browser runs only the app's own scripts and styles, and
+       loads images only from the app and OpenStreetMap's map server. So code hidden in a
+       trip, a link, or any outside text can never run, even if it got past the app's
+       own checks. GitHub Pages cannot send it as a header, so it is a meta tag here.
+       Images may also be data: addresses: Leaflet swaps a map image it stops loading for a
+       tiny blank one written that way; an image cannot run code, so this opens nothing. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
     <!-- viewport-fit=cover lets the map reach under the phone's notch;
        the buttons keep clear of it with the safe-area insets in app.css. -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Trip Map</title>
+    <!-- Installing on the home screen (DESIGN.md section 3.1): the manifest gives the name,
+       the icons, and a full-screen view; the iPhone reads its own title and icon lines. -->
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#1a73e8" />
+    <link rel="icon" href="app-icon/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="app-icon/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Trip Map" />
     <!-- Leaflet's styles, packed by the build (esbuild) from its npm package. -->
     <link rel="stylesheet" href="js/main.css" />
     <link rel="stylesheet" href="css/app.css" />

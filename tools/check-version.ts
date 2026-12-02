@@ -20,7 +20,16 @@ import { readFileSync } from "node:fs";
 import { fieldIn, versionIn } from "./package-fields.ts";
 
 /** The files and folders whose change means the app changed, and so needs a new version. */
-const APP_PATHS = ["src", "index.html", "css", "icons", "tsconfig.json", "tools/assemble-site.ts"];
+const APP_PATHS = [
+  "src",
+  "index.html",
+  "css",
+  "icons",
+  "manifest.webmanifest",
+  "app-icon",
+  "tsconfig.json",
+  "tools/assemble-site.ts",
+];
 
 /**
  * The lines of package.json that can change what the phone downloads: the packages packed

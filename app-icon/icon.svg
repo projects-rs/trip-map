@@ -1,0 +1,24 @@
+<!--
+  SPDX-License-Identifier: MIT
+  Copyright (c) 2026 The Trip Map authors
+
+  The app's icon (DESIGN.md sections 3.1 and 14.1): a folded map with a pin, drawn
+  for Trip Map. Everything stays inside the middle 80% of the square, so Android's
+  round and rounded masks never cut it. The PNG sizes are made from this file with
+  any image tool; DESIGN.md section 3.1 lists them.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#1a73e8" />
+  <!-- The folded map: three panels, the middle one a little shaded. -->
+  <polygon points="136,236 216,216 216,356 136,376" fill="#ffffff" />
+  <polygon points="216,216 296,236 296,376 216,356" fill="#d2e3fc" />
+  <polygon points="296,236 376,216 376,356 296,376" fill="#ffffff" />
+  <!-- The pin, standing on the map. -->
+  <path
+    d="M256 330 C226 290 192 258 192 206 A64 64 0 1 1 320 206 C320 258 286 290 256 330 Z"
+    fill="#ea4335"
+    stroke="#ffffff"
+    stroke-width="8"
+  />
+  <circle cx="256" cy="206" r="24" fill="#ffffff" />
+</svg>

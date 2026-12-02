@@ -138,7 +138,7 @@ The phone's budgets are time (one screen frame, about 16 ms) and battery (DESIGN
 
 - Load the skill [`writing-tests`](.claude/skills/writing-tests/SKILL.md) before writing or changing any test.
 - Tests never change or harm the app's code or any real data. They use fake data only (DESIGN.md section 13.4).
-- **Bad inputs:** every function, class, or object that receives outside data is also tested with wrong, unusual, and forbidden inputs, by calling it directly; each pull request adds these tests for the code it adds (DESIGN.md section 13.4; the kinds of input are in the skill `writing-tests`).
+- **Bad inputs:** every function, class, or object that receives outside data is also tested with wrong, unusual, and forbidden inputs, by calling it directly, or, for a build script that runs as soon as it is loaded, by running it on fake files in a temporary folder; each pull request adds these tests for the code it adds (DESIGN.md section 13.4; the kinds of input are in the skill `writing-tests`).
 - Run `npm test` (it builds, then tests) before opening a pull request. The same type check, build, and tests run on GitHub in a simulated Android phone and iPhone.
 
 ## Never
