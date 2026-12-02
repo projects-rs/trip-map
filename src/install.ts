@@ -9,10 +9,16 @@
 // The iPhone's guide comes behind the same card in plan PR 27.
 
 /**
- * The one thing kept on the phone: that the user closed the card, so it is not shown
- * again. A flag, nothing personal, never sent anywhere (DESIGN.md section 14.2).
+ * The one thing kept on the phone: when the user closed the card, so it is not shown for
+ * CLOSED_DAYS. A time, nothing personal, never sent anywhere (DESIGN.md section 14.2).
  */
 const CLOSED_KEY = "trip-map.install-help-closed";
+
+/** How long ✕ hides the card: long enough not to annoy, short enough to forgive a mistaken tap. */
+const CLOSED_DAYS = 7;
+
+/** One day, in milliseconds. */
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Finds an app's own browser, which cannot install a web app: WhatsApp's, Telegram's, Facebook's, Instagram's. */
 const IN_APP_BROWSER = /WhatsApp|Telegram|FBAN|FBAV|Instagram/i;
@@ -40,8 +46,8 @@ export type InstallHelpParts = {
   closeButton: HTMLButtonElement;
   /** The browser's user agent text, which names the phone and the browser. */
   userAgent: string;
-  /** Whether the app already runs from the home screen. */
-  isInstalled: boolean;
+  /** Whether the app runs from the home screen now; asked again at each check. */
+  isInstalled: () => boolean;
   /** Where the "closed" flag is kept; null when the browser refuses storage. */
   storage: Storage | null;
 };
@@ -59,13 +65,22 @@ export class InstallHelp {
     window.addEventListener("appinstalled", this.onInstalled);
     parts.installButton.addEventListener("click", this.onInstallTap);
     parts.closeButton.addEventListener("click", this.onClose);
-    this.showIfNeeded();
+    // Coming back to the tab checks again: the app may have been installed or removed meanwhile.
+    document.addEventListener("visibilitychange", this.onVisible);
+    void this.check();
   }
 
-  /** Shows the card only on Android, in a browser, when it was never closed. */
-  private showIfNeeded(): void {
+  /**
+   * Shows the card, or hides it. Shown only on Android, in a browser, not closed in the last
+   * CLOSED_DAYS, and when Chrome does not report the app as installed on this phone.
+   */
+  private async check(): Promise<void> {
     const isAndroid = ANDROID.test(this.parts.userAgent);
-    if (!isAndroid || this.parts.isInstalled || this.wasClosed()) return;
+    const isWanted = isAndroid && !this.parts.isInstalled() && !this.wasClosedRecently();
+    if (!isWanted || (await isInstalledOnPhone())) {
+      this.parts.card.hidden = true;
+      return;
+    }
 
     // An app's own browser cannot install: it must open the app in Chrome first.
     if (IN_APP_BROWSER.test(this.parts.userAgent)) {
@@ -74,6 +89,11 @@ export class InstallHelp {
     }
     this.show(MSG_INTRO, true);
   }
+
+  /** The tab is visible again: check again. */
+  private onVisible = (): void => {
+    if (document.visibilityState === "visible") void this.check();
+  };
 
   /** Shows the card with a text, set as plain text (DESIGN.md section 14.3), and the button or not. */
   private show(text: string, withButton: boolean): void {
@@ -105,28 +125,60 @@ export class InstallHelp {
     offer.prompt().catch(() => this.show(MSG_MENU_GUIDE, false));
   };
 
-  /** The app was installed: the card is no longer needed. */
+  /**
+   * The app was installed: hide the card, and forget any ✕, so that removing the app later
+   * gives a fresh start and the card can offer installing again.
+   */
   private onInstalled = (): void => {
     this.parts.card.hidden = true;
+    try {
+      this.parts.storage?.removeItem(CLOSED_KEY);
+    } catch {
+      // Storage refused: nothing was kept, so nothing to forget.
+    }
   };
 
-  /** The user closed the card: hide it, and remember not to show it again. */
+  /** The user closed the card: hide it, and remember when, to keep it hidden for CLOSED_DAYS. */
   private onClose = (): void => {
     this.parts.card.hidden = true;
     try {
-      this.parts.storage?.setItem(CLOSED_KEY, "yes");
+      this.parts.storage?.setItem(CLOSED_KEY, String(Date.now()));
     } catch {
       // Storage full or refused: the card shows again next time, which is harmless.
     }
   };
 
-  /** Whether the user closed the card before. */
-  private wasClosed(): boolean {
+  /**
+   * Whether the user closed the card in the last CLOSED_DAYS. A value that is not a time
+   * (the "yes" of version 0.3.0, or anything else) counts as not closed.
+   */
+  private wasClosedRecently(): boolean {
+    let value: string | null | undefined;
     try {
-      return this.parts.storage?.getItem(CLOSED_KEY) === "yes";
+      value = this.parts.storage?.getItem(CLOSED_KEY);
     } catch {
       return false; // storage refused: treat as never closed
     }
+    const closedAt = Number(value);
+    if (value === null || value === undefined || !Number.isFinite(closedAt)) return false;
+    return Date.now() - closedAt < CLOSED_DAYS * DAY_MS;
+  }
+}
+
+/**
+ * Whether Chrome reports this app as installed on the phone, so a browser tab does not offer
+ * installing it again; and once it is removed, offers it again. Chrome on Android answers through
+ * getInstalledRelatedApps, using the manifest's "related_applications"; other browsers lack it,
+ * and then the answer is no.
+ */
+async function isInstalledOnPhone(): Promise<boolean> {
+  const ask: unknown = Reflect.get(navigator, "getInstalledRelatedApps");
+  if (typeof ask !== "function") return false;
+  try {
+    const apps: unknown = await Reflect.apply(ask, navigator, []);
+    return Array.isArray(apps) && apps.length > 0;
+  } catch {
+    return false; // the browser refused to answer: offer installing, which is harmless
   }
 }
 

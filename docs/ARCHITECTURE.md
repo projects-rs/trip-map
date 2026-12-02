@@ -28,7 +28,7 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `tools/check-lockfile.ts` | Build stage 3: every package in `package-lock.json` comes from npm's registry, over https, with a checksum (`npm ci` then installs exactly those) |
 | `src/map.ts` | `createMap()`: the full-screen map with OpenStreetMap's street map |
 | `src/location.ts` | class `MyLocation`: the "My location" button and the blue dot (UI-08) |
-| `src/install.ts` | class `InstallHelp`: the install card on Android, its button (Chrome's install offer, or the menu's item), "Open in Chrome" in an app's own browser, and the "closed" flag kept on the phone |
+| `src/install.ts` | class `InstallHelp`: the install card on Android, its button (Chrome's install offer, or the menu's item), "Open in Chrome" in an app's own browser, and when the card was closed (hidden for 7 days); asks Chrome whether the app is installed, and checks again on coming back to the tab |
 | `tsconfig.json` | The compiler's settings: strict, every warning an error; it only checks (`noEmit`), and esbuild writes the JavaScript |
 | `tools/clean-site.ts` | Build stage 1 (DESIGN.md section 13.9): deletes `site/`, so every build starts from nothing |
 | `tools/assemble-site.ts` | Build stage 6: a plain copy of `index.html`, `css/app.css`, the manifest, and the five icon files, each named one by one, into `site/`, each library's license into `site/licenses/`, and `site/version.json` |

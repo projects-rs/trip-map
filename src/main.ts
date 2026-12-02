@@ -41,7 +41,7 @@ const installParts = {
   installButton: requireElement("install-button", HTMLButtonElement),
   closeButton: requireElement("install-close", HTMLButtonElement),
   userAgent: navigator.userAgent,
-  isInstalled: window.matchMedia("(display-mode: standalone)").matches,
+  isInstalled: (): boolean => window.matchMedia("(display-mode: standalone)").matches,
   storage: browserStorage(),
 };
 
