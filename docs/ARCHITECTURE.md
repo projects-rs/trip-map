@@ -30,6 +30,13 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `src/location.ts` | class `MyLocation`: the "My location" button and the blue dot (UI-08) |
 | `src/format/trip.ts` | The trip file's types, format 3.0 (DESIGN.md 10): `Trip`, `Place`, `Site`, `Legend`, `Entry`, `Hours`; the same fields as the schema |
 | `schema/trip-3.0.json` | The trip format 3.0 as a JSON Schema: required fields, patterns, ranges, limits; kept forever beside later versions (DESIGN.md 11.1) |
+| `src/format/check-trip.ts` | `checkTrip(text, isPublic)`: the trip checker (DESIGN.md 10.2). Reads a file's text and returns the trip (or none when a problem is an Error) and its problems, each with rule, level, place in the file, and a plain message. Plain TypeScript with no page, storage, or network, so it runs on the phone and in Node. Rules I1, I2, I6, I7, I9 to I12 here |
+| `src/format/shape-messages.ts` | Turns the compiled schema's findings (rules I3, I4, I5, I8, S1) into plain words that name the site or entry |
+| `src/format/check-safety.ts` | Rules S2 to S5: links that hide where they go or look like another site; markup and hidden characters in every text of the file; and the nesting limit |
+| `src/format/known-fields.ts` | Rule I12's notes on fields the format does not know, with the known fields read from the schema |
+| `tools/compile-schema.ts` | Part of build stage 5: Ajv compiles the schema into plain JavaScript, `src/format/trip-shape.cjs` (build output, never committed), so the phone never needs Ajv's compiler |
+| `src/format/trip-shape.d.cts` | Types only: what the compiled schema checker returns; a true tells the compiler the data is a `Trip` |
+| `tests/check-trip.node.spec.ts` | Each rule of the checker with a trip that breaks it, ordinary text in many languages, and harmful and unusual inputs |
 | `src/install.ts` | class `InstallHelp`: the install card on Android, its button (Chrome's install offer, or the menu's item), "Open in Chrome" in an app's own browser, and when the card was closed (hidden for 7 days); asks Chrome whether the app is installed, and checks again on coming back to the tab |
 | `tsconfig.json` | The compiler's settings: strict, every warning an error; it only checks (`noEmit`), and esbuild writes the JavaScript |
 | `tools/clean-site.ts` | Build stage 1 (DESIGN.md section 13.9): deletes `site/`, so every build starts from nothing |
@@ -55,7 +62,7 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `tools/check-headers.ts` | Part of `npm run build`: every file we write (code, pages, styles, settings, drawings, documents) starts with the license notice (license line, then copyright line) |
 | `tools/check-version.ts` | Build stage 4: `version` in `package.json` is a valid number. On every pull request, also: a change to the app (its files, or a line of `package.json` that shapes the phone's files) raises it by exactly one step from `main` |
 | `tools/package-fields.ts` | Reads single fields of a `package.json` text for `check-version.ts`, refusing text that is not a JSON object; a module of its own so its bad-input tests can call it |
-| `tests/trip-format.node.spec.ts` | The example trip of DESIGN.md 10 follows the schema, and broken trips are caught; the checking is done by Ajv, the standard JSON Schema checker, a test tool only |
+| `tests/trip-format.node.spec.ts` | The example trip of DESIGN.md 10 follows the schema, and broken trips are caught; the checking is done by Ajv, the standard JSON Schema checker (which the build also uses, `tools/compile-schema.ts`) |
 | `tests/install-help.spec.ts` | Phone tests of the install card: shown on Android's first open, closed for good, the button with and without Chrome's offer, in an app's own browser, in the installed app, with storage refused, and not yet on iPhone |
 | `tests/install-and-security.spec.ts` | Phone tests of the manifest, the icons, and the security policy, which must block a planted script and never block the app itself; and that nothing leaves the phone except to our site and the map server |
 | `tests/*.node.spec.ts` | Tests of the build tools, with no page: bad inputs called directly, or a tool run on fake files in a temporary folder; Playwright's "Node" project runs them once, not once per phone |
