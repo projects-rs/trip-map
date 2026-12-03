@@ -13,8 +13,9 @@ A library the app loads runs with the same power as the app's own code, so it mu
 
 ## Before adding one
 
-- Ask the owner first. A new library is a design decision: say what it is for, its size, its license, and why the app's own code or the browser cannot do the job.
+- Ask the owner first. A new library is a design decision: say what it is for, its size, its license, and why it is better than writing the code ourselves. Prefer a well-known, official, free, and well-tested library that does exactly the job to new code of our own (AGENTS.md, "Libraries"); for a library the phone runs, weigh its size and battery use against a few lines of our own.
 - Only libraries with a license that allows this use (MIT, BSD, Apache-2.0, ISC). Never GPL code in the app.
+- **For a library the phone runs, look inside** (AGENTS.md, "Libraries"; DESIGN.md section 13.7): what it does inside is not visible from our calls. Search its package files for `eval`, `new Function`, `innerHTML`, `fetch`, `XMLHttpRequest`, and `http` addresses, and read its documentation for "CSP" or "Content Security Policy". Tell the owner what was found and what it means: a library that builds code at run time is blocked on the phone, and is used only in a form compiled by the build; one that writes text as HTML is given only elements built with `textContent`; one that reaches another website needs that address in the security policy, which the owner approves, or is not used.
 - **Look it up on deps.dev** (`https://deps.dev/npm/<package>`, Google's open-source insights, DESIGN.md section 14.3) and tell the owner what it shows: known vulnerabilities in the version chosen, its OpenSSF Scorecard (how well the project is run: code review, signed releases, maintainers' two-step sign-in), and how many packages it pulls in. A low score or a known vulnerability is not a ban, but the owner decides with it in hand.
 
 ## Steps
