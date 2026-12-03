@@ -15,7 +15,7 @@ const HTML_SINKS = ["innerHTML", "outerHTML", "insertAdjacentHTML"].map((propert
 
 export default [
   // Generated and downloaded files are not ours to check.
-  { ignores: ["site/**", "playwright-report/**", "test-results/**"] },
+  { ignores: ["site/**", "playwright-report/**", "test-results/**", "src/format/trip-shape.cjs"] },
 
   // typescript-eslint's standard checks: unused variables, unsafe patterns, and more.
   ...tseslint.configs.recommended,

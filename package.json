@@ -1,12 +1,12 @@
 {
   "name": "trip-map",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "private": true,
   "description": "Tools for building and testing the Trip Map app.",
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "node tools/clean-site.ts && npm run lint && node tools/check-lockfile.ts && node tools/check-version.ts && tsc -p tsconfig.json && npm run bundle && node tools/assemble-site.ts && node tools/check-references.ts",
+    "build": "node tools/clean-site.ts && npm run lint && node tools/check-lockfile.ts && node tools/check-version.ts && node tools/compile-schema.ts && tsc -p tsconfig.json && npm run bundle && node tools/assemble-site.ts && node tools/check-references.ts",
     "bundle": "esbuild src/main.ts --bundle --format=esm --target=es2022 --outdir=site/js --sourcemap --legal-comments=eof --loader:.png=file --asset-names=images/[name]-[hash]",
     "lint": "eslint . && prettier --check \"src/**/*.ts\" \"tools/**/*.ts\" \"tests/**/*.ts\" \"*.ts\" eslint.config.js \"css/**/*.css\" index.html && node tools/check-headers.ts",
     "format": "prettier --write \"src/**/*.ts\" \"tools/**/*.ts\" \"tests/**/*.ts\" \"*.ts\" eslint.config.js \"css/**/*.css\" index.html",
