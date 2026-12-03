@@ -1,0 +1,356 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The Trip Map authors
+//
+// Tests of the trip checker (DESIGN.md section 10.2), called directly in Node, with no page:
+// each rule with a trip that breaks it, and unusual and harmful inputs (section 13.4).
+// Fake data only: a small made-up trip, changed one way at a time.
+import { test, expect } from "playwright/test";
+import { checkTrip, MAX_FILE_SIZE, type CheckResult } from "../src/format/check-trip.ts";
+
+/** A JSON dictionary: text keys, values of any kind. */
+type Dictionary = Record<string, unknown>;
+
+/** A small, valid, made-up trip: two sites, one legend. A new copy each time, so a test can change it. */
+function goodTrip(): Dictionary {
+  return {
+    formatVersion: "3.0",
+    iconSetVersion: "1.0",
+    revision: 1,
+    id: "test-trip",
+    title: "Test trip",
+    place: { country: "ES", city: "Testville", timezone: "Europe/Madrid" },
+    sites: [
+      { id: "museum-a", name: "Museum A", lat: 41.1, lng: 2.1, icon: "museum", url: "https://example.com/a" },
+      { id: "cafe-b", name: "Café B", lat: 41.2, lng: 2.2, icon: "breakfast", hours: { mon: "09:00-18:00" } },
+    ],
+    legends: [
+      {
+        id: "day",
+        name: "Day",
+        entries: [{ id: "day-1", name: "Day 1", color: "#E8590C", sites: ["museum-a", "cafe-b"] }],
+      },
+    ],
+  };
+}
+
+/** The trip's list of sites, to change in a test. */
+function sitesOf(trip: Dictionary): Dictionary[] {
+  const sites = trip["sites"];
+  if (!Array.isArray(sites)) throw new Error("the test trip has no list of sites");
+  return sites;
+}
+
+/** The trip's first site, to change in a test. */
+function firstSite(trip: Dictionary): Dictionary {
+  const site = sitesOf(trip)[0];
+  if (site === undefined) throw new Error("the test trip has no first site");
+  return site;
+}
+
+/** Checks a trip given as an object, as the app checks its file. */
+function check(trip: unknown, isPublic = false): CheckResult {
+  return checkTrip(JSON.stringify(trip), isPublic);
+}
+
+/** The problems as "rule level", such as "I7 error", easy to compare. */
+function rulesOf(result: CheckResult): string[] {
+  const rules: string[] = [];
+  for (const problem of result.problems) rules.push(`${problem.rule} ${problem.level}`);
+  return rules;
+}
+
+/**
+ * What: A valid trip passes with no problem, and comes back as a trip.
+ * How: Check the made-up trip; expect no problems and the trip's title.
+ * Interface: check-trip.checkTrip
+ */
+test("a valid trip passes", () => {
+  const result = check(goodTrip());
+  expect(result.problems).toEqual([]);
+  expect(result.trip?.title).toBe("Test trip");
+});
+
+/**
+ * What: Rule I1: a file that is not a trip object is refused with a plain message.
+ * How: Not JSON, a cut-off file, empty text, a list, a number, null, and a text over 1 MB; expect I1 each,
+ *      and no trip. A file starting with an invisible byte-order mark is still read.
+ * Interface: check-trip.checkTrip
+ */
+test("rule I1: not a trip object", () => {
+  const bad = ["not json", '{"formatVersion": "3.0", ', "", "[]", "42", "null", " ".repeat(MAX_FILE_SIZE + 1)];
+  for (const text of bad) {
+    const result = checkTrip(text, false);
+    expect(rulesOf(result), JSON.stringify(text.slice(0, 30))).toEqual(["I1 error"]);
+    expect(result.trip).toBeNull();
+  }
+  expect(checkTrip("﻿" + JSON.stringify(goodTrip()), false).problems).toEqual([]);
+});
+
+/**
+ * What: Rule I2: format 3.x opens; a newer major needs a newer app; an older major is obsolete.
+ * How: formatVersion "3.1", "4.0", "2.0"; expect no problem, then one I2 error each.
+ * Interface: check-trip.checkTrip ↔ format/trip.FORMAT_MAJOR
+ */
+test("rule I2: the format version", () => {
+  const trip = goodTrip();
+  trip["formatVersion"] = "3.1";
+  expect(check(trip).problems).toEqual([]);
+  trip["formatVersion"] = "4.0";
+  expect(check(trip).problems[0]?.message).toBe("This trip needs a newer version of the app.");
+  trip["formatVersion"] = "2.0";
+  expect(rulesOf(check(trip))).toEqual(["I2 error"]);
+});
+
+/** One way to break a trip, the rule it breaks, and the message expected. */
+type BrokenCase = { breakIt: (trip: Dictionary) => void; rule: string; message: string };
+
+/** Checks each broken trip: exactly one problem, with that rule and message, and no trip. */
+function expectEachRefused(cases: BrokenCase[]): void {
+  for (const { breakIt, rule, message } of cases) {
+    const trip = goodTrip();
+    breakIt(trip);
+    const result = check(trip);
+    const said: string[] = [];
+    for (const problem of result.problems) said.push(`${problem.rule} ${problem.level} ${problem.message}`);
+    expect(said).toEqual([`${rule} error ${message}`]);
+    expect(result.trip).toBeNull();
+  }
+}
+
+/**
+ * What: Rules I3, I4, I5 (the schema), said in plain words that name the site.
+ * How: Remove a site's lat; set lat 141, hours "9-18", lat as text, a country "Spain", a long description,
+ *      501 sites; expect one problem each, with its rule and message. Wrong hours give one message, not three.
+ * Interface: check-trip.checkTrip → trip-shape (Ajv's compiled schema) → shape-messages.shapeProblems
+ */
+test("rules I3 to I5: the schema, in plain words", () => {
+  const manySites: Dictionary[] = [];
+  for (let i = 0; i < 501; i++) manySites.push({ id: `s-${i}`, name: `S ${i}`, lat: 1, lng: 1, icon: "museum" });
+  expectEachRefused([
+    { breakIt: (trip) => delete firstSite(trip)["lat"], rule: "I3", message: 'Site "Museum A" has no "lat".' },
+    {
+      breakIt: (trip) => (firstSite(trip)["lat"] = 141),
+      rule: "I4",
+      message: 'Site "Museum A": "lat" must be at most 90.',
+    },
+    {
+      breakIt: (trip) => (firstSite(trip)["lat"] = "41"),
+      rule: "I3",
+      message: 'Site "Museum A": "lat" should be a number.',
+    },
+    {
+      breakIt: (trip) => (firstSite(trip)["hours"] = { mon: "9-18" }),
+      rule: "I4",
+      message: 'Site "Museum A": "mon" should look like 09:00-18:00.',
+    },
+    {
+      breakIt: (trip) => (trip["place"] = { country: "Spain", timezone: "Europe/Madrid" }),
+      rule: "I4",
+      message: 'The trip: "country" should look like two capital letters, such as "ES".',
+    },
+    {
+      breakIt: (trip) => (firstSite(trip)["desc"] = "x".repeat(2001)),
+      rule: "I5",
+      message: 'Site "Museum A": "desc" is too long; the most is 2000 characters.',
+    },
+    {
+      breakIt: (trip) => (trip["sites"] = manySites),
+      rule: "I5",
+      message: 'The trip has too many "sites"; the most is 500.',
+    },
+  ]);
+});
+
+/**
+ * What: Rules I6, I7, I8: unique IDs, entries list sites that exist, and no site twice in one entry.
+ * How: Two sites with the same ID; an entry listing "sagarda"; an entry listing a site twice; expect each refused.
+ * Interface: check-trip.checkTrip
+ */
+test("rules I6 to I8: IDs and references", () => {
+  const entry = (sites: string[]): Dictionary[] => [
+    { id: "day", name: "Day", entries: [{ id: "day-1", name: "Day 1", color: "#E8590C", sites }] },
+  ];
+  expectEachRefused([
+    {
+      // A third site with the ID of the second: the entry's references stay valid, so only I6 is broken.
+      breakIt: (trip) => sitesOf(trip).push({ ...firstSite(trip), id: "cafe-b" }),
+      rule: "I6",
+      message: 'Two sites have the same ID "cafe-b".',
+    },
+    {
+      breakIt: (trip) => (trip["legends"] = entry(["museum-a", "cafe-b", "sagarda"])),
+      rule: "I7",
+      message: 'Entry "Day 1" lists site "sagarda", which does not exist.',
+    },
+    {
+      breakIt: (trip) => (trip["legends"] = entry(["museum-a", "cafe-b", "cafe-b"])),
+      rule: "I8",
+      message: 'Entry "Day 1" lists the same site twice.',
+    },
+  ]);
+});
+
+/**
+ * What: Rule I9: every icon is in the icon set, at the version the trip names (icons/icons.json).
+ * How: An icon "castle-x"; then icon set version "0.9", older than every icon; expect I9 each.
+ * Interface: check-trip.checkTrip ↔ icons/icons.json
+ */
+test("rule I9: icons from the icon set", () => {
+  expectEachRefused([
+    {
+      breakIt: (trip) => (firstSite(trip)["icon"] = "castle-x"),
+      rule: "I9",
+      message: 'Site "Museum A" uses icon "castle-x", which is not in icon set 1.0.',
+    },
+  ]);
+  const trip = goodTrip();
+  trip["iconSetVersion"] = "0.9";
+  expect(rulesOf(check(trip))).toEqual(["I9 error", "I9 error"]);
+});
+
+/**
+ * What: Rules I10 and I11 apply to a public trip only: copyright and license, and no group-only site.
+ * How: A trip with no license and a group-only site; as an own trip, no problem; as public, both refused.
+ * Interface: check-trip.checkTrip (isPublic)
+ */
+test("rules I10 and I11: public trips only", () => {
+  const trip = goodTrip();
+  firstSite(trip)["groupOnly"] = true;
+  expect(check(trip, false).problems).toEqual([]);
+  expect(rulesOf(check(trip, true))).toEqual(["I10 error", "I11 error"]);
+  trip["copyright"] = "© 2026 Test";
+  trip["license"] = "CC-BY-4.0";
+  firstSite(trip)["groupOnly"] = false;
+  expect(check(trip, true).problems).toEqual([]);
+});
+
+/**
+ * What: Rule I12, notes only: an unknown field, a site in no entry, an empty entry. The trip still opens.
+ * How: Add "adress" to a site, list only one site in the entry, add an empty entry; expect three notes and a trip.
+ * Interface: check-trip.checkTrip → known-fields.unknownFields (the fields read from the schema)
+ */
+test("rule I12: notes do not stop the trip", () => {
+  const trip = goodTrip();
+  firstSite(trip)["adress"] = "Main street 1";
+  trip["legends"] = [
+    {
+      id: "day",
+      name: "Day",
+      entries: [
+        { id: "day-1", name: "Day 1", color: "#E8590C", sites: ["museum-a"] },
+        { id: "day-2", name: "Day 2", color: "#112233", sites: [] },
+      ],
+    },
+  ];
+  const result = check(trip);
+  expect(rulesOf(result)).toEqual(["I12 note", "I12 note", "I12 note"]);
+  expect(result.problems[2]?.message).toBe(
+    'Site "Museum A" has a field "adress" that the app does not use. Is it misspelled?',
+  );
+  expect(result.trip).not.toBeNull();
+});
+
+/**
+ * What: Rules S1 and S2: links must be https, and must not hide where they go.
+ * How: http://, a bare address, a shortener, a hidden user name, an unusual port; expect each refused.
+ *      (A javascript: link is also code-like text, rule S4: tested below.)
+ * Interface: check-trip.checkTrip → trip-shape (S1) and check-safety.checkLinks (S2)
+ * Threat: a link that opens a different site than it seems to (phishing), or runs code (javascript:).
+ * Hazard: the user opens a harmful page from a trip they trust.
+ */
+test("rules S1 and S2: links", () => {
+  const withUrl =
+    (url: string): BrokenCase["breakIt"] =>
+    (trip) =>
+      (firstSite(trip)["url"] = url);
+  const hides = 'Site "Museum A": this link hides where it goes.';
+  expectEachRefused([
+    { breakIt: withUrl("http://example.com"), rule: "S1", message: 'Site "Museum A": links must start with https://.' },
+    { breakIt: withUrl("https://185.23.4.9/"), rule: "S2", message: hides },
+    { breakIt: withUrl("https://bit.ly/abc"), rule: "S2", message: hides },
+    { breakIt: withUrl("https://booking.com@evil.example/"), rule: "S2", message: hides },
+    { breakIt: withUrl("https://example.com:8080/"), rule: "S2", message: hides },
+  ]);
+});
+
+/**
+ * What: Rule S3: a lookalike address is asked about, in its real form; the trip opens if the user agrees.
+ * How: A link to "bookіng.com" with a Cyrillic "і"; expect one S3 question naming xn--…, and a trip.
+ * Interface: check-trip.checkTrip → check-safety.checkLinks
+ * Threat: a lookalike (homograph) address.
+ * Hazard: the user trusts a page that only looks like a known site.
+ */
+test("rule S3: lookalike addresses are asked about", () => {
+  const trip = goodTrip();
+  firstSite(trip)["url"] = "https://bookіng.com/";
+  const result = check(trip);
+  expect(rulesOf(result)).toEqual(["S3 ask"]);
+  expect(result.problems[0]?.message).toContain("xn--");
+  expect(result.trip).not.toBeNull();
+});
+
+/**
+ * What: Rules S4 and S5: no markup or hidden characters, in any text, also in unknown fields and field names.
+ * How: An <img onerror> name, <script> in an unknown field, javascript: as a field name, a zero-width space,
+ *      and a right-to-left override; expect each refused, with the S rule first.
+ * Interface: check-trip.checkTrip → check-safety.checkTexts
+ * Threat: script injection (XSS) through a trip's text; a name that reads differently than it is.
+ * Hazard: code from a trip running in the app, or a misleading name; plain text is the second wall (section 14.3).
+ */
+test("rules S4 and S5: harmful text anywhere", () => {
+  const changes: [(trip: Dictionary) => void, string][] = [
+    [(trip) => (firstSite(trip)["name"] = "<img src=x onerror=alert(1)>"), "S4"],
+    [(trip) => (firstSite(trip)["notes"] = "<script>alert(1)</script>"), "S4"],
+    [(trip) => (trip["javascript:alert(1)"] = 1), "S4"],
+    [(trip) => (firstSite(trip)["url"] = "javascript:alert(1)"), "S4"],
+    [(trip) => (firstSite(trip)["name"] = "Museum\u200BA"), "S5"],
+    [(trip) => (firstSite(trip)["desc"] = "Open \u202Edaily"), "S5"],
+  ];
+  for (const [breakIt, rule] of changes) {
+    const trip = goodTrip();
+    breakIt(trip);
+    const result = check(trip);
+    expect(result.problems[0]?.rule, rule).toBe(rule);
+    expect(result.trip).toBeNull();
+  }
+});
+
+/**
+ * What: Ordinary text in any language is not mistaken for harmful text.
+ * How: A Hebrew name with a right-to-left mark, an emoji family (zero-width joiners), a description with
+ *      new lines and "<3", Arabic, and Chinese; expect no problem.
+ * Interface: check-trip.checkTrip → check-safety.checkTexts
+ */
+test("ordinary text in any language passes", () => {
+  const trip = goodTrip();
+  firstSite(trip)["name"] = "מוזיאון חיפה\u200F";
+  firstSite(trip)["desc"] = "Great for kids 👨‍👩‍👧\nLine two <3\nمتحف · 博物馆";
+  expect(check(trip).problems).toEqual([]);
+});
+
+/**
+ * What: Unusual shapes never crash or hang the checker: they are refused with a message.
+ * How: An unknown field nested 100,000 levels deep (refused by its depth, rule I5); sites as an object; legends as text; a site that is a number;
+ *      NaN and Infinity (JSON writes them as null); expect a list of problems each time, never an exception.
+ * Interface: check-trip.checkTrip
+ */
+test("unusual shapes are refused, never a crash", () => {
+  const deep = "[".repeat(100_000) + "]".repeat(100_000);
+  const deepText = JSON.stringify(goodTrip()).replace(/^\{/, `{"deep":${deep},`);
+  const deepResult = checkTrip(deepText, false);
+  expect(deepResult.problems[0]?.message).toBe("The trip is nested too deeply; a trip goes at most 12 levels deep.");
+  const changes: ((trip: Dictionary) => void)[] = [
+    (trip) => (trip["sites"] = {}),
+    (trip) => (trip["legends"] = "day"),
+    (trip) => (trip["sites"] = [42]),
+    (trip) => (firstSite(trip)["lat"] = NaN),
+    (trip) => (firstSite(trip)["lng"] = Infinity),
+  ];
+  for (const breakIt of changes) {
+    const trip = goodTrip();
+    breakIt(trip);
+    const result = check(trip);
+    expect(result.problems.length, breakIt.toString()).toBeGreaterThan(0);
+    expect(result.trip).toBeNull();
+  }
+});
