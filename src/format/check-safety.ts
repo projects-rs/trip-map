@@ -37,7 +37,8 @@ const MARKUP = /<\s*\/?\s*[a-z]|\bon[a-z]+\s*=|javascript\s*:/i;
  * new line, the zero-width joiner (it builds emoji such as 👨‍👩‍👧) and non-joiner (Persian), and the
  * plain left-to-right and right-to-left marks that Hebrew and Arabic text uses (U+200E, U+200F).
  */
-const HIDDEN = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F​‪-‮⁠-⁤⁦-⁩﻿]/;
+const HIDDEN =
+  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200B\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/;
 
 /**
  * Checks one site's link (rules S2 and S3). The schema has already made sure it starts with https://.

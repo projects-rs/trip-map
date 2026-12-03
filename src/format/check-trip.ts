@@ -74,7 +74,7 @@ function readJson(text: string, problems: Problem[]): object | null {
     return null;
   }
   // A byte-order mark, an invisible first character some Windows editors add, is not part of the trip.
-  const withoutMark = text.startsWith("﻿") ? text.slice(1) : text;
+  const withoutMark = text.startsWith("\uFEFF") ? text.slice(1) : text;
   let data: unknown;
   try {
     data = JSON.parse(withoutMark);

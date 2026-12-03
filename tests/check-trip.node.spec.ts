@@ -83,7 +83,7 @@ test("rule I1: not a trip object", () => {
     expect(rulesOf(result), JSON.stringify(text.slice(0, 30))).toEqual(["I1 error"]);
     expect(result.trip).toBeNull();
   }
-  expect(checkTrip("﻿" + JSON.stringify(goodTrip()), false).problems).toEqual([]);
+  expect(checkTrip("\uFEFF" + JSON.stringify(goodTrip()), false).problems).toEqual([]);
 });
 
 /**
@@ -324,7 +324,7 @@ test("rules S4 and S5: harmful text anywhere", () => {
 test("ordinary text in any language passes", () => {
   const trip = goodTrip();
   firstSite(trip)["name"] = "מוזיאון חיפה\u200F";
-  firstSite(trip)["desc"] = "Great for kids 👨‍👩‍👧\nLine two <3\nمتحف · 博物馆";
+  firstSite(trip)["desc"] = "Great for kids 👨\u200D👩\u200D👧\nLine two <3\nمتحف · 博物馆";
   expect(check(trip).problems).toEqual([]);
 });
 
