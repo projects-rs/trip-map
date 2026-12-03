@@ -55,7 +55,8 @@ function linkProblems(link: string, owner: string, where: string): Problem[] {
   const host = address.hostname;
   const isBare = BARE_ADDRESS.test(host);
   const isShortener = SHORTENERS.includes(host.replace(/^www\./, ""));
-  const hasUserName = address.username !== "" || address.password !== "";
+  // prettier-ignore
+  const hasUserName = (address.username !== "") || (address.password !== "");
   const hasPort = address.port !== "";
   if (isBare || isShortener || hasUserName || hasPort) {
     return [{ rule: "S2", level: "error", where, message: `${owner}: this link hides where it goes.` }];
@@ -104,9 +105,13 @@ function allTexts(data: unknown): { texts: FoundText[]; tooDeepAt: string | null
   while (next !== undefined) {
     const { path, value, depth } = next;
     if (typeof value === "string") texts.push({ path, text: value });
-    const isGroup = typeof value === "object" && value !== null;
-    if (isGroup && depth >= MAX_DEPTH) tooDeepAt ??= path;
-    if (isGroup && depth < MAX_DEPTH) {
+    // prettier-ignore
+    const isGroup = (typeof value === "object") && (value !== null);
+    // prettier-ignore
+    if (isGroup && (depth >= MAX_DEPTH)) tooDeepAt ??= path;
+    // prettier-ignore
+    const canOpen = isGroup && (depth < MAX_DEPTH); // named, so Prettier still lays out the block below
+    if (canOpen) {
       for (const [key, child] of Object.entries(value)) {
         texts.push({ path, text: key });
         toVisit.push({ path: `${path}/${key}`, value: child, depth: depth + 1 });

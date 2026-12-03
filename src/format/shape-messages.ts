@@ -49,7 +49,8 @@ const TYPE_WORDS: Record<string, string> = {
 function valueAt(data: unknown, parts: string[]): unknown {
   let value = data;
   for (const part of parts) {
-    if (typeof value !== "object" || value === null) return undefined;
+    // prettier-ignore
+    if ((typeof value !== "object") || (value === null)) return undefined;
     value = Reflect.get(value, part);
   }
   return value;
@@ -76,10 +77,14 @@ function itemName(kind: string, data: unknown, parts: string[]): string {
 export function ownerOf(path: string, data: unknown): string {
   const parts = path.split("/").slice(1);
   const isListItem = /^\d+$/.test(parts[1] ?? "");
-  const isEntry = parts[2] === "entries" && /^\d+$/.test(parts[3] ?? "");
-  if (parts[0] === "sites" && isListItem) return itemName("Site", data, parts.slice(0, 2));
-  if (parts[0] === "legends" && isEntry) return itemName("Entry", data, parts.slice(0, 4));
-  if (parts[0] === "legends" && isListItem) return itemName("Legend", data, parts.slice(0, 2));
+  // prettier-ignore
+  const isEntry = (parts[2] === "entries") && /^\d+$/.test(parts[3] ?? "");
+  // prettier-ignore
+  if ((parts[0] === "sites") && isListItem) return itemName("Site", data, parts.slice(0, 2));
+  // prettier-ignore
+  if ((parts[0] === "legends") && isEntry) return itemName("Entry", data, parts.slice(0, 4));
+  // prettier-ignore
+  if ((parts[0] === "legends") && isListItem) return itemName("Legend", data, parts.slice(0, 2));
   return "The trip";
 }
 
@@ -161,8 +166,9 @@ function patternProblem(owner: string, field: string): Said {
  * keep the clearest one, the deeper finding ("mon" is wrong) when there is one, else the oneOf.
  */
 function isRepeat(error: ShapeError, all: ShapeError[]): boolean {
-  if (error.keyword === "const" || error.keyword === "type") {
-    return all.some((other) => other.keyword === "oneOf" && other.instancePath === error.instancePath);
+  // prettier-ignore
+  if ((error.keyword === "const") || (error.keyword === "type")) {
+    return all.some((other) => (other.keyword === "oneOf") && (other.instancePath === error.instancePath));
   }
   if (error.keyword === "oneOf") {
     return all.some((other) => other.instancePath.startsWith(error.instancePath + "/"));

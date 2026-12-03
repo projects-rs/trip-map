@@ -23,7 +23,8 @@ const OUTPUT_FILE = "src/format/trip-shape.cjs";
 // A CommonJS file (.cjs), because Ajv's written code loads its two small helpers with require().
 const ajv = new Ajv2020({ allErrors: true, code: { source: true } });
 const schema: unknown = JSON.parse(readFileSync(SCHEMA_FILE, "utf8"));
-if (typeof schema !== "object" || schema === null) {
+// prettier-ignore
+if ((typeof schema !== "object") || (schema === null)) {
   throw new Error(`${SCHEMA_FILE} is not a JSON object`);
 }
 const checkShape = ajv.compile(schema);
@@ -31,14 +32,20 @@ const code = standaloneCode.default(ajv, checkShape);
 
 /** Reads one field of a part of the schema; stops the build if the part is not an object. */
 function partOf(part: unknown, name: string | number): unknown {
-  if (typeof part !== "object" || part === null) throw new Error(`${SCHEMA_FILE}: no "${name}" where expected`);
+  // prettier-ignore
+  if ((typeof part !== "object") || (part === null)) {
+    throw new Error(`${SCHEMA_FILE}: no "${name}" where expected`);
+  }
   return Reflect.get(part, name);
 }
 
 /** The field names a part of the schema lists in its "properties", such as the fields of a site. */
 function fieldNames(part: unknown): string[] {
   const properties = partOf(part, "properties");
-  if (typeof properties !== "object" || properties === null) throw new Error(`${SCHEMA_FILE}: "properties" missing`);
+  // prettier-ignore
+  if ((typeof properties !== "object") || (properties === null)) {
+    throw new Error(`${SCHEMA_FILE}: "properties" missing`);
+  }
   return Object.keys(properties);
 }
 

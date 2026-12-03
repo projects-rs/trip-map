@@ -59,7 +59,8 @@ function versionParts(version: string): number[] {
 function isSameOrOlder(a: string, b: string): boolean {
   const [aMajor = 0, aMinor = 0] = versionParts(a);
   const [bMajor = 0, bMinor = 0] = versionParts(b);
-  return aMajor < bMajor || (aMajor === bMajor && aMinor <= bMinor);
+  // prettier-ignore
+  return (aMajor < bMajor) || ((aMajor === bMajor) && (aMinor <= bMinor));
 }
 
 /** A problem of level Error about the whole file. */
@@ -82,7 +83,8 @@ function readJson(text: string, problems: Problem[]): object | null {
     problems.push(fileError("I1", "This file is not a trip: it is not valid JSON."));
     return null;
   }
-  if (typeof data !== "object" || data === null || Array.isArray(data)) {
+  // prettier-ignore
+  if ((typeof data !== "object") || (data === null) || Array.isArray(data)) {
     problems.push(fileError("I1", "This file is not a trip: a trip is a group of fields { }, not a list or a value."));
     return null;
   }
@@ -155,7 +157,8 @@ function checkReferences(trip: Trip, problems: Problem[]): void {
 function checkIcons(trip: Trip, problems: Problem[]): void {
   for (const [index, site] of trip.sites.entries()) {
     const since = ICONS.get(site.icon);
-    if (since !== undefined && isSameOrOlder(since, trip.iconSetVersion)) continue;
+    // prettier-ignore
+    if ((since !== undefined) && isSameOrOlder(since, trip.iconSetVersion)) continue;
     const message = `Site "${site.name}" uses icon "${site.icon}", which is not in icon set ${trip.iconSetVersion}.`;
     problems.push({ rule: "I9", level: "error", where: `/sites/${index}/icon`, message });
   }
@@ -163,7 +166,8 @@ function checkIcons(trip: Trip, problems: Problem[]): void {
 
 /** Rules I10 and I11, for a trip for the Trips repository only: credit and license, and no group-only site. */
 function checkPublic(trip: Trip, problems: Problem[]): void {
-  if (trip.copyright === undefined || trip.license === undefined) {
+  // prettier-ignore
+  if ((trip.copyright === undefined) || (trip.license === undefined)) {
     problems.push(fileError("I10", "A public trip needs a copyright and a license."));
   }
   for (const [index, site] of trip.sites.entries()) {
@@ -202,7 +206,8 @@ function checkUnused(trip: Trip, problems: Problem[]): void {
 export function checkTrip(text: string, isPublic: boolean): CheckResult {
   const problems: Problem[] = [];
   const data = readJson(text, problems);
-  if (data === null || !checkVersion(data, problems)) return { trip: null, problems };
+  // prettier-ignore
+  if ((data === null) || !checkVersion(data, problems)) return { trip: null, problems };
   problems.push(...checkTexts(data));
   if (!checkShape(data)) {
     problems.push(...shapeProblems(checkShape.errors ?? [], data));
