@@ -117,6 +117,7 @@ The limits the build checks automatically are in "Code style" below; this sectio
 `npm run build` stops on any break below, on a laptop and on every pull request (DESIGN.md section 13.7). Run `npm run format` to lay out the code before committing.
 
 - **Layout:** lines at most 120 characters; Prettier formats the code (`.prettierrc.json`).
+- **Brackets in tests** (the owner's rule, 2026-12-04, following Google's TypeScript style guide, "Grouping parentheses: recommended"): in a test joined by `&&` or `||`, each comparison (`===`, `!==`, `<`, `>`, `<=`, `>=`, and `typeof … ===`) has its own brackets, so the order reads at a glance: `if ((value === null) || Array.isArray(value))`. A single name or a function call needs none (`isGroup`, `Array.isArray(value)`). Never put brackets around the whole expression after `return`, `typeof`, `throw`, or `case` (Google's rule): `return (a < b) || (c === d)`, not `return ((a < b) || (c === d))`. Prettier removes such brackets, so the statement is marked `// prettier-ignore` on the line above. When the test opens a longer block, or is an `else if` (which cannot carry the mark), name the test first and mark that line: `const canOpen = isGroup && (depth < MAX_DEPTH);`, then `if (canOpen)`, so Prettier still lays out the block. Checked in review, not by the build.
 - **Size:** split anything longer into well-named helpers. Lines are counted without blank lines and comments.
     - A function: at most 50 lines. In `tests/` this includes each test and each `test.describe` block.
     - A file: at most 500 lines.
