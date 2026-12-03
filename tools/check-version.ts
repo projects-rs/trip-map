@@ -77,7 +77,8 @@ function isOneStep(next: string, previous: string): boolean {
  */
 function checkCurrent(): string {
   const current = versionIn(readFileSync("package.json", "utf8"));
-  if (current === null || !/^\d+\.\d+\.\d+$/.test(current)) {
+  // prettier-ignore
+  if ((current === null) || !/^\d+\.\d+\.\d+$/.test(current)) {
     throw new Error(`package.json must give the app an exact version like "0.1.0", not ${String(current)}`);
   }
   return current;
@@ -121,9 +122,12 @@ function checkRaised(base: string, current: string): void {
   const baseJson = basePackageJson(base);
   const previous = baseJson === null ? null : versionIn(baseJson);
   const changes = appChanges(base, baseJson);
+  // A new package.json has no previous version; otherwise the version must rise by one step.
+  // prettier-ignore
+  const isRaisedRight = (previous === null) || isOneStep(current, previous);
   if (changes.length === 0) {
     console.log(`The app is unchanged (documents, tests, or tools only): version ${current} may stay.`);
-  } else if (previous === null || isOneStep(current, previous)) {
+  } else if (isRaisedRight) {
     console.log(`The app changed, and its version rises from ${previous ?? "none"} to ${current}.`);
   } else {
     console.error(`The app changed (${changes.join(", ")}), but its version is ${current}.`);

@@ -54,7 +54,8 @@ for (const [pkg, file] of Object.entries(LICENSES)) {
 
 // The app's version (DESIGN.md section 11.3), for Settings and the update check.
 const data: unknown = JSON.parse(readFileSync("package.json", "utf8"));
-if (typeof data !== "object" || data === null) {
+// prettier-ignore
+if ((typeof data !== "object") || (data === null)) {
   throw new Error("package.json is not a JSON object: stage 4 should have stopped");
 }
 const version: unknown = Reflect.get(data, "version");

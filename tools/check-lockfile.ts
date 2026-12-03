@@ -18,7 +18,8 @@ const CHECKSUM = /^sha512-[A-Za-z0-9+/]+={0,2}$/;
 
 /** Reads a JSON value's field when the value is an object; returns undefined otherwise. */
 function field(value: unknown, name: string): unknown {
-  if (typeof value !== "object" || value === null) return undefined;
+  // prettier-ignore
+  if ((typeof value !== "object") || (value === null)) return undefined;
   return Reflect.get(value, name);
 }
 
@@ -28,11 +29,13 @@ function entryProblem(path: string, entry: unknown): string | null {
   if (field(entry, "link") === true) return null; // a folder on this computer, not downloaded
 
   const resolved = field(entry, "resolved");
-  if (typeof resolved !== "string" || !resolved.startsWith(REGISTRY)) {
+  // prettier-ignore
+  if ((typeof resolved !== "string") || !resolved.startsWith(REGISTRY)) {
     return `${path}: comes from ${String(resolved)}, not from ${REGISTRY}`;
   }
   const integrity = field(entry, "integrity");
-  if (typeof integrity !== "string" || !CHECKSUM.test(integrity)) {
+  // prettier-ignore
+  if ((typeof integrity !== "string") || !CHECKSUM.test(integrity)) {
     return `${path}: has no sha512 checksum`;
   }
   return null;
@@ -44,7 +47,8 @@ if (field(lock, "lockfileVersion") !== 3) {
   throw new Error("package-lock.json must be lockfileVersion 3 (npm 9 or later)");
 }
 const packages = field(lock, "packages");
-if (typeof packages !== "object" || packages === null) {
+// prettier-ignore
+if ((typeof packages !== "object") || (packages === null)) {
   throw new Error('package-lock.json has no "packages"');
 }
 
