@@ -45,13 +45,15 @@ const RULES: SensitiveRule[] = [
   { hazard: "security", matches: (path) => path.startsWith("tools/"), why: "what is built and published" },
   {
     hazard: "security, rights",
-    matches: (path) => path === "package.json" || path === "package-lock.json",
+    // prettier-ignore
+    matches: (path) => (path === "package.json") || (path === "package-lock.json"),
     why: "outside code and its license",
   },
   { hazard: "security", matches: (path) => path === "index.html", why: "what the page loads, its security policy" },
   {
     hazard: "security",
-    matches: (path) => path === "SECURITY.md" || path === "AGENTS.md" || path === "CLAUDE.md",
+    // prettier-ignore
+    matches: (path) => (path === "SECURITY.md") || (path === "AGENTS.md") || (path === "CLAUDE.md"),
     why: "the security rules themselves",
   },
   { hazard: "security", matches: (path) => path.startsWith(".claude/"), why: "the instructions AI tools follow" },
@@ -59,10 +61,12 @@ const RULES: SensitiveRule[] = [
   { hazard: "security", matches: (path) => SECURITY_TESTS.includes(path), why: "a test that holds a security rule" },
   {
     hazard: "rights",
-    matches: (path) => path === "NOTICES.md" || path.startsWith("icons/") || PICTURE_OR_FONT.test(path),
+    // prettier-ignore
+    matches: (path) => (path === "NOTICES.md") || path.startsWith("icons/") || PICTURE_OR_FONT.test(path),
     why: "a library, icon, image, or font, and its license",
   },
-  { hazard: "rights", matches: (path) => path === "LICENSE" || path === "AUTHORS", why: "the app's own license" },
+  // prettier-ignore
+  { hazard: "rights", matches: (path) => (path === "LICENSE") || (path === "AUTHORS"), why: "the app's own license" },
 ];
 
 /**
@@ -98,7 +102,8 @@ function startsWithAlert(body: string): boolean {
   for (const line of body.split("\n")) {
     const text = line.trim();
     if (text.startsWith("<!--")) inComment = true;
-    const isHidden = inComment || text === "";
+    // prettier-ignore
+    const isHidden = inComment || (text === "");
     if (text.includes("-->")) inComment = false; // the comment ends on this line
     if (isHidden) continue;
     return text.includes("⚠️");

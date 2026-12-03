@@ -160,7 +160,8 @@ export class InstallHelp {
       return false; // storage refused: treat as never closed
     }
     const closedAt = Number(value);
-    if (value === null || value === undefined || !Number.isFinite(closedAt)) return false;
+    // prettier-ignore
+    if ((value === null) || (value === undefined) || !Number.isFinite(closedAt)) return false;
     return Date.now() - closedAt < CLOSED_DAYS * DAY_MS;
   }
 }
@@ -176,7 +177,8 @@ async function isInstalledOnPhone(): Promise<boolean> {
   if (typeof ask !== "function") return false;
   try {
     const apps: unknown = await Reflect.apply(ask, navigator, []);
-    return Array.isArray(apps) && apps.length > 0;
+    // prettier-ignore
+    return Array.isArray(apps) && (apps.length > 0);
   } catch {
     return false; // the browser refused to answer: offer installing, which is harmless
   }

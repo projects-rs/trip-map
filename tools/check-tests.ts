@@ -49,7 +49,8 @@ function problemsIn(path: string): string[] {
     const block = blockStart >= 0 ? before.slice(blockStart) : "";
     const isClosed = block.trimEnd().endsWith("*/"); // nothing but spaces between the block and the test
     const missing = REQUIRED_FIELDS.filter((field) => !block.includes(field));
-    if (!isClosed || missing.length > 0) {
+    // prettier-ignore
+    if (!isClosed || (missing.length > 0)) {
       problems.push(`${path}: test "${match[2]}" needs a description block with ${REQUIRED_FIELDS.join(", ")}`);
     }
     previousEnd = (match.index ?? 0) + match[0].length;

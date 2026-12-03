@@ -56,10 +56,12 @@ let missingFiles: string[] = [];
 test.beforeEach(({ page, baseURL }) => {
   pageErrors = [];
   missingFiles = [];
-  const ours = (url: string): boolean => baseURL !== undefined && url.startsWith(baseURL);
+  // prettier-ignore
+  const ours = (url: string): boolean => (baseURL !== undefined) && url.startsWith(baseURL);
   page.on("pageerror", (error) => pageErrors.push(error.message));
   page.on("response", (response) => {
-    if (ours(response.url()) && response.status() >= 400) missingFiles.push(`${response.status()} ${response.url()}`);
+    // prettier-ignore
+    if (ours(response.url()) && (response.status() >= 400)) missingFiles.push(`${response.status()} ${response.url()}`);
   });
 });
 test.afterEach(() => {
@@ -180,7 +182,8 @@ test("nothing leaves the phone except to our site and the map server", async ({ 
   const elsewhere: string[] = [];
   page.on("request", (request) => {
     const url = request.url();
-    const isOurs = baseURL !== undefined && url.startsWith(baseURL);
+    // prettier-ignore
+    const isOurs = (baseURL !== undefined) && url.startsWith(baseURL);
     const isInline = url.startsWith("data:") || url.startsWith("blob:");
     const isAllowed = ALLOWED_OUTSIDE.some((place) => url.startsWith(place));
     if (!isOurs && !isInline && !isAllowed) elsewhere.push(url);
