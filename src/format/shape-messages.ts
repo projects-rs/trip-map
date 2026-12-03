@@ -8,6 +8,8 @@
 
 import type { ShapeError } from "./trip-shape.cjs";
 import type { Problem } from "./check-trip.ts";
+import { FORMAT_VERSION } from "./trip.ts";
+import iconSet from "../../icons/icons.json" with { type: "json" };
 
 /** How a value that breaks a pattern should look, by field name: the hint the message gives. */
 const LOOKS_LIKE: Record<string, string> = {
@@ -23,8 +25,8 @@ const LOOKS_LIKE: Record<string, string> = {
   timezone: '"Europe/Madrid"',
   id: 'lowercase letters, digits, and hyphens, such as "day-1"',
   icon: 'an icon ID, such as "museum"',
-  formatVersion: '"3.0"',
-  iconSetVersion: '"1.0"',
+  formatVersion: `"${FORMAT_VERSION}"`, // the versions from their one source each: trip.ts, icons.json
+  iconSetVersion: `"${iconSet.iconSetVersion}"`,
   phone: '"+34 900 000 000"',
   email: '"info@example.com"',
   created: '"2026-12-02T18:30:00Z"',

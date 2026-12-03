@@ -2,7 +2,8 @@
 // Copyright (c) 2026 The Trip Map authors
 //
 // Part of build stage 5 (DESIGN.md section 13.9.5): turns the trip schema into plain JavaScript,
-// src/format/trip-shape.cjs, which the trip checker imports and esbuild packs into the app.
+// src/format/trip-shape.cjs, which the trip checker imports and esbuild packs into the app,
+// with the list of fields the format knows (rule I12).
 // Ajv, the standard JSON Schema checker, does it here, on the laptop or on GitHub, so the phone
 // gets only the finished checker, never Ajv's compiler, which builds code at run time
 // (new Function) and is forbidden by the security policy (DESIGN.md sections 13.6 and 14.3).
@@ -28,5 +29,34 @@ if (typeof schema !== "object" || schema === null) {
 const checkShape = ajv.compile(schema);
 const code = standaloneCode.default(ajv, checkShape);
 
-writeFileSync(OUTPUT_FILE, `// Written by tools/compile-schema.ts from ${SCHEMA_FILE}: never edit.\n${code}\n`);
+/** Reads one field of a part of the schema; stops the build if the part is not an object. */
+function partOf(part: unknown, name: string | number): unknown {
+  if (typeof part !== "object" || part === null) throw new Error(`${SCHEMA_FILE}: no "${name}" where expected`);
+  return Reflect.get(part, name);
+}
+
+/** The field names a part of the schema lists in its "properties", such as the fields of a site. */
+function fieldNames(part: unknown): string[] {
+  const properties = partOf(part, "properties");
+  if (typeof properties !== "object" || properties === null) throw new Error(`${SCHEMA_FILE}: "properties" missing`);
+  return Object.keys(properties);
+}
+
+// The fields of each kind of object, for rule I12 (src/format/known-fields.ts): read here, from the schema
+// of FORMAT_VERSION, so the trip's version is written in one place only, src/format/trip.ts.
+const defs = partOf(schema, "$defs");
+const knownFields = {
+  trip: fieldNames(schema),
+  place: fieldNames(partOf(defs, "place")),
+  view: fieldNames(partOf(defs, "view")),
+  area: fieldNames(partOf(defs, "area")),
+  site: fieldNames(partOf(defs, "site")),
+  hours: fieldNames(partOf(partOf(partOf(defs, "hours"), "oneOf"), 1)), // "always", or a group of days
+  legend: fieldNames(partOf(defs, "legend")),
+  entry: fieldNames(partOf(defs, "entry")),
+};
+
+const header = `// Written by tools/compile-schema.ts from ${SCHEMA_FILE}: never edit.`;
+const knownLine = `module.exports.knownFields = ${JSON.stringify(knownFields)};`;
+writeFileSync(OUTPUT_FILE, `${header}\n${code}\n${knownLine}\n`);
 console.log(`${SCHEMA_FILE} → ${OUTPUT_FILE}`);

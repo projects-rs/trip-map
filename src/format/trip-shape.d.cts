@@ -17,9 +17,25 @@ export type ShapeError = {
   message?: string;
 };
 
+/** The field names of each kind of object in the format, read from the schema by the build (rule I12). */
+export type KnownFields = {
+  trip: string[];
+  place: string[];
+  view: string[];
+  area: string[];
+  site: string[];
+  hours: string[];
+  legend: string[];
+  entry: string[];
+};
+
 /**
  * Checks a trip against the schema; after a false, its errors field lists every problem. A true tells
  * the compiler the data is a Trip: the schema and src/format/trip.ts describe the same fields.
+ * knownFields: the fields of the same schema, for rule I12.
  */
-declare const checkShape: ((data: unknown) => data is Trip) & { errors?: ShapeError[] | null };
+declare const checkShape: ((data: unknown) => data is Trip) & {
+  errors?: ShapeError[] | null;
+  knownFields: KnownFields;
+};
 export default checkShape;

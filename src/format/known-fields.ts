@@ -3,23 +3,15 @@
 //
 // Rule I12 (DESIGN.md section 10.2): a field the format does not know is noted, often a misspelling
 // such as "adress". It is never refused, so a trip in a newer format (3.1) still opens (section 11.1).
-// The known fields are read from the schema itself, so this list can never drift from it.
+// The known fields are read from the schema by the build (tools/compile-schema.ts), from the schema
+// of FORMAT_VERSION in src/format/trip.ts, so the list never drifts from the schema or the version.
 
 import type { Trip } from "./trip.ts";
 import type { Problem } from "./check-trip.ts";
-import schema from "../../schema/trip-3.0.json" with { type: "json" };
+import checkShape from "./trip-shape.cjs";
 
-/** The fields of each kind of object in the format, from the schema. */
-const KNOWN = {
-  trip: Object.keys(schema.properties),
-  place: Object.keys(schema.$defs.place.properties),
-  view: Object.keys(schema.$defs.view.properties),
-  area: Object.keys(schema.$defs.area.properties),
-  site: Object.keys(schema.$defs.site.properties),
-  hours: Object.keys(schema.$defs.hours.oneOf[1]?.properties ?? {}),
-  legend: Object.keys(schema.$defs.legend.properties),
-  entry: Object.keys(schema.$defs.entry.properties),
-};
+/** The fields of each kind of object in the format. */
+const KNOWN = checkShape.knownFields;
 
 /** Notes each field of one object that is not in its known list. */
 function noteUnknown(value: object, known: string[], owner: string, path: string, problems: Problem[]): void {
