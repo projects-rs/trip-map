@@ -58,7 +58,7 @@ Platform and cost:
 | My trips | The trips on one phone: downloaded from the trip list, received from a group, opened from a file, or started on the phone. |
 | Local trip | A trip that exists only on one phone: opened from a file or started with "Start a new trip", and not (yet) in the Trips repository. |
 | Legend | One way of grouping a trip's sites, for example Category or Day (section 5.3). |
-| Legend entry | One item of a legend, with its color, for example "Architecture" in Category, or "Fri 11" in Day. A site can be in several legend entries. |
+| Legend entry | One item of a legend, with its color, for example "Architecture" in Category, or "Day 2" in Day. A site can be in several legend entries. |
 | Local change | A change a user made to a trip on their phone only: a site added, changed, or removed, or a legend entry added or removed. It stays on the phone until the user sends it (goals 7, 8). |
 | Update request | A user's local changes to a published trip, sent to the app owner with "Request to add my changes", to be added to that trip (section 8.6). Only the app owner approves. |
 | New trip request | A trip a user created, sent to the app owner with "Request to add this trip", to be added to the Trips repository after the personal-data check (goal 9, section 8.6). Only the app owner approves. |
@@ -332,7 +332,7 @@ Every way a trip can arrive in the app, leave it, or change on the phone, in one
 | 16 | Saved automatically | Every change is kept at once in the app's storage; there is no Save button | 3.3 | Kept safely only once the app is on the home screen |
 | 17 | Duplicate a trip | "Make a copy": a new local trip with a new `uid`, independent of the original. Also used by "Use a copy for the group" | 4.1, 9.2 | – |
 | 18 | Leave a group | The group trip becomes a local trip, marked as a former group trip | 9.6 | – |
-| 19 | App update converts old trips | Trips are converted to the newer file format automatically | 11 | – |
+| 19 | Old trips keep opening | New needs are met with optional fields, so old trips open unchanged; a breaking change only with a conversion proven on the real trips, otherwise the old format becomes obsolete, with a clear message (decided 2026-12-03) | 11 | – |
 | 20 | Delete a trip | Removed from "My trips", after a confirmation | 4.1 | – |
 | 21 | A new phone | Local trips through backup and restore; group trips through a fresh invite | 3.3, 9.6 | – |
 
@@ -515,8 +515,8 @@ The same app also works on a laptop, a desktop, or a tablet held sideways, so th
 Decision: the icon comes from the site, and the color comes from the legend.
 
 - Each site has its own location and icon. The icon says what the place is, and it is the same whichever legend is active.
-- A pin has no color of its own. It takes the color of the legend group it is displayed under.
-- Each legend group has a color, chosen by whoever defines the legend. The colors mean what the legend's author wants them to mean. A church can sit in "Architecture", or in a new "Famous buildings" group with its own color.
+- A pin has no color of its own. It takes the color of the legend entry it is displayed under.
+- Each legend entry has a color, chosen by whoever defines the legend. The colors mean what the legend's author wants them to mean. A church can sit in "Architecture", or in a new "Famous buildings" group with its own color.
 - Switching the active legend recolors the pins.
 - A site that is in no group of the active legend shows a neutral grey pin, under an automatic "Other" chip.
 
@@ -551,7 +551,7 @@ Principle: a trip's legends and their groups are decided by the trip's author, n
 
 Designing a trip's own legends and groups is part of designing the trip. It is done outside the app, in the trip file, by the trip's author, usually together with an AI tool (section 10.1). Users can add local legends and groups of their own on top (below).
 
-- A legend is a named list of groups, for example Category (Art, Architecture, …) or Day (Thu 10, Fri 11, …).
+- A legend is a named list of groups, for example Category (Art, Architecture, …) or Day (Day 1, Day 2, …).
 - Each group lists the sites it contains.
 - A site can appear in several legends, and in more than one group of the same legend.
 - A trip can define any number of legends.
@@ -627,7 +627,8 @@ A short tap on a pin opens the card. It shows these details:
 2. **Address:** or GPS coordinates when the site has no street address.
 3. **Description:** free text.
 4. **Webpage link:** the line is hidden when the site has no link.
-5. **Opening hours:** for any site that has them, not only markets. The card shows the current status ("Open now, closes 19:00", "Closing soon, closes in 25 min", or "Closed, opens Tue 10:00") and the weekly hours. A site that never closes shows "Always open". The line is hidden when the hours are unknown.
+5. **Phone and e-mail:** a public place's number, with a **Call** button that opens the phone's dialer, ready to call; and its e-mail address, with an **E-mail** button that opens the mail app with the address filled in. The app builds these `tel:` and `mailto:` links itself, from the checked values: the number or the address only, never with extras after it (a `?cc=` copy, a `body=` text), so a trip cannot make the mail app copy its author or fill in a message. Each line is hidden when the site has none.
+6. **Opening hours:** for any site that has them, not only markets. The card shows the current status ("Open now, closes 19:00", "Closing soon, closes in 25 min", or "Closed, opens Tue 10:00") and the weekly hours. A site that never closes shows "Always open". The line is hidden when the hours are unknown.
 
 Open or closed is worked out automatically from the site's hours and the current time at the trip's location, not the time zone of the phone.
 
@@ -775,14 +776,14 @@ A user can start a trip from scratch, from anywhere: GPS is not needed, and the 
     - **Title** (required), for example "Lisbon, spring 2027".
     - **Place:** the user types a city, for example "Lisbon, Portugal", and picks it from the search (section 8.5). This sets where the map opens and the trip's time zone, which opening hours use.
     - **Dates** (optional), shown as the subtitle.
-    - **Starting legends** (optional, all suggested and editable): "Day", with one entry per date if dates were given ("Thu 10", "Fri 11", …), each with its own color; "Category", empty, with entries added as sites are added; or no legends at all.
+    - **Starting legends** (optional, all suggested and editable): "Day", with one entry per day if a number of days was given ("Day 1", "Day 2", …; never dates, section 10), each with its own color; "Category", empty, with entries added as sites are added; or no legends at all.
 3. **Create.** The app makes a new trip with its own permanent `uid` (section 10), adds it to "My trips" as a local trip, and opens the map at the chosen place, with the hint "Long press on the map, or search, to add your first site".
 4. From there, the trip works like any other: add sites (section 8.2), add legend entries, share it with a group (section 9), download an offline area (section 7.4), and later "Request to add this trip" to the public trips (goal 9).
 
 ### 8.2 Add site
 
 - Choose the place: search for a place or address (section 8.5), long press on the map, or use the current location.
-- Fill a short form: name, icon, description, link, opening hours, and the legend groups the site belongs to. A new group or legend can be added from the same form (section 5.3). The pin's color follows from the groups. The address is filled in from the location.
+- Fill a short form: name, icon, description, link, opening hours, and the legend entries the site belongs to. A new entry or legend can be added from the same form (section 5.3). The pin's color follows from the groups. The address is filled in from the location.
 
 ### 8.3 Local sites
 
@@ -842,7 +843,7 @@ Two sources:
 3. The app shows a list of results, each with its name, address, type of place, and distance. Results near the area shown on the map come first.
 4. The user taps a result. The map moves to it and shows a temporary pin.
 5. The user taps "Use this place". The form is filled in with the name, address, and location, and, where OpenStreetMap has them, the website and opening hours. The app suggests an icon from the type of place.
-6. The user checks the details, chooses the legend groups, and saves. The site becomes a local site (section 8.3).
+6. The user checks the details, chooses the legend entries, and saves. The site becomes a local site (section 8.3).
 
 If the place is not found, the user can still long press on the map or use the current location (section 8.2).
 
@@ -1008,11 +1009,11 @@ A trip brought in this way is also added to "My trips".
 
 ```mermaid
 flowchart TD
-    A0["'Start a group': on a trip in 'My trips', or from the menu"] --> A{"Choose the trip: one in 'My trips', the trip list, a file on the phone, pasted, or a new trip"}
-    A --> CK["The app checks the trip"]
-    CK --> B["Name the group: the trip's title is suggested"]
-    B --> C["The app makes the group key, the group ID, and the write token, and uploads the trip to Firebase, locked"]
-    C --> D["'Your group is ready' → 'Invite now' (section 9.3)"]
+    A[Tap Start a group] --> B[Choose the trip]
+    B --> C[The app checks the trip]
+    C --> D[Name the group]
+    D --> E[The app makes the group key and uploads the trip, locked]
+    E --> F[Your group is ready: invite the others]
 ```
 
 1. Tap **"Start a group"**, and choose the trip if asked.
@@ -1060,15 +1061,13 @@ Decided (2026-11-23): an invite link holds no key, so a link that reaches the wr
 
 ```mermaid
 flowchart TD
-    A["The inviter taps 'Invite' → 'Send invite link', and may label it for themselves, for example 'Tamar'"] --> B["The app makes a one-use invite code in Firebase, valid 15 minutes; the link holds only that code"]
-    B --> C["The inviter sends the link any way: WhatsApp, email, or a text message"]
-    C --> D["The invited person opens it, and types their first name and family name"]
-    D --> E["Their app sends a join request through Firebase: the typed name, locked, and their app's one-time public key"]
-    E --> F{"The inviter's app: 'Your invite Tamar was used by Tamar Levi. Approve?'"}
-    F -->|Approve| G["The inviter's app sends the group key, locked for the new member's app only, through Firebase"]
-    G --> H["The new member's app unlocks it and reads the trip: it appears at once"]
-    F -->|Reject| R["The request is deleted; the person sees 'Your request was not approved'"]
-    F -->|"No answer in 15 minutes"| X["The invite expires; nothing is stored"]
+    A[The inviter sends an invite link] --> B[The invited person opens it and types their name]
+    B --> C[Their app sends a join request, locked]
+    C --> D{The inviter approves?}
+    D -->|Approve| E[The new member gets the group key, locked for their app only]
+    E --> F[The trip appears on the new member phone]
+    D -->|Reject| G[The request is deleted]
+    D -->|No answer in 15 minutes| H[The invite expires]
 ```
 
 1. **The inviter taps "Invite" → "Send invite link".** The app may ask for a label for the inviter's own use, for example "Tamar". The label stays only on the inviter's phone; it is not in the link and is never sent anywhere.
@@ -1107,34 +1106,44 @@ How a change travels:
 
 ```mermaid
 flowchart TD
-    A["Member adds, changes, or removes a site: it is saved on the phone, with the time"] --> B["App checks for private information"]
-    B --> C["App locks the site with the group key and writes it to Firebase"]
-    C --> D["Firebase passes it to every open app within about a second; closed apps get it when opened"]
-    D --> E["Each app unlocks it and merges it: the newer version of each site wins"]
-    E --> F["Shows '1 new site: Café Jansen'"]
+    A[A member adds, changes, or removes a site] --> B[The app checks for private information]
+    B --> C[The app locks the site and sends it to the server, with the version it started from]
+    C --> D{Still at that version on the server?}
+    D -->|Yes| E[The server saves it as the next version, in its own order]
+    D -->|No| F[The member is asked: keep theirs, keep mine, or see both]
+    E --> G[Every member app receives it within about a second]
 ```
 
 Merging rules:
 
-- **Site by site, by the site's own ID** (not a user ID; there are none). When two versions of the same site meet, the one with the later `changed` time is kept. Firebase's transactions make sure that a newer version is never overwritten by an older one (section 9.5).
-- **A removed site** is kept as a short "removed" note with its time (section 10), so that a phone that was offline can tell that it was removed. A removed note newer than the site removes it; a site changed after the note brings it back.
+- **The server keeps the one true copy, and its order** (decided 2026-12-03, options A and B). Each site is its own entry in Firebase, by the site's own ID (not a user ID; there are none). Every change (add, change, remove) is sent to the server, which stamps it with **the server's own time**: the server's order is the truth, and the phones' clocks do not count.
+- **A version check, so nothing is lost silently** (B). Each site's entry carries a **version number**, raised by one on every change. A phone may save a change only if the site is still at the version it started from: Firebase's security rules check it on the server ("compare and swap"), reading only the version, never the locked site. If another member changed the site meanwhile, the save is refused, and the app asks: **"Tamar changed Café Jansen meanwhile. Keep hers, keep yours, or see both?"** The member's choice is saved as the next version. The same happens to a change made offline, when the phone is back.
+- **A removed site** (decided 2026-12-03): removing deletes the site's entry on the server, so no note is kept. Firebase tells every phone, at once when its app is open, or when it next opens; a phone that was offline learns it then. A change sent later to that site, from a phone that still had it, is refused by the server's rules (there is no version to start from) and the member is asked: **"Tamar removed Café Jansen meanwhile. Restore it with your change, or let it go?"** A new site is sent as new (version 0), so the server tells it apart from a change to a removed one.
 - **New sites added on a phone** get an ID from OpenStreetMap when found by search, so that two members adding the same place get the same ID, or otherwise an ID made from the name and a short random part (section 10).
-- **The times come from each phone's clock.** If two phones' clocks differ by minutes, an older change can win. Phones set their clocks automatically, so this is rare.
+- **Only the server's clock counts**, so a phone whose clock is wrong cannot make an older change win.
 - A new or changed legend entry is offered to each member, who takes it or skips it. If a member skips it, its sites appear under that legend's "Other" chip.
 - **What is shared in the group stays in the group.** A group trip can never be sent in an update request or a new trip request (section 8.6). The "Group only" mark (`groupOnly`, section 10), for a site such as the group's apartment, stays as an extra safeguard: such a site is never sent in a request even from a trip that is not a group trip.
 
-#### What happens when several members change things (decided 2026-11-21, updated 2026-11-23)
+#### What happens when several members change things (decided 2026-11-21, rewritten 2026-12-03 for A + B)
 
-| # | Case | What happens | Why |
-| --- | --- | --- | --- |
-| 1 | Two members change **different sites** at the same time | Both changes land | Each site is its own entry in Firebase |
-| 2 | Two members **add** sites at the same time | Both land | Two new entries |
-| 3 | Two members change **the same site** at the same time | The newer version is kept, on every phone | Firebase's transaction: "write mine only if it is newer" |
-| 4 | One member removes a site while another changes it | Whichever happened later wins: removed, or kept with the change | The removed note has a time, like a change |
-| 5 | A member is offline, or the phone is off | Their changes wait on the phone and are sent later; they receive everything they missed when they open the app | Firebase keeps changes made offline |
-| 6 | Two members add the same place by searching | Kept once | Both get the OpenStreetMap ID, for example `osm-n123456789` |
-| 7 | Two members add the same place by a long press, or by hand | The app asks: **"Looks like the same place: Café Jansen. Merge or keep both?"** | A similar name within about 30 m. "Merge" keeps the newer details under one ID, and the other becomes a removed note |
-| 8 | A new legend entry arrives, for example "Tapas night" | Each member takes it or skips it | A personal choice |
+Every scenario of a group trip, and how the server's order (A) and the version check (B) handle it. **A**: every change goes to the server, which stamps it with its own time and keeps the one true copy. **B**: each site's entry on the server has a version number; a save is accepted only if the site is still at the version the phone started from, and otherwise the member is asked.
+
+| # | Scenario | Example | How A + B handles it | What the members see |
+| --- | --- | --- | --- | --- |
+| 1 | Two members change **different sites** | Tamar fixes the market's hours; Daniel adds a note to the museum | Each site is its own entry on the server, with its own version: both saves start from the current version, so both are accepted | Both changes, on every phone, within about a second |
+| 2 | Two members **add different sites** | Tamar adds a bakery; Daniel adds a gallery | Each new site is sent as new (version 0) and becomes a new entry | Both new sites, on every phone |
+| 3 | Two members change **the same site** | Tamar fixes Café Jansen's hours; Daniel, at the same time, edits its description | The first save reaches the server and becomes the next version; the second still starts from the older version, so the server's rule refuses it. Nothing is overwritten | Daniel is asked: **"Tamar changed Café Jansen meanwhile. Keep hers, keep yours, or see both?"** His choice is saved as the next version |
+| 4 | One member **removes** a site while another **changes** it | Tamar removes Café Jansen; Daniel edits it | Whichever reaches the server first lands. If the removal did, the site's entry is gone and Daniel's change has no version to start from, so it is refused. If the change did, Tamar's removal starts from an older version and is refused | The second member is asked: **"Tamar removed Café Jansen meanwhile. Restore it with your change, or let it go?"** (or **"Daniel changed it meanwhile. Remove it anyway?"**) |
+| 5 | Two members **remove** the same site | Both remove the closed café | The first removal deletes the entry; the second finds nothing to remove, and nothing more happens | The site is gone for everyone; nobody is asked |
+| 6 | A member is **offline**, or the phone is off | Daniel edits sites in the metro, without a connection | His changes wait on the phone, each with the version it started from, and are sent when he is back online; each is checked as in rows 1 to 4 | Daniel is asked only about a site someone else changed or removed meanwhile; he receives everything he missed when he opens the app |
+| 7 | A phone was offline **for days** while a site was removed | Daniel's phone was off; Tamar removed the café | When Daniel opens the app, Firebase tells his phone which entries are gone, so his copy loses the café too. An old change of his to it is refused as in row 4 | The café is gone on Daniel's phone too; he is asked only if he had changed it |
+| 8 | Two members add **the same place by searching** | Both add La Boqueria from the search | Both get the OpenStreetMap ID (`osm-n123456789`): the second add finds the entry already there, so it is treated as a change to it and checked as in row 3 | One La Boqueria; the second member is asked only if the details differ |
+| 9 | Two members add **the same place by hand** (a long press, or a typed name) | Both drop a pin on the same café | Two IDs, two entries; the app notices a similar name within about 30 m | The app asks: **"Looks like the same place: Café Jansen. Merge or keep both?"** "Merge" keeps the newer details under one ID and removes the other entry |
+| 10 | **Phones' clocks differ** | Daniel's phone is 10 minutes slow | Only the server's clock counts, so a wrong phone clock cannot make an older change win | Nothing |
+| 11 | A **new legend entry** arrives | Tamar adds "Tapas night" | It is a change like any other, ordered by the server | Each member takes it or skips it; skipped, its sites appear under "Other" |
+| 12 | A member **leaves**, or the group is deleted after the trip | — | Section 9.6 | Each member keeps the trip on their own phone |
+
+What still needs proving when group trips are built (release C): that Firebase reports deletions to a phone that was offline for a long time (row 7). It does by design; a test proves it then.
 
 #### "Share my location"
 
@@ -1186,7 +1195,7 @@ invites/{invite code}              a waiting place for one invite link: the join
 
 - **The group ID** is a long random code, known only to the members' apps; it travels inside invites. Each group lives under its own ID, so groups never mix.
 - **Every site is one entry, locked with the group key:** the site as JSON, compressed, locked and sealed (AES-GCM, with a fresh random number for each write), and turned into plain letters and digits (Base64), starting with `TM1.` for the format's version. Google stores it but cannot read it. The `changed` time is also kept unlocked next to it, so that the safe update below can compare versions.
-- **A removed site** stays as an entry marked removed, so a phone that was offline sees the removal later.
+- **A removed site's entry is deleted** on the server; Firebase tells every phone, also one that was offline when it next opens (section 9.4).
 - **Never in Firebase:** the group key, names, phone numbers, email addresses, or anything readable about the trip.
 - **Each phone keeps its own full copy** of the trip, as an ordinary trip file (section 10), in the app's storage. It is the copy the member uses, also without internet. Firebase is only the meeting point.
 
@@ -1292,14 +1301,16 @@ One JSON file per trip.
 
 ```json
 {
-  "formatVersion": "2.0",
+  "formatVersion": "3.0",
   "iconSetVersion": "1.0",
   "revision": 7,
   "uid": "6f1c2a9e-4b7d-4e21-9a3f-2c8d5e7b1a40",
   "id": "barcelona-2026",
   "title": "Barcelona Trip",
-  "subtitle": "Dec 10–15",
-  "timezone": "Europe/Madrid",
+  "subtitle": "Gaudí and the old town",
+  "place": { "country": "ES", "city": "Barcelona", "timezone": "Europe/Madrid" },
+  "created": "2026-11-20T09:00:00Z",
+  "changed": "2026-12-02T18:30:00Z",
   "copyright": "© 2026 The Trip Map authors",
   "license": "CC-BY-4.0",
   "credits": ["The Trip Map authors"],
@@ -1312,8 +1323,9 @@ One JSON file per trip.
       "lng": 2.1744,
       "icon": "architecture",
       "address": "Carrer de Mallorca 401, 08013 Barcelona",
-      "desc": "Booked Fri Dec 11 at 11:15, tower included.",
+      "desc": "Book ahead; tower included.",
       "url": "https://sagradafamilia.org",
+      "phone": "+34 932 080 414",
       "hours": {
         "mon": "09:00-18:00", "tue": "09:00-18:00", "wed": "09:00-18:00",
         "thu": "09:00-18:00", "fri": "09:00-18:00", "sat": "09:00-18:00",
@@ -1326,15 +1338,15 @@ One JSON file per trip.
     {
       "id": "category",
       "name": "Category",
-      "groups": [
+      "entries": [
         { "id": "arch", "name": "Architecture", "color": "#7F77DD", "sites": ["sagrada"] }
       ]
     },
     {
       "id": "day",
       "name": "Day",
-      "groups": [
-        { "id": "d11", "name": "Fri 11", "color": "#E8590C", "sites": ["sagrada"] }
+      "entries": [
+        { "id": "day-1", "name": "Day 1", "color": "#E8590C", "sites": ["sagrada"] }
       ]
     }
   ]
@@ -1343,16 +1355,20 @@ One JSON file per trip.
 
 Rules:
 
-- `formatVersion`, `iconSetVersion`, and `revision` follow section 11.
+- `formatVersion`, `iconSetVersion`, and `revision` follow section 11. The format is **3.0** (decided 2026-12-03, plan PR 6); its exact rules, kept forever, are the schema `schema/trip-3.0.json`, and the app's types are in `src/format/trip.ts`.
 - `uid` is the trip's permanent identity: a random code (a UUID) made once, when the trip is first created, and never changed, even when the trip is renamed, moved, or published (section 8.6.1). Two trips never share a `uid`.
 - `id` values are unique, lowercase, with no spaces. The trip's own `id` is a readable short name; it is not used to recognize the trip, because two people can choose the same name.
 - `icon` must be an icon ID from the icon set version named in `iconSetVersion` (section 5.4).
-- Every legend group has a `color`. Sites have no color of their own.
-- Every site listed in a legend group must exist in `sites`.
+- A legend is a list of **entries** ("Day 1", "Architecture"); each entry has a `color` and the IDs of its sites. Sites have no color of their own.
+- Every site listed in a legend entry must exist in `sites`.
 - `address` empty: the card shows `lat, lng`.
 - `url` empty: the card shows no link line.
+- `phone` is optional: **a public place's phone number** (a restaurant, a museum, a ticket office), written with digits, spaces, dashes, brackets, and a leading `+` for the country (`"+34 932 080 414"`). The card shows it with a **Call** button, which opens the phone's dialer with the number (step 4, plan PR 12): the user taps Call, the app calls no one itself (decided 2026-12-03). It is not allowed on a "Home / accommodation" site, whose number would be a private host's (rule P1).
+- `email` is optional, the same way: **a public place's e-mail address** (a restaurant's bookings, a museum's information). The card shows it with an **E-mail** button, which opens the phone's mail app with the address filled in; it is not allowed on a "Home / accommodation" site (rule P2; decided 2026-12-03). It holds plain address characters only (letters, digits, `.`, `_`, `+`, `-`, then `@` and a domain), so it can carry no extras such as `?cc=me@evil.com` (decided 2026-12-03, from the security review of plan PR 6).
 - `hours` is optional for every site. A day left out means closed that day. Two periods in one day are written `"09:00-13:00, 16:00-20:00"`. A period that ends earlier than it starts runs past midnight: `"19:00-02:00"` on Friday means open until 02:00 on Saturday morning. `closedDates` lists single closed days. `"hours": "always"` marks a site that is always open, such as a viewpoint or a promenade, and the card shows "Always open". Without `hours`, the hours are unknown and the card shows no hours line.
-- `timezone` is the time zone of the trip's location. Open or closed is worked out in that time zone.
+- `place` says where the trip is: `country`, the ISO 3166 two-letter code (`"ES"`; the app shows the country's name in the user's language), `city` (optional), and `timezone`, the trip's IANA time zone (`"Europe/Madrid"`), in which open or closed is worked out. The trip list is sorted by country and city (section 3.1).
+- **No dates of travel** (decided 2026-12-03): the format has no field for when a trip happens, because the dates of a trip tell others when a home is empty (section 14.2). A trip keeps only `created`, when it was first made, and `changed`, when its content last changed, both optional and in UTC (`"2026-12-02T18:30:00Z"`). A Day legend names its entries "Day 1", "Day 2", not dates; the checker asks about dates written in a trip's texts (rule P8).
+- **Limits** (so a file cannot freeze the phone): at most 500 sites, 20 legends, and 50 entries in a legend; a name or title up to 100 characters, an address up to 200, a description or a link up to 2,000; a file up to 1 MB.
 - **Copyright, license, and credits** (decided 2026-11-21). They are kept inside the trip file, because a JSON file cannot carry a comment line like the notice at the top of a code file (section 14.1).
     - `copyright` is the notice exactly as it is shown, for example `"© 2026 The Trip Map authors"`. For trips in the Trips repository today it is always "The Trip Map authors".
     - `license` is the license's standard short code (SPDX). Today it is always `"CC-BY-4.0"`. A trip built mostly from OpenStreetMap data may need `"ODbL-1.0"` (section 14.1).
@@ -1365,7 +1381,7 @@ Rules:
 - The order of sites inside a group is the display order. In a Day group it is the visiting order.
 - **Fields for group trips** (decided 2026-11-21; section 9.4). All are optional, and none of them names a person:
     - `changed` on a site: when the site was last added or changed, in UTC, for example `"2026-12-11T14:05:00Z"`. Used to keep the newest version when copies are merged.
-    - A **removed site** stays in `sites` as a short note, `{ "id": "cafe-jansen-7k2m", "removed": "2026-12-12T09:30:00Z" }`, so that a merge can tell a removed site from one the sender never had. The map and the lists do not show it. Notes older than the trip's last published revision may be cleaned up.
+    - A **removed site** is simply gone from `sites`: in a group trip, the group's server handles removals (section 9.4), and a file never keeps notes of what was removed (decided 2026-12-03).
     - `groupOnly: true` on a site: seen only by the group, such as the apartment. It is never included in an update request or a new trip request (section 8.6), and the checker refuses it in a trip for the Trips repository.
     - `offlineArea` on the trip: the group's offline area, as a rectangle, `{ "south": 41.37, "west": 2.14, "north": 41.42, "east": 2.20 }` (section 7.4).
     - **Site IDs for sites added on a phone or by an AI agent** (decided 2026-11-21): a site found through OpenStreetMap's search gets an ID built from its OpenStreetMap number, for example `osm-n123456789`, so that two members who add the same place get the same ID and a merge keeps one site. Any other new site gets an ID made from its name and a short random part, for example `cafe-jansen-7k2m`, so that two different places with the same name never share an ID. An AI agent uses the OpenStreetMap number when it knows it.
@@ -1469,13 +1485,65 @@ What is checked:
 - Required fields are present and of the right kind.
 - IDs are unique.
 - Every icon ID belongs to the icon set version the trip names in `iconSetVersion`.
-- Every site listed in a legend group exists.
+- Every site listed in a legend entry exists.
 - Every group has a valid color.
 - Coordinates, opening hours, time zone, and links are well formed.
 - Every link passes the link check (section 14.3.2).
 - No private information appears in text fields or links, and in a public trip, "Home / accommodation" sites have an approximate location. What blocks and what only asks is in section 14.2; `trip-db`'s automatic check runs the same rules.
 
-The report lists each problem with its location in the file and a plain explanation, for example: group "Fri 11" lists site "sagarda", which does not exist.
+The report lists each problem with its location in the file and a plain explanation, for example: entry "Day 1" lists site "sagarda", which does not exist.
+
+#### The checker's rules (decided 2026-12-03)
+
+Every rule the checker applies, by kind, with its **level**: **Error**, the trip is not accepted until it is fixed; **Ask**, the user confirms before the trip is used; **Note**, shown but not blocking. "Public" means a trip for the Trips repository; "own" means a local or group trip. Each rule has its own test (plan PR 7). The messages name the site or entry and say how to fix it.
+
+**Integrity: the file and its references**
+
+| # | Rule | Level | Example caught | Message |
+| --- | --- | --- | --- | --- |
+| I1 | The file is valid JSON, an object, at most 1 MB | Error | A cut-off file; a list instead of an object | This file is not a trip: it is not valid JSON. |
+| I2 | `formatVersion` is readable: 3.x opens; an older major opens only through a proven conversion, otherwise it is obsolete (section 11.1); a newer major does not open | Error | `"formatVersion": "4.0"` | This trip needs a newer version of the app. |
+| I3 | Every required field is present, with the right type (the schema) | Error | A site with no `lat`; `"revision": "7"` | Site "Sagrada Família" has no latitude (`lat`). |
+| I4 | Values in range and well formed: coordinates, IDs, colors `#RRGGBB`, dates, hours `09:00-18:00`, the time zone, the country code, a public place's `phone` and `email` | Error | `"lat": 141.4`; `"mon": "9-18"`; `"country": "Spain"` | Site "Café X": opening hours on Monday should look like 09:00-18:00. |
+| I5 | The limits of section 10 | Error | 600 sites; a 5,000-character description | This trip has 600 sites; the most is 500. |
+| I6 | Every ID is unique: sites, legends, entries in a legend | Error | Two sites with `"id": "cafe"` | Two sites have the same ID "cafe". |
+| I7 | Every site an entry lists exists | Error | Entry "Day 1" lists "sagarda" | Entry "Day 1" lists site "sagarda", which does not exist. |
+| I8 | No site listed twice in the same entry; nothing refers to itself | Error | "sagrada" twice in "Day 1" | Entry "Day 1" lists site "sagrada" twice. |
+| I9 | Every icon is in the icon set the trip names | Error | `"icon": "castle-x"` | Site "Castle" uses icon "castle-x", which is not in icon set 1.0. |
+| I10 | `copyright` and `license` present in a public trip | Error (public) | No `license` | A public trip needs a copyright and a license. |
+| I11 | No group-only site in a public trip | Error (public) | `"groupOnly": true` | Site "Apartment" is for the group only and cannot be public. |
+| I12 | A site in no legend entry; an empty entry; a field the format does not know | Note | `"adress"` (misspelled) | Site "Café X" has a field "adress" that the app does not use. Did you mean "address"? |
+| I13 | Dead links (the page no longer exists) | — | — | **Not in the app**: checking means contacting other websites, which the security policy forbids and which would tell them what the user opens. Checked on GitHub for public trips (section 14.3.2) |
+
+**Privacy** (section 14.2)
+
+The privacy and security rules read **every text in the file**, in every field, including fields the format does not know (decided 2026-12-03, from the security review of plan PR 6). Unknown fields stay allowed, so a trip in a newer format (3.1) still opens (section 11.1, rule I12), but nothing hides in them: `"doorCode": "4321"` is asked about like a door code written in a description.
+
+| # | Rule | Level | Example caught | Message |
+| --- | --- | --- | --- | --- |
+| P1 | A `phone` on a "Home / accommodation" site (a private host's number); a phone number written in a text field instead of `phone` | Error (public), Ask (own), for the home site; Ask, for a number in a text | "Call 054-1234567" in a description | Site "Apartment" is a home: its phone number is private. Remove it, or keep it only in your own trip? |
+| P2 | An `email` on a "Home / accommodation" site (a private host's address); an e-mail address written in a text field instead of `email` | Error (public), Ask (own), for the home site; Ask, for an address in a text | "host@example.com" on the apartment | Site "Apartment" is a home: its e-mail address is private. Remove it, or keep it only in your own trip? |
+| P3 | Card, bank, passport, or ID numbers (by their patterns) | Error | A 16-digit card number | Site "Hotel" has what looks like a card number. Remove it. |
+| P4 | Booking codes, door or key-box codes, Wi-Fi passwords ("code", "PIN", "password" next to a number or word) | Ask | "Door code 4471" | Site "Apartment" may hold a private code. Remove it, or keep it only in your own trip? |
+| P5 | Links with personal tokens (`token=`, `booking=`, `ref=`, a long random path) | Ask | `…/reservation?token=8f2…` | Site "Hotel": this link may open your personal booking. |
+| P6 | The exact location of a "Home / accommodation" site in a public trip | Error (public) | A home's exact coordinates | A public trip may show a home's area only, not its exact place. |
+| P7 | Names of private people | Ask (public) | "Ask for Daniel Cohen" | Site "Café X" may name a private person. |
+| P8 | Dates or weekdays of travel in a trip's texts (title, subtitle, entries, descriptions) | Ask | "Fri Dec 11"; "Dec 10–15" | "Fri 11" may tell others when you travel. Use "Day 1", or remove the date? |
+
+**Security** (sections 14.3 and 14.3.2)
+
+| # | Rule | Level | Example caught | Message |
+| --- | --- | --- | --- | --- |
+| S1 | Only `https://` links (R1) | Error | `http://…`, `javascript:…`, `intent://…` | Site "Café X": links must start with https://. |
+| S2 | No bare internet addresses (R2), link shorteners (R3), hidden user names (R4), or unusual ports (R5) | Error | `https://185.23.4.9/`, `https://bit.ly/…`, `https://booking.com@evil.com`, `:8080` | Site "Café X": this link hides where it goes. |
+| S3 | Lookalike addresses (R6), shown in their real form | Ask | `bookіng.com` with a Cyrillic "і" | Site "Hotel": this link looks like booking.com but is not. It really goes to xn--…; is that right? |
+| S4 | No markup or script in text: `<script`, `<img`, `on…=`, `javascript:` in names, addresses, or descriptions | Error | `"name": "<img src=x onerror=…>"` | Site name contains code-like text, which is not allowed. |
+| S5 | No hidden characters: zero-width, right-to-left overrides, control characters | Error | A name that reads differently than it is | Site "Café X" contains hidden characters. |
+| S6 | Known harmful websites | — | — | **Not in the app**: it needs outside lists with keys. Checked on GitHub for public trips (section 14.3.2, parts 2 and 3) |
+
+Even if a rule missed something, the app shows every text as plain text, never as code (section 14.3): the checker is the first wall, and plain text the second.
+
+**Later:** bad language (decided 2026-12-03): English, Hebrew, Spanish, Portuguese, French, and German; level Ask; in release D, when other people's trips become public. It needs word lists made by others, each with its license and credit.
 
 Where the check runs (decided 2026-11-21: no server is needed, and no trip file is ever uploaded or stored):
 
@@ -1530,7 +1598,7 @@ How the app behaves:
 | --- | --- |
 | Same major, same or older minor | Opens normally |
 | Same major, newer minor | Opens. Unknown fields are ignored. |
-| Older major | Opens. The app converts the file to the current format when loading (below, "How conversion works"). |
+| Older major | Opens only if its conversion was proven on the real trips; otherwise the trip is obsolete, and the app says how to get it back (below, "When the format changes"). |
 | Newer major | Does not open. Shows "This trip needs a newer version of the app", with an Update button. |
 
 Process:
@@ -1539,73 +1607,26 @@ Process:
 - Every change is recorded in the format history below.
 - The trip guide (section 10.1) states the current format version. An AI tool always writes the current format.
 
-#### How conversion works (decided 2026-11-23)
+#### When the format changes (decided 2026-12-03, replacing the automatic conversion of 2026-11-23)
 
-An older file is converted by a chain of **small conversion steps**, one for each major format change. Each step is written at the time the breaking change is made, by whoever makes it, so it knows exactly which fields changed and how. Nothing is guessed.
+**Old trips must never be damaged.** Converting people's trip files automatically cannot be proven safe in advance: only a real format change, tried on the real trips, shows whether a conversion works. So the rule is to **avoid breaking changes**, and to accept that a trip may become obsolete rather than risk converting it wrongly.
 
-Where everything is kept, in the App repository:
+1. **Additions, not breaking changes.** A new need is met with a new **optional field** (a minor version, 3.0 → 3.1). Older trips simply lack it, and keep opening as they are, with nothing converted. This is how `phone` and `email` were added.
+2. **A breaking change only when there is no other way.** If one is ever needed (a field renamed, moved, or given a new meaning), its conversion is written **at that time** and **tested on the real trips**: every public trip in `trip-db`, and real samples of local and group trips, each compared before and after.
+3. **Public trips are converted on GitHub, not on phones.** The conversion runs once in `trip-db`, as a pull request the owner reviews: every trip's before and after can be seen, and nothing changes until the merge. Phones then download the new version from the trip list.
+4. **Trips that live only on a phone** (local and group trips):
+    - **If the conversion was proven** on the real trips, the app converts them when they are opened. The original is kept until the converted trip passes the checker and is saved, so a failure changes nothing.
+    - **If it cannot be made reliable, the old format becomes obsolete.** The app does not open such a trip, and says: "This trip was made for an older version of Trip Map and can't be opened any more. Download it again from the trip list, or open a backup file." Nothing is converted badly, and nothing is lost silently: the file stays on the phone, untouched.
+5. **A newer format than the app knows** (a newer major) still does not open: "This trip needs a newer version of the app", with an Update button.
 
-| # | What | Where | Example |
-| --- | --- | --- | --- |
-| 1 | **The steps** (code), one small file per major change | `src/format/convert/` | `2-to-3.ts`: converts a 2.x file to 3.0 |
-| 2 | **What each step means**, in plain words | The format history below (one row per version), and the same text at the top of each step's file | "3.0: each legend's `groups` renamed to `entries`" |
-| 3 | **The rules of every version**, kept forever | `schema/` | `trip-2.0.json`, `trip-3.0.json` |
-| 4 | **The tests of every step**: an old file, and the exact file it must become | `tests/format/` | `2.0-barcelona.json` → `3.0-barcelona.json` |
-
-The flow, whenever a trip is opened or added (a file, a download, or a trip saved on the phone before an app update):
-
-1. **Read** the file's `formatVersion`, for example "2.0".
-2. **Same major as the app:** go to step 5.
-3. **Newer major than the app:** stop, and show "This trip needs a newer version of the app", with an Update button.
-4. **Older major:** run the steps in order until the file is current. A 2.0 file opened by an app for format 4.0 goes through `2-to-3`, then `3-to-4`. Each step also sets the new `formatVersion`.
-5. **Check** the result with the trip checker (section 10.2), which knows only the current format.
-6. **Save** the converted trip. The original is kept until the converted trip has been checked and saved, so a failed conversion never loses a trip. If it fails, the app keeps the original as it was and says what went wrong.
-
-The converter and the checker are separate: convert first, then check. The checker scripts and the checker page in the AI toolkit (section 10.1) include the same steps, built from the same files, so a file outside the app, for example on GitHub or in an AI chat, is converted exactly as the app would convert it. This is the "format converter" of section 10.1.
-
-What a step can do, for each kind of breaking change:
-
-| # | Kind of change | What the step does | Example |
-| --- | --- | --- | --- |
-| 1 | A field is **renamed** | Moves its value to the new name | `groups` → `entries` |
-| 2 | A field **moves** | Takes it from the old place and puts it in the new one | `timezone` moving into `place` |
-| 3 | A **new required field** | Fills in a sensible default | `"license": "CC-BY-4.0"` |
-| 4 | A field is **removed** | Drops it; if it held something the user may care about, the step keeps it in the site's description, or the app tells the user what was dropped | An old note field |
-| 5 | A value's **meaning changes** | Converts the value | Opening hours written in a new way |
-
-Example of a step, the planned `groups` → `entries` rename (shown in Python for readability; the app's steps are in JavaScript):
-
-```python
-def convert_2_to_3(trip):
-    for legend in trip["legends"]:
-        if "groups" in legend:                        # the old name
-            legend["entries"] = legend.pop("groups")  # moved to the new name
-    trip["formatVersion"] = "3.0"
-    return trip
-```
-
-Why it works:
-
-- **Every file says exactly which format it is in** (`formatVersion`), so the app always knows where to start, and never has to guess from the file's contents.
-- **Each step does one known change**, from one version to the next. It was written together with that change, by someone who knew exactly what was renamed, moved, added, or removed. So each step is exact, not a guess.
-- **Steps join into a chain.** If 2 → 3 is right, and 3 → 4 is right, then running them one after the other turns any correct 2.0 file into a correct 4.0 file. No step ever needs to know about versions other than its own two.
-- **Each step is proven by its tests**: a known old file must come out as exactly the expected new file. The tests run with every change to the app, so a step cannot break later without the tests failing.
-- **The result is checked** with the current rules (step 5 of the flow) before it is used, so even an unexpected file cannot slip through as a broken trip.
-- **Nothing is lost on failure:** the original is kept until the converted trip is checked and saved.
-
-Rules:
-
-- **Steps are never changed after release**, so an old file always converts the same way. A mistake is fixed by a new step.
-- **Every step has its own tests**, run with every change (section 13.4).
-- **Light to run:** a step is a few lines, and runs once per trip; the converted trip is saved, so it never runs again for that trip. A trip of 35 sites converts in a few thousandths of a second.
-- **Major changes are rare.** A change is made as a minor one whenever possible: a new **optional** field instead of renaming or moving one. Older files then simply lack it, and no step is needed.
-- **Before the first public release, no steps are needed:** changes such as renaming `groups` to `entries` are made directly in the format, the example trips, and the schema, because no trip files exist yet in users' hands.
+Format 3.0 is the first format in use, so no conversion exists yet. When one is written, it is one small step from the old major to the new (`src/format/convert/3-to-4.ts`), kept with the old version's schema (`schema/trip-3.0.json`) and its tests: real old files and the exact files they must become.
 
 Format history:
 
 | Version | Date | Change | Why major or minor |
 | --- | --- | --- | --- |
 | 1.0 | 2026-11-14 | First format: sites carry `category` and `day`; legends hold colors | First version |
+| 3.0 | 2026-12-03 | Each legend's `groups` renamed to `entries`; `timezone` moved into the new `place` (`country`, `city`, `timezone`); optional `created` and `changed`, and no dates of travel; the limits; the schema `schema/trip-3.0.json` (plan PR 6) | Major: a field renamed and one moved. No conversion step: no file existed in users' hands |
 | 2.0 | 2026-11-14 | Sites own an `icon`; legends are lists of groups, each with a `color`, that refer to site IDs; `id`, `iconSetVersion`, `revision`, `timezone`, `start`, `address`, `url`, `hours` added | Major: the legend structure changed |
 
 ### 11.2 Trip revision
@@ -1678,7 +1699,7 @@ How `trip-db` is organized:
 
 - Each trip is stored as one file named by its `id`, a short readable name such as `trips/haifa-3-days.json` (decided 2026-11-25). The `id` never changes, even if the trip's title does, so the file keeps its name and its history. The `uid` inside the file stays the trip's permanent identity for the app (section 3.1).
 - **A file with the same name as an existing one is accepted only as an update to that trip:** its `uid` must be the same as the existing file's, and its revision must go up by one. A new trip whose name is already taken is refused, and the contributor chooses another name.
-- A registry file lists each trip's `uid`, title, country, city, and dates. The trip list in the app is built from it (section 3.1). The automatic checks update it on every merge.
+- A registry file lists each trip's `uid`, title, country, city, and when it was created and last changed (never dates of travel, section 10). The trip list in the app is built from it (section 3.1). The automatic checks update it on every merge.
 - `requests.json` lists the result of each request by its random request number: accepted, partly accepted, or not accepted, the date, and an optional short reason. No personal data (section 8.6).
 - The repository is published with GitHub Pages at `https://projects-rs.github.io/trip-db/`, where the app downloads trips from.
 
@@ -1799,9 +1820,9 @@ Enough to use on the trip: the Barcelona trip added from a trip file saved on th
 | 0. Setup (done 2026-11-21) | The app owner creates a GitHub account with two-step sign-in, the organization, the App and test repositories (section 12.5). The Trips repository, `trip-db`, was created on 2026-11-24 (section 12.1). Still to do before step 1: making the test repository private and turning off its GitHub Pages (section 12.5). The notices file (section 14.1) is added with the first code. Claude is connected to the App and test repositories, and to `trip-db`. | The test repository is private and not published. | — (done) |
 | 0b. Test trips (done 2026-11-24) | Two test trips in `trip-db`, made before any app code so that every step is tried against the same known trips: `trips/haifa-3-days.json` (3 days; legends Day and Kind: Museums, Nature, Fun, Restaurants, Transportation; 28 sites) and `trips/caesarea-2-days.json` (2 days; legends Day and Kind: Historical, Natural, Sports, Industrial; 8 sites). Both are places the app owner visits, so walks and opening hours can be tried for real. They include split pins, overlapping pins, and sites with no Day. All sites are marked "not yet verified" until checked on the ground. The automated tests use copies kept in the test repository (section 13.4). | Each step from step 1 on is tried with both trips on the phone. | — (done) |
 | 1. App, map, and updates | Full-screen map with street names, "My location", the app's icon and name for the home screen. From the start, so that every later step reaches the phones safely: the browser security policy (section 14.3). App updates with the "New version available" notice, "Try new versions first", and the automatic backup before updating (section 3.2) moved to part A3, after the Barcelona group trip (decided 2026-12-02) | The map loads and moves smoothly. The blue dot appears after allowing location. The app can be added to the home screen. | 1. Foundation files and the map with "My location"; 2. Home-screen icon and the security policy; 3. Safer pull requests and reviews: GitHub's dependency review, deps.dev before a new library, the security-review agent, the sensitive-files check, and the pull request template (added 2026-12-02, from the security walk-through of plan PR 2); 4 (moved to part A3, after the Barcelona group trip). Updates, "Try new versions first", backup before updating; 5. Install help on Android: an "Install Trip Map" button where Chrome allows it, a guide to the ⋮ menu's install item otherwise, and "Open in Chrome" in in-app browsers such as WhatsApp's (sections 3.1.2, 3.1.3; added 2026-12-02, moved out of plan PR 2; the iPhone part is plan PR 27, after the group trip) |
-| 2. Trip files, the checker, and the trip-author skill | Loading a trip file, the checker with its report and privacy checks, the trip guide, the schema, the trip-author skill (section 10.1), an example trip. **First, the pending format changes of section 10 are made** (for example `groups` renamed to `entries`, and the fields `place`, `dates`, and `published`), while no trip files are in users' hands, so that no conversion step is ever needed for them (section 11.1). The Barcelona trip converted to that format. | "Add local trip" opens the Barcelona trip. A file with a deliberate mistake shows a clear report. | 6. Section 10 format changes and the schema; 7. Loading a trip file and the checker with its report; 8. Privacy checks; 9. Trip guide, trip-author skill, example and Barcelona trips |
+| 2. Trip files, the checker, and the trip-author skill | The trip format 3.0 and its schema (section 10; plan PR 6). Opening a trip file ("Add local trip"), the checker with its report, and the privacy checks (section 10.2). The trip guide, the trip-author skill (section 10.1), an example trip, and the Barcelona trip in format 3.0. | "Add local trip" opens the Barcelona trip. A file with a deliberate mistake shows a clear report. | 6. Section 10 format changes and the schema; 7. Loading a trip file and the checker with its report; 8. Privacy checks; 9. Trip guide, trip-author skill, example and Barcelona trips |
 | 3. Pins and legends | The icon set file, pin color from the legend entry, pie-chart pins, the "Other" chip, the legend switch, the legend panel (collapsed and expanded, UI-12, UI-13), filtering by chips | Switching legends recolors the pins. A site in two legend entries shows a split pin. Turning a chip off hides its sites. | 10. Icon set, pin colors, split pins; 11. Legend switch, chips, "Other", the legend panel |
-| 4. Site card and opening hours | The site card (text shown only as plain text, links limited to https), opening hours with open, closing-soon, and closed marks, native copying, the navigation panel with "In another app" (Google Maps, Apple Maps). The "In this app" choice is added in release B. | Status text and pin marks are right at different times of day. Copying works. Navigation opens in Google or Apple Maps. | 12. Site card and opening hours; 13. Copying and the navigation panel |
+| 4. Site card and opening hours | The site card (text shown only as plain text, links limited to https, a public place's phone and e-mail with Call and E-mail buttons), opening hours with open, closing-soon, and closed marks, native copying, the navigation panel with "In another app" (Google Maps, Apple Maps). The "In this app" choice is added in release B. | Status text and pin marks are right at different times of day. Copying works. Navigation opens in Google or Apple Maps. | 12. Site card and opening hours; 13. Copying and the navigation panel |
 
 #### Part A2: offline maps, my trips, and local sites (target: about December 4)
 
@@ -1901,7 +1922,7 @@ Automated tests run on every change request and must pass before merging:
 - **Storage test** (section 3.3): after every flow, everything left in the phone's storage is listed and compared with the table of what is kept; planted names and locations (section 13.5.1) must not appear where they should not.
 - **Security tests** (section 14.3): harmful content in every field, broken and oversized links and messages, and the browser security policy. Also, from the threat table (section 14.3): a phone with an old key reads nothing after "Renew the group key" (threat row 5); a backup does not open without its password and holds no readable key (threat row 6); `trip-db`'s check refuses any file that is not a trip file (section 12.1); each link rule R1 to R6, and Google's test address for Safe Browsing, is caught (section 14.3.2); the app never loads anything from an address inside a trip (L9).
 - **Firebase tests**, from release C, against Firebase's free emulator on a laptop: the security rules (no reading without the group ID, no writing without the write token, no deleting without the manager token), offline changes, and simultaneous changes (section 9.5).
-- **Conversion tests**, once a format has a conversion step: each step's old file must become exactly the expected new file (section 11.1).
+- **Conversion tests**, if a format ever has a conversion step: real old files, each of which must become exactly the expected new file (section 11.1).
 - **A security review before each release** (section 14.3).
 
 #### 13.4.1 How each test is described
@@ -2069,7 +2090,7 @@ This list is kept up to date in the dependencies document. An item marked "to be
 | Browser features | Location, speech, keeping the screen on, encryption, offline storage, the share menu | GPS position, spoken directions, navigation, group trips, saved trips, sending messages | Built in | Standard web features of the phone's browser |
 | Development tool | Automated browser testing tool, for example Playwright | Browser tests (section 13.4) | Free | Apache 2.0 |
 | Development tool | Firebase's emulator | Testing group trips and the security rules on a laptop (section 13.4) | Free | Apache 2.0 |
-| Development tool | JSON Schema checker | The trip checker (section 10.2) | Free | To be chosen in step 2, with a permissive license |
+| Development tool | JSON Schema checker: Ajv | Checking, in the tests, that the schema and the example trip of section 10 agree (decided 2026-12-03, plan PR 6). Whether the phone's trip checker (section 10.2) uses it too is decided in plan PR 7, with its size on the phone. It works by building code from the schema at run time (`new Function`), which the app's safety rules and security policy forbid (section 14.3): so if the phone ever uses it, only as code built ahead of time by the build (Ajv's "standalone" code), never by loosening the security policy. Tried 2026-12-03: our schema compiled by Ajv's standalone mode and packed by esbuild is 45 KB (4.7 KB compressed), holds no code built at run time, no `innerHTML`, no network calls, and no outside addresses, passes the example trip, and catches latitude 141. So plan PR 7 is expected to use it for the file's shape (the schema's rules): a build stage compiles the schema into plain JavaScript on every build, esbuild packs it into the app, and the phone receives only that finished checker, never Ajv's compiler; the compiled file is build output, never committed. The other rules of section 10.2 are our own code | Free | MIT |
 | Development tool | Claude | Writing code, tests, and documents | Paid subscription | Anthropic's terms |
 
 Rules:
@@ -2083,6 +2104,8 @@ Rules:
 - **The build.** `npm run build` type checks `src/`, packs it with its libraries (esbuild, each library from its official npm package at an exact version) into `site/js/`, and assembles the folder `site/`: the page, the styles, the packed code, and each library's license. `site/` is exactly what the phone downloads. It is never stored in the repository; the build makes it again each time. Its stages are in section 13.9.
 - **Leaflet through one gateway** (decided 2026-11-26; updated 2026-11-30). Only `src/leaflet.ts` imports Leaflet, from its npm package, and exports it; the build (esbuild) packs it into the app's own file. Every other file writes `import { L } from "./leaflet.ts"`, and the compiler refuses a global `L` anywhere. Every Leaflet call the app makes is listed with its place in the [Leaflet 1.9.4 API reference](https://leafletjs.com/reference.html) in `docs/ARCHITECTURE.md`, "Leaflet API". **Planned after the Barcelona trip:** move to Leaflet 2.0; only `src/leaflet.ts` and the calls whose API changed need updating.
 - **Libraries** come from their official npm packages, at the exact versions in `package.json` and `package-lock.json`, and are packed by the build into the app's own files, never edited, and never loaded from another website while the app runs.
+- **Prefer a proven library to new code** (decided 2026-12-03). When a well-known, official, free (permissive license), and well-tested library does exactly the job, it is used instead of writing that code ourselves: it has fewer bugs than new code, and less of our own code is left to review. The agent offers it to the owner with what it does, its size, its license, and what deps.dev shows (section 14.3), and the owner decides. A library the phone runs is weighed against its size and battery use (section 13.8); a test or build tool never reaches the phone. The first case: Ajv checks the trip schema in the tests (section 13.6).
+- **A library the phone runs follows the app's limits** (decided 2026-12-03, from the security review of plan PR 6). It may not reach other websites, download code or data, or send data without the owner's approval: the security policy (section 14.3) enforces this in the browser whatever the library tries, and a new address needs a reviewed change to `index.html`. The policy does not cover two more limits, so the agent checks them before offering a library: it must not show outside text as HTML (Leaflet's popups write their text with `innerHTML`, so the app gives them elements built with `textContent`), and it must not need code built at run time, which the policy blocks on the phone (such a library is used only in a form compiled by the build, as Ajv's standalone code, section 13.6). The agent searches the library's files for these and tells the owner (skill `adding-libraries`). Test and build tools run on the laptop and on GitHub, outside the policy; exact versions, checksums, install scripts turned off, and review cover them.
 - **A bundler: esbuild** (decided 2026-11-30). esbuild, a tool like a linker, follows the app's imports from `src/main.ts` and writes one JavaScript file and one CSS file into `site/js/`, with Leaflet, its styles, and its images inside, and a source map that leads back to our original files. Our own code is not minified, so the published file stays readable. It replaces copying each library's files and checking its version by our own code (`tools/libraries.ts`, removed), which grew with every library; with esbuild, a new library is `npm install` and an `import`. The phone downloads the same amount (about 49 KB compressed, against 46 KB before); after an app update it downloads Leaflet again with it, about 42 KB, accepted rather than a second build entry. The skill `adding-libraries` gives the steps; `NOTICES.md` lists them.
 - **Versions: one source, and updates by pull request** (decided 2026-11-27). A library's version is written only in `package.json`, and `package-lock.json` holds the exact files with their checksums; `npm ci` installs exactly those, and stops if one differs (decided 2026-11-30). Nothing else repeats a version, so a Dependabot update changes these two files only. The version is the latest stable release: Leaflet 1.9.4 (May 2023); Leaflet 2.0 is still in beta (2.0.0-beta.5, November 2026). GitHub's Dependabot proposes newer stable versions of the packages and of the GitHub actions once a week, as pull requests that go through the tests and the owner's review; it never proposes betas or versions younger than 14 days, and never merges. **No automatic update changes an API** (decided 2026-11-30): Dependabot never proposes a major version of any package, and for a library the phone runs (Leaflet and `@types/leaflet`) only patches, the bug and security fixes. A minor adds to a library's API and a major breaks it, so either comes only as a planned pull request with its own design, such as the move to Leaflet 2.0. Because such versions are never proposed automatically, the agent looks for them (`npm outdated`) whenever it works with a library, and offers one to the owner when it may be worth its API changes: better performance or battery use, or a security fix. The offer says what the version brings, what it breaks and which of our files would change, and recommends move, plan, or wait; the owner decides (decided 2026-11-30; skill `adding-libraries`). A version the owner refused or postponed is noted, with the date, in the pull request description, and offered again no sooner than one week later, unless a security fix makes it urgent. The tools never reach the phone, and a break in one only fails the build, so their minor updates are still proposed.
 - **Publishing on merge (option A; decided 2026-11-26, updated 2026-11-28).** A GitHub workflow (`.github/workflows/publish.yml`) runs after each merge into main. Its `build` job builds the site and runs the phone tests on that exact build; its `publish` job, the only part of the pipeline that can publish, deploys it to GitHub Pages; its `release` job, the only part that can write to the repository, marks the release. There is no extra approval: the merge itself required passing checks and a CODEOWNERS approval (section 12.2), and phones get the new version only through "Try new versions first" until the owner marks it ready (section 13.2). Chosen over committing the compiled files into the repository (option B): the repository holds only what people write.
@@ -2284,13 +2307,14 @@ Private information includes:
 - Phone numbers, email addresses, and names of private people. (Group trips store no phone numbers, and members' names never leave their phone: section 9.)
 - Booking and confirmation codes, ticket numbers, door, key-box, and safe codes, and Wi-Fi passwords.
 - Payment card numbers, bank details, and passport or identity numbers.
+- **The dates of a trip:** when someone travels tells others when their home is empty. The trip format has no dates of travel (section 10), and the checker asks about dates in a trip's texts.
 - Links that carry personal tokens, such as a link to a personal booking page.
 
 No single measure can guarantee this, because descriptions are free text. The app therefore uses several layers:
 
 | Layer | What it does |
 | --- | --- |
-| 1. The format | The trip format has no fields for personal data: no phone, email, or people's names. |
+| 1. The format | The trip format has no fields for personal data: no private phone, email, or people's names. The `phone` and `email` fields hold a public place's number and address, and the checker refuses them on a "Home / accommodation" site (decided 2026-12-03). |
 | 2. Home locations | A site with the "Home / accommodation" icon may have its exact location in group trips and local trips, which only the group or the user sees. In a public trip, it is always stored with an approximate location, rounded to about 150 m, and the checker blocks an exact one. |
 | 3. The checker | Blocks or asks before anything leaves the phone (below). The trip checker (section 10.2) scans every text field and link for private information: email addresses, phone numbers, card and bank numbers, identity numbers, codes next to words such as "booking", "door", "code", or "password", and links with personal tokens. A finding is either an error, which blocks publishing, or a warning, which the person publishing must confirm one by one. |
 | 4. Review before publishing | Before any trip is sent in a request, the app shows all of its text and the checker's findings, and the person publishing confirms. |
@@ -2465,7 +2489,7 @@ When a link is on a harmful-site list, the link is **blocked at once**: it canno
 | Choice | What happens |
 | --- | --- |
 | **Remove the link** (recommended) | The link is deleted; the site card and the rest of the trip stay |
-| **Delete the site card** | The whole site is removed from the trip (kept as a removed note, section 9.4) |
+| **Delete the site card** | The whole site is removed from the trip (in a group trip, for every member, section 9.4) |
 | **Delete the trip** | The whole trip is removed from the phone, after the usual warning and backup offer (section 3.3). When a trip is being opened or downloaded, this choice reads **"Don't open this trip"**. |
 | **Keep it blocked** | Nothing is deleted; the link stays blocked and marked, and the app asks again next time the trip is opened |
 
@@ -2690,6 +2714,16 @@ Only questions still open are listed here (2026-11-23). Decided questions are re
 | 2 (design) | 2026-12-02 | Section 13.8 and `AGENTS.md` "Readable code": collect first, then print and decide once; stop at the first matching rule when that answers the question, collect every match only when a later one adds information (lessons of plan PR 3's review). |
 | 2 (design) | 2026-12-02 | Sections 14.2 and 14.3: a phone test fails if the app contacts any place but our site and the map server; CodeQL's default setup, an owner's setting, scans the code and the workflows. |
 | 2 (design) | 2026-12-02 | Section 14.3: the checks done by hand, in their own page, `docs/manual-checks.md`, so they are not lost in this document. |
+| 2 (design) | 2026-12-03 | Section 9.4: every group scenario with how A + B handles it (twelve rows: different sites, new sites, the same site, removal against change, two removals, offline, offline for days, the same place by search or by hand, phones' clocks, legend entries, leaving), and what still needs proving in release C. |
+| 2 (design) | 2026-12-03 | From the security review of plan PR 6: section 10.2, the privacy and security rules read every text in the file, also in fields the format does not know, so nothing hides in an unknown field; section 10, `email` holds plain address characters only, and section 6, the Call and E-mail links carry the number or address only, so a trip cannot add a copy or a text to a mail; section 13.6, Ajv builds code at run time, so the phone may use it only as code built ahead of time, never by loosening the security policy; its standalone code was tried (4.7 KB compressed, none of the forbidden code), so plan PR 7 is expected to use it, compiled by a build stage; section 13.7, a library the phone runs follows the app's limits: no other websites, no downloaded code or data, no data sent without approval (enforced by the security policy), no outside text as HTML, no code built at run time (checked by the agent before offering it). A site's `changed` time stays: public trips are published after the trip, and own and group trips are not readable by others. |
+| 2 (design) | 2026-12-03 | Section 13.7: prefer a proven library (well known, official, free, well tested) to writing the same code ourselves; offered to the owner with its size, license, and deps.dev data. AGENTS.md "Libraries" and the skill `adding-libraries` say the same. |
+| 2 (design) | 2026-12-03 | Section 13.6, "Everything the app relies on": Ajv, the standard JSON Schema checker (MIT), checks in the tests that the schema and section 10's example trip agree, instead of a hand-written walk; a test tool only. Whether the phone's checker uses it is left to plan PR 7. |
+| 2 (design) | 2026-12-03 | No removed notes: with the server's order and the version check, removing a site deletes its entry on the server; Firebase tells every phone, and a late change to a removed site is refused and the member asked. Sections 9.4, 9.5, 10 (the removed-site rule), 10.2 (rule I7), and the link check's choices match; the schema loses `removedSite` and `siteOrRemoved`, the types `RemovedSite`; section 15's question 9 (when notes are cleared) is no longer needed. |
+| 2 (design) | 2026-12-03 | Section 9.4, group syncing (options A and B, the owner's decision, after comparing a manager's approval, editing locks, per-detail entries, and automatic merging): the server keeps the one true copy and orders changes by its own clock; each site's entry has a version number, and a save from an older version is refused by the server's rules and the member asked which to keep, so nothing is lost silently. Free (Firebase's rules), about a second, works offline, and the server never reads a site. Section 15, question 9: when removed notes are cleared. |
+| 2 (design) | 2026-12-03 | Section 11.1, "When the format changes", replaces "How conversion works" (the owner's decision: automatic conversion cannot be proven in advance): new needs are met with optional fields; a breaking change only when there is no other way, with its conversion tested on the real trips at that time; public trips converted on GitHub in a reviewed pull request; a phone's own trips converted only through a proven step, otherwise the old format becomes obsolete, with a clear message and the ways back. Sections 3 (feature 19), 10.2 (rule I2), and 13.4 match. |
+| 2 (design) | 2026-12-03 | Sections 6 and 10: a site's optional `email`, a public place's address, with an E-mail button that opens the mail app; refused on a "Home / accommodation" site (rule P2), like `phone`. |
+| 2 (design) | 2026-12-03 | Sections 6 and 10: a site's optional `phone`, a public place's number, with a Call button on the card that opens the phone's dialer (step 4); refused on a "Home / accommodation" site (rule P1; section 14.2's layer 1 says so). The owner's decision: public places' numbers are useful and not private. |
+| 2 (design) | 2026-12-03 | Plan PR 6: trip format 3.0 (section 10: legends' `groups` renamed to `entries`, `timezone` moved into `place` with the country code and city, optional `created` and `changed` and no dates of travel (the owner's privacy decision: a trip's dates tell when a home is empty), the limits; section 11.1, history row 3.0; the schema `schema/trip-3.0.json` and the types `src/format/trip.ts`). Section 10.2: the checker's rules, one table by kind (integrity, privacy, security), each with its level and message; dead links and harmful websites on GitHub only; bad language in release D. `published` left out until the trip list needs it. |
 | 2 (design) | 2026-12-03 | Section 3.1.2: the install card after install and removal (the owner's test found none): ✕ hides it for 7 days; installing forgets ✕; a browser tab asks Chrome whether the app is installed (the manifest's `related_applications`) and checks again on coming back. Section 14.2: the kept value is a time. Version 0.3.1. |
 | 2 (design) | 2026-12-02 | Plan PR 5, install help on Android: sections 3.1.2 and 3.1.3, one install card, the same on every phone, whose button opens Chrome's install window, the ⋮ menu's item otherwise, or, in an app's own browser, "Open in Chrome"; section 14.2, "What the app keeps on the phone": the card's "closed" flag, the first thing kept. Version 0.3.0. |
 | 2 (design) | 2026-12-02 | Section 13.3: install help split (owner's decision): on Android, plan PR 5, stays in step 1, before the Barcelona group trip, whose four users are all on Android (an install button where Chrome allows it, the ⋮ menu's item otherwise, and "Open in Chrome" in in-app browsers); on iPhone, the picture guide and "Open in Safari", plan PR 27, in part A3, after the trip. |
