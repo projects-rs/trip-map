@@ -8,7 +8,16 @@
 import { test, expect } from "playwright/test";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { hasMarks, markLines, unmarkLines, OLD_OPEN, type Changes } from "../tools/review-marks.ts";
+import { basename, resolve } from "node:path";
+import {
+  hasMarks,
+  markLines,
+  relink,
+  relinkLines,
+  unmarkLines,
+  OLD_OPEN,
+  type Changes,
+} from "../tools/review-marks.ts";
 
 /** A made-up document with each kind of line: heading, text, list, table, code block, comment. */
 const DOCUMENT = [
@@ -93,4 +102,32 @@ test("unusual inputs: empty, nothing changed, marked twice", () => {
   const twice = markLines(once, { added: new Set([2, 3, 15]), removedAfter: new Map() });
   expect(twice.join("\n").split('data-review="new"').length).toBe(once.join("\n").split('data-review="new"').length);
   expect(unmarkLines(twice)).toEqual(DOCUMENT);
+});
+
+/**
+ * What: A copy's links and images point at the same files from the copy's folder, so they keep working;
+ *       websites, e-mails, places in the same page, and code blocks are left as they are.
+ * How: Relink lines of a made-up document in docs/ for a copy in review-guides/ and one far away; expect
+ *      each target moved, its "#place" kept, and the other targets unchanged.
+ * Interface: tools/review-marks.relink, relinkLines
+ */
+test("a copy's links and images keep pointing at the right files", () => {
+  const docs = resolve("docs");
+  const guides = resolve("review-guides");
+  expect(relink("../icons/a.svg", docs, guides)).toBe("../icons/a.svg");
+  expect(relink("ARCHITECTURE.md", docs, guides)).toBe("../docs/ARCHITECTURE.md");
+  expect(relink("reviews/background.md#11-x", docs, guides)).toBe("../docs/reviews/background.md#11-x");
+  // A copy in a folder next to the project's folder: the link goes out, then into the project.
+  const project = basename(resolve("."));
+  expect(relink("images/a.svg", docs, resolve("..", "elsewhere"))).toBe(`../${project}/docs/images/a.svg`);
+  for (const kept of ["https://example.com/a", "mailto:a@example.com", "#10-decisions"]) {
+    expect(relink(kept, docs, guides)).toBe(kept);
+  }
+  const lines = ['![A](../icons/a.svg) and <img src="images/b.svg">', "```", "[c](c.md)", "```"];
+  expect(relinkLines(lines, docs, guides)).toEqual([
+    '![A](../icons/a.svg) and <img src="../docs/images/b.svg">',
+    "```",
+    "[c](c.md)",
+    "```",
+  ]);
 });

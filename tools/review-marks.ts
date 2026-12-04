@@ -8,6 +8,8 @@
 // review guide; never the real documents. A module of its own, so the tests can call these functions
 // on made-up text; tools/mark-review.ts runs them on files.
 
+import { relative, resolve } from "node:path";
+
 /** The tags of a new or changed text: distinct from any mark tag a document may hold for itself. */
 export const MARK_OPEN = '<mark data-review="new">';
 export const MARK_CLOSE = "</mark>";
@@ -117,6 +119,48 @@ function blockStarts(lines: string[]): number[] {
     if (isFence && open !== index) open = -1; // the closing fence still belongs to its block
   }
   return starts;
+}
+
+/** Finds a link's or an image's target: Markdown's ](target) and HTML's src="target" or href="target". */
+const LINK_TARGET = /(\]\()([^)\s]+)(\))|((?:src|href)=")([^"]+)(")/g;
+
+/** Finds a target that is not a file of the repository: a website, an e-mail, a place in the same page. */
+const NOT_A_FILE = /^(?:[a-z][a-z0-9+.-]*:|#|\/)/i;
+
+/**
+ * Points one link at the same file from a new place: a document's copy elsewhere keeps working links and
+ * images. "../icons/a.svg" in docs/DESIGN.md becomes "../../projects/trip-map/icons/a.svg" from a copy two
+ * folders away; a place in the page after "#" is kept.
+ *
+ * @param target  The link as written, relative to the document's folder.
+ * @param fromFolder  The document's folder, as a full path.
+ * @param toFolder  The copy's folder, as a full path.
+ */
+export function relink(target: string, fromFolder: string, toFolder: string): string {
+  if (NOT_A_FILE.test(target)) return target;
+  const [file = "", place] = target.split("#", 2);
+  const moved = relative(toFolder, resolve(fromFolder, file)).replaceAll("\\", "/");
+  return place === undefined ? moved : `${moved}#${place}`;
+}
+
+/** Points every link and image of a document at the same files from its copy's folder; code blocks stay. */
+export function relinkLines(lines: string[], fromFolder: string, toFolder: string): string[] {
+  const starts = blockStarts(lines);
+  const moved: string[] = [];
+  for (const [index, line] of lines.entries()) {
+    if (starts[index] !== -1) {
+      moved.push(line); // inside a code block, a link is only text
+      continue;
+    }
+    moved.push(
+      line.replace(LINK_TARGET, (whole, ...groups: string[]) => {
+        const [mdOpen, mdTarget, mdClose, htmlOpen, htmlTarget, htmlClose] = groups;
+        if (mdTarget !== undefined) return `${mdOpen}${relink(mdTarget, fromFolder, toFolder)}${mdClose}`;
+        return `${htmlOpen}${relink(htmlTarget ?? "", fromFolder, toFolder)}${htmlClose}`;
+      }),
+    );
+  }
+  return moved;
 }
 
 /** The opening fences of the code blocks that hold a changed line: each gets one note above it. */

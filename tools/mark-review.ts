@@ -6,7 +6,9 @@
 // next to the review guide, in review-guides/, which git ignores. Never run by the build; the author runs it:
 //
 //   node tools/mark-review.ts mark origin/main 23   a marked copy of every .md file changed since origin/main,
-//                                                   such as review-guides/pr-23-docs-DESIGN-marked.md
+//                                                   such as review-guides/pr-23-docs-DESIGN-marked.md; a third
+//                                                   word names another folder for the copies. Links and images
+//                                                   in a copy are pointed at the same files from its folder
 //   node tools/mark-review.ts unmark <file> ...     removes the marks from the files named, such as a part
 //                                                   of a copy already reviewed; the text is then exactly
 //                                                   the document's new text
@@ -16,7 +18,8 @@
 
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { hasMarks, markLines, unmarkLines, type Changes } from "./review-marks.ts";
+import { dirname, resolve } from "node:path";
+import { hasMarks, markLines, relinkLines, unmarkLines, type Changes } from "./review-marks.ts";
 
 /** Where the marked copies go: next to the review guides, a folder git ignores. */
 const COPIES = "review-guides";
@@ -63,21 +66,25 @@ function readLines(file: string): { lines: string[]; newline: string } {
   return { lines: text.split(newline), newline };
 }
 
-/** The marked copy's name: docs/DESIGN.md of pull request 23 is review-guides/pr-23-docs-DESIGN-marked.md. */
-function copyName(file: string, pullRequest: string): string {
+/** The marked copy's name: docs/DESIGN.md of pull request 23 is pr-23-docs-DESIGN-marked.md, in the folder given. */
+function copyName(file: string, pullRequest: string, folder: string): string {
   const flat = file.replace(/\.md$/, "").replaceAll("/", "-").replace(/^\./, "");
-  return `${COPIES}/pr-${pullRequest}-${flat}-marked.md`;
+  return `${folder}/pr-${pullRequest}-${flat}-marked.md`;
 }
 
-/** Writes a marked copy of every .md file changed since the base; the documents themselves stay as they are. */
-function mark(base: string, pullRequest: string): void {
-  mkdirSync(COPIES, { recursive: true });
+/**
+ * Writes a marked copy of every .md file changed since the base; the documents themselves stay as they are.
+ * Each copy's links and images are pointed at the same files from the copy's folder, so they keep working.
+ */
+function mark(base: string, pullRequest: string, folder: string): void {
+  mkdirSync(folder, { recursive: true });
   const files = git(["diff", "--name-only", "--diff-filter=AM", base, "--", "*.md"]).split("\n");
   for (const file of files) {
     if (file === "") continue; // the list ends with a new line
     const { lines, newline } = readLines(file);
-    const copy = copyName(file, pullRequest);
-    writeFileSync(copy, markLines(lines, changesIn(base, file)).join(newline));
+    const copy = copyName(file, pullRequest, folder);
+    const marked = markLines(lines, changesIn(base, file));
+    writeFileSync(copy, relinkLines(marked, resolve(dirname(file)), resolve(folder)).join(newline));
     console.log(`${file} → ${copy}`);
   }
 }
@@ -95,6 +102,6 @@ function unmark(named: string[]): void {
 // The script's work starts here: node runs the file from the top, and everything above only defines.
 const [command, ...rest] = process.argv.slice(2);
 const isPullRequest = /^\d+$/.test(rest[1] ?? "");
-if (command === "mark" && rest[0] !== undefined && isPullRequest) mark(rest[0], rest[1] ?? "");
+if (command === "mark" && rest[0] !== undefined && isPullRequest) mark(rest[0], rest[1] ?? "", rest[2] ?? COPIES);
 else if (command === "unmark" && rest.length > 0) unmark(rest);
-else throw new Error("Use: node tools/mark-review.ts mark <base> <pull request number> | unmark <file> ...");
+else throw new Error("Use: node tools/mark-review.ts mark <base> <pull request number> [folder] | unmark <file> ...");
