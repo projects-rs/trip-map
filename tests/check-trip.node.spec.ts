@@ -220,7 +220,7 @@ test("rules I10 and I11: public trips only", () => {
   firstSite(trip)["groupOnly"] = true;
   expect(check(trip, "own").problems).toEqual([]);
   expect(check(trip, "group").problems).toEqual([]);
-  expect(rulesOf(check(trip, "public"))).toEqual(["I10 error", "I11 error"]);
+  expect(rulesOf(check(trip, "public"))).toEqual(["I10 error", "I10 error", "I11 error"]); // no copyright, no license
   trip["copyright"] = "© 2026 Test";
   trip["license"] = "CC-BY-4.0";
   firstSite(trip)["groupOnly"] = false;
@@ -472,4 +472,26 @@ test("messages quote at most 60 characters of the file", () => {
   const slashed = goodTrip();
   firstSite(slashed)["a/b~c"] = 1;
   expect(check(slashed).problems[0]?.where).toBe("/sites/0/a~1b~0c");
+});
+
+/**
+ * What: Rule I10 checks what a public trip's copyright and license say, not only that they are there: the
+ *       copyright is not empty, and the license is one the design names for trips (security review of plan PR 7, Q1).
+ * How: A public trip with an empty copyright; then with the license "whatever"; expect I10 each. With
+ *      "ODbL-1.0", expect no problem. An own trip with neither; expect no problem.
+ * Interface: check-trip.checkTrip (context "public")
+ */
+test("rule I10: what a public trip's copyright and license say", () => {
+  const trip = goodTrip();
+  trip["copyright"] = "  ";
+  trip["license"] = "CC-BY-4.0";
+  expect(rulesOf(check(trip, "public"))).toEqual(["I10 error"]);
+  trip["copyright"] = "© 2026 Test";
+  trip["license"] = "whatever";
+  expect(check(trip, "public").problems[0]?.message).toBe(
+    'A public trip\'s license must be CC-BY-4.0 or ODbL-1.0, not "whatever".',
+  );
+  trip["license"] = "ODbL-1.0";
+  expect(check(trip, "public").problems).toEqual([]);
+  expect(check(goodTrip(), "own").problems).toEqual([]);
 });

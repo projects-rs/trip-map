@@ -174,11 +174,22 @@ function checkIcons(trip: Trip, problems: Problem[]): void {
   }
 }
 
+/**
+ * The licenses a public trip may have (DESIGN.md section 10): CC BY 4.0, the normal one, and ODbL 1.0, for a trip
+ * built mostly from OpenStreetMap's data (security review of plan PR 7, question Q1).
+ */
+const TRIP_LICENSES = ["CC-BY-4.0", "ODbL-1.0"];
+
 /** Rules I10 and I11, for a trip for the Trips repository only: credit and license, and no group-only site. */
 function checkPublic(trip: Trip, problems: Problem[]): void {
-  // prettier-ignore
-  if ((trip.copyright === undefined) || (trip.license === undefined)) {
-    problems.push(fileError("I10", "A public trip needs a copyright and a license."));
+  const copyright = trip.copyright?.trim() ?? "";
+  if (copyright === "") {
+    problems.push(fileError("I10", 'A public trip needs a copyright, such as "© 2026 The Trip Map authors".'));
+  }
+  const license = trip.license ?? "";
+  if (!TRIP_LICENSES.includes(license)) {
+    const message = `A public trip's license must be ${TRIP_LICENSES.join(" or ")}, not "${quote(license)}".`;
+    problems.push(fileError("I10", message));
   }
   for (const [index, site] of trip.sites.entries()) {
     if (site.groupOnly !== true) continue;

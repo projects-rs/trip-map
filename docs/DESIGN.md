@@ -1539,7 +1539,7 @@ Where a level below says "own", it applies to both `own` and `group` trips. In t
 | I7 | Every site an entry lists exists | Error | Entry "Day 1" lists "sagarda" | Entry "Day 1" lists site "sagarda", which does not exist. |
 | I8 | No site listed twice in the same entry; nothing refers to itself | Error | "sagrada" twice in "Day 1" | Entry "Day 1" lists site "sagrada" twice. |
 | I9 | Every icon is in the icon set the trip names (`icons/icons.json`, each icon with the version it was added in) | Error | `"icon": "castle-x"` | Site "Castle" uses icon "castle-x", which is not in icon set 1.0. |
-| I10 | `copyright` and `license` present in a public trip | Error (public) | No `license` | A public trip needs a copyright and a license. |
+| I10 | A public trip has a `copyright` that is not empty, and a `license` that is `CC-BY-4.0` or `ODbL-1.0` (section 10) | Error (public) | No `license`; `"copyright": ""`; `"license": "whatever"` | A public trip's license must be CC-BY-4.0 or ODbL-1.0, not "whatever". |
 | I11 | No group-only site in a public trip | Error (public) | `"groupOnly": true` | Site "Apartment" is for the group only and cannot be public. |
 | I12 | A site in no legend entry; an empty entry; a field the format does not know | Note | `"adress"` (misspelled) | Site "Café X" has a field "adress" that the app does not use. Did you mean "address"? |
 | I13 | Links: every link passes the link check | — | — | **Decided in one place, section 14.3.2**: the link rules R1 to R6, harmful-site lists, and dead links, with where each runs (on the phone, on GitHub) and when it is built |
