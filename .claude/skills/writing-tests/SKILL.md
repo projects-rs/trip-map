@@ -58,7 +58,7 @@ test("first tap on My location shows the blue dot in the center", async ({ page,
 
 ## 4. Bad-input tests
 
-Every function, class, or object that receives data from outside its own module (a trip file, a user's text, a link, a GPS position, a message, a library's callback, a file a build tool reads) is also tested with inputs its author did not expect (DESIGN.md section 13.4, decided 2026-11-30). Add them in the same pull request as the code.
+Every function, class, or object that receives data from outside its own module (a trip file, a user's text, a link, a GPS position, a message, a library's callback, a file a build tool reads) is also tested with inputs its author did not expect (DESIGN.md section 13.4). Add them in the same pull request as the code.
 
 | Kind | Examples |
 | --- | --- |

@@ -16,7 +16,8 @@ function parsed(packageJson: string): object {
   } catch (error) {
     throw new Error(`package.json is not valid JSON: ${String(error)}`);
   }
-  if (typeof data !== "object" || data === null || Array.isArray(data)) {
+  // prettier-ignore
+  if ((typeof data !== "object") || (data === null) || Array.isArray(data)) {
     throw new Error("package.json must hold a JSON object");
   }
   return data;
@@ -37,7 +38,8 @@ export function versionIn(packageJson: string): string | null {
  */
 export function fieldIn(packageJson: string, section: string, name: string): string | null {
   const group: unknown = Reflect.get(parsed(packageJson), section);
-  if (typeof group !== "object" || group === null || Array.isArray(group)) return null; // a section is an object
+  // prettier-ignore
+  if ((typeof group !== "object") || (group === null) || Array.isArray(group)) return null; // a section is an object
   if (!Object.hasOwn(group, name)) return null; // not inherited names such as "constructor"
   const value: unknown = Reflect.get(group, name);
   return typeof value === "string" ? value : null;

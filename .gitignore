@@ -3,3 +3,4 @@ site/
 test-results/
 playwright-report/
 review-guides/
+src/format/trip-shape.cjs

@@ -8,7 +8,7 @@ Everything the app uses that it did not write itself, with its license and the c
 
 | What | Used for | Version | License | Credit and notes |
 | --- | --- | --- | --- | --- |
-| [Leaflet](https://leafletjs.com) | Showing the map | As in `package.json` (1.9.4 on 2026-11-27) | BSD-2-Clause, published with the app in `licenses/leaflet.txt` | © 2010–2023 Volodymyr Agafonkin, © 2010–2011 CloudMade. Credited on the map. |
+| [Leaflet](https://leafletjs.com) | Showing the map | As in `package.json` | BSD-2-Clause, published with the app in `licenses/leaflet.txt` | © 2010–2023 Volodymyr Agafonkin, © 2010–2011 CloudMade. Credited on the map. |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) data | The street map | — | Open Database License (ODbL) | "© OpenStreetMap contributors", shown on the map with a link |
 | OpenStreetMap tile server | Map images while online | — | [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/) | Light use only; no bulk or offline downloading |
 

@@ -82,7 +82,8 @@ function parsed(manifestText: string, fileName: string): object {
   } catch (error) {
     throw new Error(`${fileName} is not valid JSON: ${String(error)}`);
   }
-  if (typeof data !== "object" || data === null || Array.isArray(data)) {
+  // prettier-ignore
+  if ((typeof data !== "object") || (data === null) || Array.isArray(data)) {
     throw new Error(`${fileName} must hold a JSON object`);
   }
   return data;
@@ -101,9 +102,11 @@ function iconAddresses(manifestText: string, fileName: string): string[] {
 
   const addresses: string[] = [];
   for (const icon of icons) {
-    if (typeof icon !== "object" || icon === null) throw new Error(`${fileName}: every icon must be an object`);
+    // prettier-ignore
+    if ((typeof icon !== "object") || (icon === null)) throw new Error(`${fileName}: every icon must be an object`);
     const src: unknown = Reflect.get(icon, "src");
-    if (typeof src !== "string" || src === "") throw new Error(`${fileName}: every icon needs a "src" text`);
+    // prettier-ignore
+    if ((typeof src !== "string") || (src === "")) throw new Error(`${fileName}: every icon needs a "src" text`);
     addresses.push(src);
   }
   return addresses;
@@ -115,7 +118,8 @@ function iconAddresses(manifestText: string, fileName: string): string[] {
  */
 function referencesIn(file: string): string[] {
   const text = readFileSync(join(SITE, file), "utf8");
-  if (extname(file) === ".svg" && ACTIVE_SVG.test(text)) {
+  // prettier-ignore
+  if ((extname(file) === ".svg") && ACTIVE_SVG.test(text)) {
     throw new Error(`site/${file} holds a script, an event handler, embedded HTML, or a &# code: ${SVG_RISK}`);
   }
   if (extname(file) === ".webmanifest") return iconAddresses(text, `site/${file}`);
@@ -187,7 +191,8 @@ function followReferences(): { reached: Set<string>; problems: string[] } {
   let file = queue.shift();
   while (file !== undefined) {
     for (const address of referencesIn(file)) {
-      if (address === "" || isOutside(address)) continue; // not a file in site/
+      // prettier-ignore
+      if ((address === "") || isOutside(address)) continue; // not a file in site/
 
       const resolved = resolveAddress(file, address);
       if ("error" in resolved) {

@@ -60,7 +60,7 @@ export type Site = {
   desc?: string;
   /** Only https links (section 14.3.2). */
   url?: string;
-  /** A public place's phone number, such as "+34 932 080 414"; the card calls it (never on a home site). */
+  /** A public place's phone number, such as "+34 900 000 000"; the card calls it (never on a home site). */
   phone?: string;
   /** A public place's e-mail address; the card opens the mail app with it (never on a home site). */
   email?: string;

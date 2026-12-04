@@ -53,10 +53,12 @@ let missingFiles: string[] = [];
 test.beforeEach(({ page, baseURL }) => {
   pageErrors = [];
   missingFiles = [];
-  const ours = (url: string): boolean => baseURL !== undefined && url.startsWith(baseURL);
+  // prettier-ignore
+  const ours = (url: string): boolean => (baseURL !== undefined) && url.startsWith(baseURL);
   page.on("pageerror", (error) => pageErrors.push(error.message));
   page.on("response", (response) => {
-    if (ours(response.url()) && response.status() >= 400) missingFiles.push(`${response.status()} ${response.url()}`);
+    // prettier-ignore
+    if (ours(response.url()) && (response.status() >= 400)) missingFiles.push(`${response.status()} ${response.url()}`);
   });
   page.on("requestfailed", (request) => {
     if (ours(request.url())) missingFiles.push(`failed ${request.url()}`);

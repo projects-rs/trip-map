@@ -17,6 +17,7 @@ Trip Map is a web app for phones. The design is in [docs/DESIGN.md](docs/DESIGN.
 
 - The design document (`docs/DESIGN.md`) may be split into several documents as the project grows; each is linked from the design's table of contents.
 - Every drawing, flow chart, or diagram is written in a text format, such as Mermaid or SVG, so it can be reviewed and changed like code. Use a drawing when it makes a complex flow or design simpler to understand than words.
+- No dates in the text: write a decision as it stands, without when it was made, discussed, or changed; the design's version history records when. Keep a date only where it is itself information (a trip's date, an example, when a fact was checked).
 
 ## Pull requests and commits
 
@@ -41,6 +42,7 @@ Trip Map is a web app for phones. The design is in [docs/DESIGN.md](docs/DESIGN.
 - As soon as a pull request is pushed and opened, the author (person or agent) builds its **review guide** with the skill [`preparing-review-guide`](.claude/skills/preparing-review-guide/SKILL.md): a local file, `review-guides/pr-<number>-review-guide.md`, never committed. The author tells the reviewer it exists and names its path in the PR description. The process is in [docs/reviews/README.md](docs/reviews/README.md).
 - The guide never repeats the basics: those are in [docs/reviews/background.md](docs/reviews/background.md), linked as the reviewer needs.
 - The guide is kept in sync with the pull request: every new push updates it.
+- **Marked copies of documents:** for every `.md` file the pull request changes, the author makes a copy marked with its new, changed, and removed text (`node tools/mark-review.ts mark origin/main <PR number>`), next to the review guide in `review-guides/`, never committed; the real documents are never marked, and a test fails if one holds a mark (skill `preparing-review-guide`).
 - **Comments and answers:**
     - The reviewer comments on GitHub, on the line of code the comment is about.
     - The author answers every comment in that comment's own thread, so each question and its answer stay together.
@@ -96,6 +98,7 @@ The limits the build checks automatically are in "Code style" below; this sectio
 
   If another form seems clearer or safer, ask the owner first.
 - Short functions with clear names; the exact limits are in "Code style", "Size".
+- **One source of truth.** A value used in more than one place (a version, an error code, a limit, a fixed message, a list of allowed values such as an enum) is defined once, in one file, and every other place imports it. A message that names such a value is built from it (`` `needs format ${FORMAT_VERSION}` ``), never written out again. When the value must also live outside the code (a schema file, a JSON list), the code reads it from there, or a build step reads it and passes it on, as `tools/compile-schema.ts` does. Example: `FORMAT_VERSION` in `src/format/trip.ts` (DESIGN.md section 13.7). A test may write an expected value itself, because checking it is the test's purpose.
 - Every element of the page the app needs is found once, at start-up in `src/main.ts`, with `requireElement(id, kind)`. It checks that the element exists and is the right kind (`HTMLButtonElement`, …), so a missing or wrong element stops the start-up with a clear error instead of failing later in use.
 
 **Safety**
@@ -117,6 +120,7 @@ The limits the build checks automatically are in "Code style" below; this sectio
 `npm run build` stops on any break below, on a laptop and on every pull request (DESIGN.md section 13.7). Run `npm run format` to lay out the code before committing.
 
 - **Layout:** lines at most 120 characters; Prettier formats the code (`.prettierrc.json`).
+- **Brackets in tests** (the owner's rule, following Google's TypeScript style guide, "Grouping parentheses: recommended"): in a test joined by `&&` or `||`, each comparison (`===`, `!==`, `<`, `>`, `<=`, `>=`, and `typeof … ===`) has its own brackets, so the order reads at a glance: `if ((value === null) || Array.isArray(value))`. A single name or a function call needs none (`isGroup`, `Array.isArray(value)`). Never put brackets around the whole expression after `return`, `typeof`, `throw`, or `case` (Google's rule): `return (a < b) || (c === d)`, not `return ((a < b) || (c === d))`. Prettier removes such brackets, so the statement is marked `// prettier-ignore` on the line above. When the test opens a longer block, or is an `else if` (which cannot carry the mark), name the test first and mark that line: `const canOpen = isGroup && (depth < MAX_DEPTH);`, then `if (canOpen)`, so Prettier still lays out the block. Checked in review, not by the build.
 - **Size:** split anything longer into well-named helpers. Lines are counted without blank lines and comments.
     - A function: at most 50 lines. In `tests/` this includes each test and each `test.describe` block.
     - A file: at most 500 lines.

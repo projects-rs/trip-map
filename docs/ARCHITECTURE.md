@@ -30,6 +30,13 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `src/location.ts` | class `MyLocation`: the "My location" button and the blue dot (UI-08) |
 | `src/format/trip.ts` | The trip file's types, format 3.0 (DESIGN.md 10): `Trip`, `Place`, `Site`, `Legend`, `Entry`, `Hours`; the same fields as the schema |
 | `schema/trip-3.0.json` | The trip format 3.0 as a JSON Schema: required fields, patterns, ranges, limits; kept forever beside later versions (DESIGN.md 11.1) |
+| `src/format/check-trip.ts` | The trip checker (DESIGN.md 10.2), called as `checkTrip(text, context)`:<br>• **In:** a trip file's text, and what the trip is for: `"own"`, `"group"`, or `"public"`<br>• **Out:** the trip, or none when a problem is an Error; and the list of problems, each with its rule, level, place in the file, and a plain message<br>• **Runs** on the phone and in Node: plain TypeScript, with no page, storage, or network<br>• **Rules checked here:** I1, I2, I6, I7, and I9 to I12; the other rules are in the files below |
+| `src/format/shape-messages.ts` | Turns the compiled schema's findings (rules I3, I4, I5, I8, and link rule R1) into plain words that name the site or entry |
+| `src/format/check-safety.ts` | Link rules R2 to R6 (DESIGN.md 14.3.2, the one place for link rules): links that hide where they go or look like another site; rules S1 and S2 (10.2): markup and hidden characters in every text of the file; and the limits checked first: nesting (12 levels) and list length (500, read from the schema), so a crafted file cannot freeze the phone |
+| `src/format/known-fields.ts` | Rule I12's notes on fields the format does not know; the known fields come with the compiled schema (`tools/compile-schema.ts`) |
+| `tools/compile-schema.ts` | Part of build stage 5: Ajv compiles the schema of `FORMAT_VERSION` into plain JavaScript, `src/format/trip-shape.cjs` (build output, never committed), with the fields the format knows and the longest list it allows, so the phone never needs Ajv's compiler and the trip's version is written only in `src/format/trip.ts` |
+| `src/format/trip-shape.d.cts` | Types only: what the compiled schema checker returns; a true tells the compiler the data is a `Trip` |
+| `tests/check-trip.node.spec.ts` | Each rule of the checker with a trip that breaks it, ordinary text in many languages, and harmful and unusual inputs |
 | `src/install.ts` | class `InstallHelp`: the install card on Android, its button (Chrome's install offer, or the menu's item), "Open in Chrome" in an app's own browser, and when the card was closed (hidden for 7 days); asks Chrome whether the app is installed, and checks again on coming back to the tab |
 | `tsconfig.json` | The compiler's settings: strict, every warning an error; it only checks (`noEmit`), and esbuild writes the JavaScript |
 | `tools/clean-site.ts` | Build stage 1 (DESIGN.md section 13.9): deletes `site/`, so every build starts from nothing |
@@ -54,8 +61,12 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `.prettierrc.json` | Prettier's settings: lines at most 120 characters (`npm run format` lays out the code) |
 | `tools/check-headers.ts` | Part of `npm run build`: every file we write (code, pages, styles, settings, drawings, documents) starts with the license notice (license line, then copyright line) |
 | `tools/check-version.ts` | Build stage 4: `version` in `package.json` is a valid number. On every pull request, also: a change to the app (its files, or a line of `package.json` that shapes the phone's files) raises it by exactly one step from `main` |
+| `tools/review-marks.ts` | Review marks in Markdown documents: highlights new and changed lines, puts removed lines back struck through, and removes it all again, giving the text back exactly; tested in `tests/review-marks.node.spec.ts` |
+| `tools/mark-review.ts` | Makes the marked copies: `mark origin/main <PR number>` writes a marked copy of every `.md` file the pull request changes into `review-guides/`, from git's diff; `unmark <file>` removes the marks from a copy. Run by the author, never by the build; the real documents are never marked |
+| `tests/document-links.node.spec.ts` | Every link and image in the committed `.md` files points to an existing file, and a link to a heading to an existing heading |
+| `tests/review-marks.node.spec.ts` | No committed document holds a review mark; marking then unmarking gives a document back exactly |
 | `tools/package-fields.ts` | Reads single fields of a `package.json` text for `check-version.ts`, refusing text that is not a JSON object; a module of its own so its bad-input tests can call it |
-| `tests/trip-format.node.spec.ts` | The example trip of DESIGN.md 10 follows the schema, and broken trips are caught; the checking is done by Ajv, the standard JSON Schema checker, a test tool only |
+| `tests/trip-format.node.spec.ts` | The example trip of DESIGN.md 10 follows the schema, and broken trips are caught; the checking is done by Ajv, the standard JSON Schema checker (which the build also uses, `tools/compile-schema.ts`) |
 | `tests/install-help.spec.ts` | Phone tests of the install card: shown on Android's first open, closed for good, the button with and without Chrome's offer, in an app's own browser, in the installed app, with storage refused, and not yet on iPhone |
 | `tests/install-and-security.spec.ts` | Phone tests of the manifest, the icons, and the security policy, which must block a planted script and never block the app itself; and that nothing leaves the phone except to our site and the map server |
 | `tests/*.node.spec.ts` | Tests of the build tools, with no page: bad inputs called directly, or a tool run on fake files in a temporary folder; Playwright's "Node" project runs them once, not once per phone |
@@ -90,7 +101,7 @@ index.html
 
 ## Leaflet API
 
-The app uses Leaflet at the version in `package.json` (1.9.4 on 2026-11-27, the latest stable release), only through `src/leaflet.ts`. Its API is documented in the [Leaflet 1.9.4 API reference](https://leafletjs.com/reference.html) (check that the page says 1.9.4, not 2.0). Each object there has the same four parts: Creation, Options, Events, and Methods. Other help: the [Leaflet tutorials](https://leafletjs.com/examples.html) and the [Leaflet 1.9.4 source code](https://github.com/Leaflet/Leaflet/tree/v1.9.4/src).
+The app uses Leaflet at the version in `package.json`, only through `src/leaflet.ts`. Its API is documented in the [Leaflet 1.9.4 API reference](https://leafletjs.com/reference.html) (check that the page says 1.9.4, not 2.0). Each object there has the same four parts: Creation, Options, Events, and Methods. Other help: the [Leaflet tutorials](https://leafletjs.com/examples.html) and the [Leaflet 1.9.4 source code](https://github.com/Leaflet/Leaflet/tree/v1.9.4/src).
 
 Every Leaflet call the app makes, with its place in the reference (update this table when a PR adds one):
 
