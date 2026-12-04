@@ -71,6 +71,8 @@ function itemName(kind: string, data: unknown, parts: string[]): string {
 
 /**
  * Who a path is about, in words: Site "Café X", Entry "Day 1", Legend "Day", or "The trip".
+ * Only the start of the path is read: sites and legends are always top-level lists, and entries are
+ * only inside legends (DESIGN.md section 10, "Fixed in every format version", rules 1 to 5).
  *
  * @param path  A path in the file, such as "/sites/3/lat"; "" for the whole trip.
  */

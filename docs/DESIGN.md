@@ -1353,6 +1353,20 @@ One JSON file per trip.
 }
 ```
 
+**Fixed in every format version** (decided 2026-12-04, from the review of plan PR 7). The app's code relies on this shape, for example to name the site or entry a problem is about (section 10.2), so these rules hold for every 3.x version, and change only with a new major format, by section 11.1:
+
+1. `sites` and `legends` are top-level lists of the trip, never inside another field.
+2. The names `sites`, `legends`, `entries`, `name`, and `id` never change.
+3. A legend's entries may mean anything: days, routes, favourites, cities, kinds. A new way of grouping sites is a new **legend**, never a new kind of list.
+4. Entries exist only inside legends (`legends[].entries[]`), and an entry lists its sites by their `id` in its `sites` list.
+5. Lists stay lists `[ ]`, never groups keyed by ID (`"sites": { "sagrada": … }`): the order of an entry's sites is its display order, and a place in the file is written with numbers (`/sites/3`).
+6. `name` is always plain text. A name in another language comes as a new, separate field, never by turning `name` into a group.
+7. Every site, legend, and entry has an `id`, unique in its list, never changed once given: entries refer to sites by it, and group trips merge by it (section 9.4).
+8. Within a major version, fields are only added, and optional; never renamed, removed, or changed in type (section 11.1).
+9. A file nests at most 12 levels (the limits below).
+
+For format 3.0, the schema enforces rules 4, 5, and 6, and that every site, legend, and entry has an `id`; the checker, that IDs are unique (section 10.2, rule I6). The others are kept by review of every format change.
+
 Rules:
 
 - `formatVersion`, `iconSetVersion`, and `revision` follow section 11. The format is **3.0** (decided 2026-12-03, plan PR 6); its exact rules, kept forever, are the schema `schema/trip-3.0.json`, and the app's types are in `src/format/trip.ts`.
@@ -2730,6 +2744,7 @@ Only questions still open are listed here (2026-11-23). Decided questions are re
 | 2 (design) | 2026-12-04 | Plan PR 7, the trip checker: section 10.2, "How the checker is built" (one plain TypeScript file for the phone and Node; the schema's rules compiled by Ajv and said in plain words; rule I9 reads `icons/icons.json`; S5's allowed characters); section 10, a file nests at most 12 levels; section 10's example uses a fake phone number, `+34 900 000 000` (plan PR 6's security finding 6: the tests read the example, and tests use fake data only); sections 13.6 and 13.9.5, the schema compiled on every build; section 13.3, "Add local trip" split into plan PR 28, and "Download a trip" from `trip-db` added as plan PR 29. |
 | 2 (design) | 2026-12-04 | Section 13.7 and `AGENTS.md` "Structure": one source of truth for every shared value (a version, an error code, a limit, a fixed message, an enum), the owner's rule from the review of plan PR 7. |
 | 2 (design) | 2026-12-04 | Section 13.7 and `AGENTS.md` "Code style": brackets around each comparison in `&&` and `||` tests, following Google's "Grouping parentheses: recommended" (the owner's rule); the existing code updated, and the review guide skill counts a brackets-only commit like a layout-only one. |
+| 2 (design) | 2026-12-04 | Section 10, "Fixed in every format version": nine rules on the trip's shape that the code relies on (top-level `sites` and `legends`, fixed names, any grouping is a legend, entries only in legends, lists stay lists, `name` is plain text, stable unique `id`, fields only added within a major, 12 levels), the owner's rules from the review of plan PR 7. |
 | 2 (design) | 2026-12-03 | Plan PR 6: trip format 3.0 (section 10: legends' `groups` renamed to `entries`, `timezone` moved into `place` with the country code and city, optional `created` and `changed` and no dates of travel (the owner's privacy decision: a trip's dates tell when a home is empty), the limits; section 11.1, history row 3.0; the schema `schema/trip-3.0.json` and the types `src/format/trip.ts`). Section 10.2: the checker's rules, one table by kind (integrity, privacy, security), each with its level and message; dead links and harmful websites on GitHub only; bad language in release D. `published` left out until the trip list needs it. |
 | 2 (design) | 2026-12-03 | Section 3.1.2: the install card after install and removal (the owner's test found none): ✕ hides it for 7 days; installing forgets ✕; a browser tab asks Chrome whether the app is installed (the manifest's `related_applications`) and checks again on coming back. Section 14.2: the kept value is a time. Version 0.3.1. |
 | 2 (design) | 2026-12-02 | Plan PR 5, install help on Android: sections 3.1.2 and 3.1.3, one install card, the same on every phone, whose button opens Chrome's install window, the ⋮ menu's item otherwise, or, in an app's own browser, "Open in Chrome"; section 14.2, "What the app keeps on the phone": the card's "closed" flag, the first thing kept. Version 0.3.0. |
