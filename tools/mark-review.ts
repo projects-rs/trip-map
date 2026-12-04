@@ -101,6 +101,9 @@ function unmark(named: string[]): void {
 
 // The script's work starts here: node runs the file from the top, and everything above only defines.
 const [command, ...rest] = process.argv.slice(2);
+// A base starting with "-" would be read by git as an instruction, such as --output=<file>, which writes
+// over a file (security review of plan PR 7, finding Q3): a base is a branch or a commit, never that.
+if (rest[0]?.startsWith("-")) throw new Error("The base must be a branch or a commit, such as origin/main.");
 const isPullRequest = /^\d+$/.test(rest[1] ?? "");
 if (command === "mark" && rest[0] !== undefined && isPullRequest) mark(rest[0], rest[1] ?? "", rest[2] ?? COPIES);
 else if (command === "unmark" && rest.length > 0) unmark(rest);
