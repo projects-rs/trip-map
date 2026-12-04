@@ -116,7 +116,8 @@ function checkVersion(data: object, problems: Problem[]): boolean {
     return false;
   }
   if (major < FORMAT_MAJOR) {
-    const message = `This trip is in an old format (${version}) that this app no longer reads; it needs format ${FORMAT_VERSION}.`;
+    const needed = `it needs format ${FORMAT_VERSION}`;
+    const message = `This trip is in an old format (${version}) that this app no longer reads; ${needed}.`;
     problems.push(fileError("I2", message));
     return false;
   }
@@ -128,7 +129,8 @@ function checkUnique(ids: string[], what: string, where: string, problems: Probl
   const seen = new Set<string>();
   for (const id of ids) {
     if (seen.has(id)) {
-      problems.push({ rule: "I6", level: "error", where, message: `Two ${what} have the same ID "${quote(id)}".` });
+      const message = `Two ${what} have the same ID "${quote(id)}".`;
+      problems.push({ rule: "I6", level: "error", where, message });
     }
     seen.add(id);
   }
@@ -169,7 +171,8 @@ function checkIcons(trip: Trip, problems: Problem[]): void {
     const since = ICONS.get(site.icon);
     // prettier-ignore
     if ((since !== undefined) && isSameOrOlder(since, trip.iconSetVersion)) continue;
-    const message = `Site "${quote(site.name)}" uses icon "${quote(site.icon)}", which is not in icon set ${trip.iconSetVersion}.`;
+    const whichIcon = `Site "${quote(site.name)}" uses icon "${quote(site.icon)}"`;
+    const message = `${whichIcon}, which is not in icon set ${trip.iconSetVersion}.`;
     problems.push({ rule: "I9", level: "error", where: `/sites/${index}/icon`, message });
   }
 }

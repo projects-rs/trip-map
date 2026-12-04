@@ -103,7 +103,8 @@ function linkProblems(link: string, owner: string, where: string): Problem[] {
   // The browser writes letters from other alphabets in a link's address as xn--…: a lookalike
   // address, such as booking.com with a Cyrillic "і", shows here in its real form.
   if (host.split(".").some((part) => part.startsWith("xn--"))) {
-    const message = `${owner}: this link's address uses unusual letters. It really goes to ${quote(host)}; is that right?`;
+    const realPlace = `It really goes to ${quote(host)}; is that right?`;
+    const message = `${owner}: this link's address uses unusual letters. ${realPlace}`;
     return [{ rule: "R6", level: "ask", where, message }];
   }
   return [];

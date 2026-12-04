@@ -3,8 +3,8 @@
 //
 // Turns the schema checker's findings (Ajv's, such as "/sites/3/lat must be <= 90") into the
 // trip checker's plain words, such as: Site "Café X": "lat" must be at most 90.
-// Rules I3, I4, I5, and I8 of DESIGN.md section 10.2, and link rule R1 of section 14.3.2, are written in the schema; this file
-// only says them in words a person understands, and names the site or entry they are about.
+// Rules I3, I4, I5, and I8 of DESIGN.md section 10.2, and link rule R1 of section 14.3.2, are written in the
+// schema; this file only says them in words a person understands, and names the site or entry they are about.
 
 import type { ShapeError } from "./trip-shape.cjs";
 import type { Problem } from "./check-trip.ts";
@@ -170,7 +170,10 @@ function describe(error: ShapeError, data: unknown): Said {
   return { rule: "I4", text: `${finding.owner}: "${finding.field}" ${error.message ?? "is not valid"}.` };
 }
 
-/** A value that breaks its pattern: a link that is not https (R1, section 14.3.2), or a value written the wrong way (I4). */
+/**
+ * A value that breaks its pattern: a link that is not https (R1, section 14.3.2), or a value written the
+ * wrong way (I4).
+ */
 function patternProblem(owner: string, field: string): Said {
   if (field === "url") return { rule: "R1", text: `${owner}: links must start with https://.` };
   const hint = LOOKS_LIKE[field];
