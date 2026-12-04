@@ -97,7 +97,7 @@ Every fact in the guide is checked against the PR's latest commit: line numbers,
 Every `.md` file the pull request changes gets a **marked copy**, so the reviewer reads each document as it is and sees at once what is new and what is gone. The copies go **next to the review guide**, in `review-guides/`, which git ignores; the real documents are never marked (owner's decision, 2026-12-04). Only `.md` files; code is reviewed with the guide.
 
 - **Mark:** as soon as the pull request is pushed, run `node tools/mark-review.ts mark origin/main <PR number>`. It writes one copy per document, such as `review-guides/pr-23-docs-DESIGN-marked.md`. What a copy shows, in VS Code's preview (`Ctrl+K` then `V`):
-    - new or changed text **highlighted**;
+    - new or changed text **highlighted in yellow**;
     - the old text of a changed line under it, **struck through in red**, in a box headed "Old text";
     - removed lines put back where they were, struck through in red, headed "Removed", folded when longer than 5 lines;
     - table rows stay rows of their table; a changed code block gets one note above it, "Changed code below", since a code block cannot hold a mark.
