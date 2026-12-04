@@ -94,17 +94,17 @@ Every fact in the guide is checked against the PR's latest commit: line numbers,
 
 ## 3a. Review marks in the documents (decided 2026-12-04)
 
-Every `.md` file the pull request changes is marked **in the file itself**, so the reviewer reads each document as it is and sees at once what is new and what is gone. Only `.md` files; code is reviewed with the guide.
+Every `.md` file the pull request changes gets a **marked copy**, so the reviewer reads each document as it is and sees at once what is new and what is gone. The copies go **next to the review guide**, in `review-guides/`, which git ignores; the real documents are never marked (owner's decision, 2026-12-04). Only `.md` files; code is reviewed with the guide.
 
-- **Mark:** as soon as the pull request is pushed, run `node tools/mark-review.ts mark origin/main`, and commit "Review marks for <the files>". What it shows, in VS Code's preview (`Ctrl+K` then `V`):
+- **Mark:** as soon as the pull request is pushed, run `node tools/mark-review.ts mark origin/main <PR number>`. It writes one copy per document, such as `review-guides/pr-23-docs-DESIGN-marked.md`. What a copy shows, in VS Code's preview (`Ctrl+K` then `V`):
     - new or changed text **highlighted**;
     - the old text of a changed line under it, **struck through**, in a box headed "Old text";
     - removed lines put back where they were, struck through, headed "Removed", folded when longer than 5 lines;
     - table rows stay rows of their table; a changed code block gets one note above it, "Changed code below", since a code block cannot hold a mark.
-- **Link** each marked document from the guide's change index.
-- **Unmark** what the reviewer has reviewed: a whole file with `node tools/mark-review.ts unmark <file>`, or a part by hand, and commit "Remove review marks from <the files>". The text is then exactly the new text again; the tests check that marking and unmarking give a document back exactly.
-- **A later push** that changes a marked document: unmark it, then mark it again from `origin/main`.
-- **Before the merge:** the test "no document is left with review marks" fails while any mark is left, so a pull request cannot be merged before its documents are reviewed and unmarked.
+- **Link** each marked copy from the guide's change index, in the row of its document.
+- **Unmark** what the reviewer has reviewed, in the copy: a whole copy with `node tools/mark-review.ts unmark <copy>`, or a part by hand, so what is still marked is what is left to review. The tests check that marking then unmarking gives a document's text back exactly.
+- **A later push** that changes a document: mark again; the copy is written anew. Ticks already given stay in the change index.
+- **Archive:** the copies are deleted or archived with the guide (section 5). The test "no document is left with review marks" fails if a committed document ever holds a mark, for example a copy's text pasted back by mistake.
 
 ## 4. Keep it in sync during review
 

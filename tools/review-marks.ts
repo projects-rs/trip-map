@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The Trip Map authors
 //
-// Review marks in Markdown documents (skill preparing-review-guide): every line a pull request adds
-// or changes in a .md file is highlighted, and every line it removes is put back where it was, struck
-// through, so the reviewer reads the document as it is and sees at once what is new and what is gone.
-// Once reviewed, the marks are removed, and the text is exactly the new text again. A module of its
-// own, so the tests can call these functions on made-up text; tools/mark-review.ts runs them on files.
+// Review marks for the marked copies of Markdown documents (skill preparing-review-guide): every line
+// a pull request adds or changes in a .md file is highlighted, and every line it removes is put back
+// where it was, struck through, so the reviewer reads the document as it is and sees at once what is
+// new and what is gone. Unmarking gives back exactly the new text. Only copies are marked, next to the
+// review guide; never the real documents. A module of its own, so the tests can call these functions
+// on made-up text; tools/mark-review.ts runs them on files.
 
 /** The tags of a new or changed text: distinct from any mark tag a document may hold for itself. */
 export const MARK_OPEN = '<mark data-review="new">';

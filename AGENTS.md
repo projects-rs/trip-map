@@ -41,7 +41,7 @@ Trip Map is a web app for phones. The design is in [docs/DESIGN.md](docs/DESIGN.
 - As soon as a pull request is pushed and opened, the author (person or agent) builds its **review guide** with the skill [`preparing-review-guide`](.claude/skills/preparing-review-guide/SKILL.md): a local file, `review-guides/pr-<number>-review-guide.md`, never committed. The author tells the reviewer it exists and names its path in the PR description. The process is in [docs/reviews/README.md](docs/reviews/README.md).
 - The guide never repeats the basics: those are in [docs/reviews/background.md](docs/reviews/background.md), linked as the reviewer needs.
 - The guide is kept in sync with the pull request: every new push updates it.
-- **Review marks in documents:** the author marks the new, changed, and removed text of every `.md` file the pull request changes, in the file itself (`node tools/mark-review.ts mark origin/main`), and removes the marks once the reviewer has reviewed it; a test fails while any mark is left, so nothing is merged unreviewed (skill `preparing-review-guide`).
+- **Marked copies of documents:** for every `.md` file the pull request changes, the author makes a copy marked with its new, changed, and removed text (`node tools/mark-review.ts mark origin/main <PR number>`), next to the review guide in `review-guides/`, never committed; the real documents are never marked, and a test fails if one holds a mark (skill `preparing-review-guide`).
 - **Comments and answers:**
     - The reviewer comments on GitHub, on the line of code the comment is about.
     - The author answers every comment in that comment's own thread, so each question and its answer stay together.

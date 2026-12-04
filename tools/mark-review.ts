@@ -1,20 +1,25 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The Trip Map authors
 //
-// Adds or removes the review marks in a pull request's Markdown documents (skill preparing-review-guide;
-// the marking itself is in tools/review-marks.ts). Never run by the build; the author runs it:
+// Makes marked copies of a pull request's Markdown documents for its review (skill preparing-review-guide;
+// the marking itself is in tools/review-marks.ts). The real documents are never marked: each copy goes
+// next to the review guide, in review-guides/, which git ignores. Never run by the build; the author runs it:
 //
-//   node tools/mark-review.ts mark origin/main      marks every line added or changed since origin/main,
-//                                                   in every .md file the pull request changes
-//   node tools/mark-review.ts unmark [file ...]     removes the marks, from the files named, or from all;
-//                                                   the text is then exactly as before
+//   node tools/mark-review.ts mark origin/main 23   a marked copy of every .md file changed since origin/main,
+//                                                   such as review-guides/pr-23-docs-DESIGN-marked.md
+//   node tools/mark-review.ts unmark <file> ...     removes the marks from the files named, such as a part
+//                                                   of a copy already reviewed; the text is then exactly
+//                                                   the document's new text
 //
-// A test (tests/review-marks.node.spec.ts) fails while any mark is left, so a pull request cannot be
-// merged before its documents are reviewed and unmarked.
+// A test (tests/review-marks.node.spec.ts) fails if a committed document holds a mark, in case a copy's
+// text is ever pasted back into a real document.
 
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { hasMarks, markLines, unmarkLines, type Changes } from "./review-marks.ts";
+
+/** Where the marked copies go: next to the review guides, a folder git ignores. */
+const COPIES = "review-guides";
 
 /** Finds a hunk's header in git's diff, "@@ -12,3 +14,5 @@": the new lines start at 14, and are 5. */
 const HUNK = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/;
@@ -58,22 +63,29 @@ function readLines(file: string): { lines: string[]; newline: string } {
   return { lines: text.split(newline), newline };
 }
 
-/** Marks every .md file changed since the base. */
-function mark(base: string): void {
+/** The marked copy's name: docs/DESIGN.md of pull request 23 is review-guides/pr-23-docs-DESIGN-marked.md. */
+function copyName(file: string, pullRequest: string): string {
+  const flat = file.replace(/\.md$/, "").replaceAll("/", "-").replace(/^\./, "");
+  return `${COPIES}/pr-${pullRequest}-${flat}-marked.md`;
+}
+
+/** Writes a marked copy of every .md file changed since the base; the documents themselves stay as they are. */
+function mark(base: string, pullRequest: string): void {
+  mkdirSync(COPIES, { recursive: true });
   const files = git(["diff", "--name-only", "--diff-filter=AM", base, "--", "*.md"]).split("\n");
   for (const file of files) {
     if (file === "") continue; // the list ends with a new line
     const { lines, newline } = readLines(file);
-    writeFileSync(file, markLines(lines, changesIn(base, file)).join(newline));
-    console.log(`marked: ${file}`);
+    const copy = copyName(file, pullRequest);
+    writeFileSync(copy, markLines(lines, changesIn(base, file)).join(newline));
+    console.log(`${file} → ${copy}`);
   }
 }
 
-/** Removes the marks from the files named, or from every tracked .md file that has some. */
+/** Removes the marks from the files named. */
 function unmark(named: string[]): void {
-  const files = named.length > 0 ? named : git(["ls-files", "*.md"]).split("\n");
-  for (const file of files) {
-    if (file === "" || !hasMarks(readFileSync(file, "utf8"))) continue;
+  for (const file of named) {
+    if (!hasMarks(readFileSync(file, "utf8"))) continue;
     const { lines, newline } = readLines(file);
     writeFileSync(file, unmarkLines(lines).join(newline));
     console.log(`unmarked: ${file}`);
@@ -82,6 +94,7 @@ function unmark(named: string[]): void {
 
 // The script's work starts here: node runs the file from the top, and everything above only defines.
 const [command, ...rest] = process.argv.slice(2);
-if (command === "mark" && rest[0] !== undefined) mark(rest[0]);
-else if (command === "unmark") unmark(rest);
-else throw new Error("Use: node tools/mark-review.ts mark <base> | unmark [file ...]");
+const isPullRequest = /^\d+$/.test(rest[1] ?? "");
+if (command === "mark" && rest[0] !== undefined && isPullRequest) mark(rest[0], rest[1] ?? "");
+else if (command === "unmark" && rest.length > 0) unmark(rest);
+else throw new Error("Use: node tools/mark-review.ts mark <base> <pull request number> | unmark <file> ...");

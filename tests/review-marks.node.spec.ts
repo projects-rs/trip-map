@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The Trip Map authors
 //
-// Tests of the review marks (tools/review-marks.ts, skill preparing-review-guide): no document may be
-// merged with marks left in it, and marking then unmarking gives a document back exactly.
+// Tests of the review marks (tools/review-marks.ts, skill preparing-review-guide): marks belong only in
+// the marked copies next to the review guide, never in a committed document, and marking then unmarking
+// gives a document back exactly.
 // Fake data only: a made-up document; the first test only reads the repository's .md files.
 import { test, expect } from "playwright/test";
 import { execFileSync } from "node:child_process";
@@ -44,19 +45,18 @@ function someChanges(): Changes {
 }
 
 /**
- * What: No document in the repository holds review marks, so a pull request is merged only after its
- *       documents are reviewed and unmarked (node tools/mark-review.ts unmark).
- * How: Read every .md file git tracks; expect none to hold a mark. This test fails on purpose while a
- *      review is open.
+ * What: No committed document holds a review mark: marks belong only in the marked copies, in review-guides/,
+ *       which git ignores; a copy's text pasted back into a document by mistake is caught here.
+ * How: Read every .md file git tracks; expect none to hold a mark.
  * Interface: tools/review-marks.hasMarks ↔ the repository's documents
  */
-test("no document is left with review marks", () => {
+test("no committed document holds review marks", () => {
   const files = execFileSync("git", ["ls-files", "*.md"], { encoding: "utf8" }).split("\n");
   const marked: string[] = [];
   for (const file of files) {
     if (file !== "" && hasMarks(readFileSync(file, "utf8"))) marked.push(file);
   }
-  expect(marked, "documents still marked for review: review them, then unmark").toEqual([]);
+  expect(marked, "documents holding review marks: marks belong only in the copies in review-guides/").toEqual([]);
 });
 
 /**
