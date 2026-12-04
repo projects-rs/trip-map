@@ -72,7 +72,7 @@ test("a valid trip passes", () => {
 
 /**
  * What: Rule I1: a file that is not a trip object is refused with a plain message.
- * How: Not JSON, a cut-off file, empty text, a list, a number, null, and a text over 1 MB; expect I1 each,
+ * How: Not JSON, a cut-off file, empty text, a list, a number, null, and a text over the size limit (0.5 MB); expect I1 each,
  *      and no trip. A file starting with an invisible byte-order mark is still read.
  * Interface: check-trip.checkTrip
  */

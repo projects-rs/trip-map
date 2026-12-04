@@ -41,18 +41,19 @@ export type CheckResult = { trip: Trip | null; problems: Problem[] };
 export type CheckContext = "own" | "group" | "public";
 
 /**
- * A file's largest size, 1 MB (DESIGN.md section 10, limits), so a file cannot freeze the phone. A file's
- * size is in bytes and a text's length in characters; a character takes one byte or more, so a file
- * within the limit is always a text within it too.
+ * A file's largest size, 0.5 MB (DESIGN.md section 10, limits), so a file cannot freeze the phone: about
+ * ten times a real trip, and more than the biggest honest one (~470 KB). A file's size is in bytes and a
+ * text's length in characters; a character takes one byte or more, so a file within the limit is always
+ * a text within it too.
  */
-export const MAX_FILE_SIZE = 1_000_000;
+export const MAX_FILE_SIZE = 500_000;
 
-/** The problem of a file over MAX_FILE_SIZE (rule I1). */
+/** The problem of a file over MAX_FILE_SIZE (rule I1); the size in it comes from MAX_FILE_SIZE itself. */
 export const TOO_LARGE: Problem = {
   rule: "I1",
   level: "error",
   where: "",
-  message: "This file is too large for a trip: the most is 1 MB.",
+  message: `This file is too large for a trip: the most is ${MAX_FILE_SIZE / 1_000_000} MB.`,
 };
 
 /** The icon IDs of the app's icon set (DESIGN.md section 5.4), with the version each was added in. */
