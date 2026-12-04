@@ -17,6 +17,7 @@ Trip Map is a web app for phones. The design is in [docs/DESIGN.md](docs/DESIGN.
 
 - The design document (`docs/DESIGN.md`) may be split into several documents as the project grows; each is linked from the design's table of contents.
 - Every drawing, flow chart, or diagram is written in a text format, such as Mermaid or SVG, so it can be reviewed and changed like code. Use a drawing when it makes a complex flow or design simpler to understand than words.
+- No dates in the text: write a decision as it stands, without when it was made, discussed, or changed; the design's version history records when. Keep a date only where it is itself information (a trip's date, an example, when a fact was checked).
 
 ## Pull requests and commits
 
@@ -93,7 +94,7 @@ The limits the build checks automatically are in "Code style" below; this sectio
     1. A library or the browser requires a class (for example `L.Control.extend`, a Web Component)? → a class.
     2. Data that is saved, loaded, or shared (anything that goes into JSON: a trip, a site, a legend entry)? → a plain object described by a TypeScript `type`, never a class.
     3. A calculation with no memory between calls (opening hours, distance, file checks)? → a plain function.
-    4. An entity whose state evolves through its behavior (the location button, the legend panel, navigation)? → a class. Its state is in `private` fields; methods called back by the browser or a library are arrow-function fields (`onTap = (): void => { … }`), so they always keep `this`.
+    4. An entity whose state evolves through its behavior (the location button, the legend panel, navigation)? → a class. Its state is in `private` fields; methods called back by the browser or a library are arrow-function fields (`onTap = : void => { … }`), so they always keep `this`.
 
   If another form seems clearer or safer, ask the owner first.
 - Short functions with clear names; the exact limits are in "Code style", "Size".
@@ -119,7 +120,7 @@ The limits the build checks automatically are in "Code style" below; this sectio
 `npm run build` stops on any break below, on a laptop and on every pull request (DESIGN.md section 13.7). Run `npm run format` to lay out the code before committing.
 
 - **Layout:** lines at most 120 characters; Prettier formats the code (`.prettierrc.json`).
-- **Brackets in tests** (the owner's rule, 2026-12-04, following Google's TypeScript style guide, "Grouping parentheses: recommended"): in a test joined by `&&` or `||`, each comparison (`===`, `!==`, `<`, `>`, `<=`, `>=`, and `typeof … ===`) has its own brackets, so the order reads at a glance: `if ((value === null) || Array.isArray(value))`. A single name or a function call needs none (`isGroup`, `Array.isArray(value)`). Never put brackets around the whole expression after `return`, `typeof`, `throw`, or `case` (Google's rule): `return (a < b) || (c === d)`, not `return ((a < b) || (c === d))`. Prettier removes such brackets, so the statement is marked `// prettier-ignore` on the line above. When the test opens a longer block, or is an `else if` (which cannot carry the mark), name the test first and mark that line: `const canOpen = isGroup && (depth < MAX_DEPTH);`, then `if (canOpen)`, so Prettier still lays out the block. Checked in review, not by the build.
+- **Brackets in tests** (the owner's rule, following Google's TypeScript style guide, "Grouping parentheses: recommended"): in a test joined by `&&` or `||`, each comparison (`===`, `!==`, `<`, `>`, `<=`, `>=`, and `typeof … ===`) has its own brackets, so the order reads at a glance: `if ((value === null) || Array.isArray(value))`. A single name or a function call needs none (`isGroup`, `Array.isArray(value)`). Never put brackets around the whole expression after `return`, `typeof`, `throw`, or `case` (Google's rule): `return (a < b) || (c === d)`, not `return ((a < b) || (c === d))`. Prettier removes such brackets, so the statement is marked `// prettier-ignore` on the line above. When the test opens a longer block, or is an `else if` (which cannot carry the mark), name the test first and mark that line: `const canOpen = isGroup && (depth < MAX_DEPTH);`, then `if (canOpen)`, so Prettier still lays out the block. Checked in review, not by the build.
 - **Size:** split anything longer into well-named helpers. Lines are counted without blank lines and comments.
     - A function: at most 50 lines. In `tests/` this includes each test and each `test.describe` block.
     - A file: at most 500 lines.

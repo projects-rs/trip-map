@@ -45,9 +45,9 @@ Example:
 ```ts
 /**
  * What: The first tap on "My location" shows the blue dot at the phone's
- *       position and centers the map on it.
+ * position and centers the map on it.
  * How: Allow location, set a fake position, open the app, tap the button.
- *      Expect the dot at the center of the map.
+ * Expect the dot at the center of the map.
  * Interface: UI-08 button → location.MyLocation → navigator.geolocation (module: location)
  * Specifics: Fake GPS position.
  */
@@ -58,7 +58,7 @@ test("first tap on My location shows the blue dot in the center", async ({ page,
 
 ## 4. Bad-input tests
 
-Every function, class, or object that receives data from outside its own module (a trip file, a user's text, a link, a GPS position, a message, a library's callback, a file a build tool reads) is also tested with inputs its author did not expect (DESIGN.md section 13.4, decided 2026-11-30). Add them in the same pull request as the code.
+Every function, class, or object that receives data from outside its own module (a trip file, a user's text, a link, a GPS position, a message, a library's callback, a file a build tool reads) is also tested with inputs its author did not expect (DESIGN.md section 13.4). Add them in the same pull request as the code.
 
 | Kind | Examples |
 | --- | --- |
@@ -71,7 +71,7 @@ Every function, class, or object that receives data from outside its own module 
 | Duplicates | the same id twice, the same site added twice |
 | Wrong order | stop before start, start twice, a callback after the object is gone |
 
-- **Call the code directly,** in Node, with Playwright's test runner and no page (`test("…", () => { … })` without `{ page }`). Such a test runs once, not once per phone: the first one adds a project for it in `playwright.config.ts`. A build script that runs as soon as it is loaded (`tools/check-references.ts`) is run instead, with `spawnSync`, on small fake files written in a new temporary folder and deleted after; never on the real `site/` (`tests/check-references.node.spec.ts`).
+- **Call the code directly,** in Node, with Playwright's test runner and no page (`test("…", => { … })` without `{ page }`). Such a test runs once, not once per phone: the first one adds a project for it in `playwright.config.ts`. A build script that runs as soon as it is loaded (`tools/check-references.ts`) is run instead, with `spawnSync`, on small fake files written in a new temporary folder and deleted after; never on the real `site/` (`tests/check-references.node.spec.ts`).
 - **Expect** a clear refusal (an `Error` with a useful message, or a returned problem) or a safe default. Never a crash, a hang, or outside text shown as HTML.
 - **Describe each test** with the block of section 3. When the input is an attack, fill **Threat** and **Hazard** too.
 - Test the kinds that can really reach the code; a function that only ever receives a number from the compiler-checked app need not be tested with text.
