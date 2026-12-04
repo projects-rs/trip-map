@@ -451,3 +451,25 @@ test("rule S2: the less known invisible characters", () => {
   firstSite(trip)["desc"] = `I ${String.fromCodePoint(0x2764, 0xfe0f)} tapas`;
   expect(check(trip).problems).toEqual([]);
 });
+
+/**
+ * What: A message quotes at most 60 characters of the file's own text, so a crafted file cannot make the report
+ *       unreadable; a "/" or "~" in a field's name is written as JSON Pointer does in the place shown
+ *       (security review of plan PR 7, finding S3).
+ * How: A site with an unknown field whose name is 10,000 characters long; expect one note, its message under 150
+ *      characters, ending the name with "…". A field named "a/b~c"; expect the place "/sites/0/a~1b~0c".
+ * Interface: check-trip.checkTrip → known-fields.unknownFields → shape-messages.quote, pointerPart
+ * Threat: a report flooded with the file's own text.
+ * Hazard: the user cannot read the report, or copy it to the AI that wrote the trip.
+ */
+test("messages quote at most 60 characters of the file", () => {
+  const trip = goodTrip();
+  firstSite(trip)["x".repeat(10_000)] = 1;
+  const [note] = check(trip).problems;
+  expect(note?.rule).toBe("I12");
+  expect(note?.message.length ?? 0).toBeLessThan(150);
+  expect(note?.message).toContain(`"${"x".repeat(60)}…"`);
+  const slashed = goodTrip();
+  firstSite(slashed)["a/b~c"] = 1;
+  expect(check(slashed).problems[0]?.where).toBe("/sites/0/a~1b~0c");
+});

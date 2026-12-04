@@ -9,7 +9,7 @@
 
 import { FORMAT_MAJOR, FORMAT_VERSION, type Trip } from "./trip.ts";
 import checkShape from "./trip-shape.cjs";
-import { shapeProblems } from "./shape-messages.ts";
+import { quote, shapeProblems } from "./shape-messages.ts";
 import { checkLinks, checkTexts } from "./check-safety.ts";
 import { unknownFields } from "./known-fields.ts";
 import iconSet from "../../icons/icons.json" with { type: "json" };
@@ -128,7 +128,7 @@ function checkUnique(ids: string[], what: string, where: string, problems: Probl
   const seen = new Set<string>();
   for (const id of ids) {
     if (seen.has(id)) {
-      problems.push({ rule: "I6", level: "error", where, message: `Two ${what} have the same ID "${id}".` });
+      problems.push({ rule: "I6", level: "error", where, message: `Two ${what} have the same ID "${quote(id)}".` });
     }
     seen.add(id);
   }
@@ -147,7 +147,7 @@ function checkIdsAndReferences(trip: Trip, problems: Problem[]): void {
   checkUnique(legendIds, "legends", "/legends", problems);
   for (const [l, legend] of trip.legends.entries()) {
     const entryIds = legend.entries.map((entry) => entry.id);
-    checkUnique(entryIds, `entries in legend "${legend.name}"`, `/legends/${l}/entries`, problems);
+    checkUnique(entryIds, `entries in legend "${quote(legend.name)}"`, `/legends/${l}/entries`, problems);
   }
 
   // I7: references: an entry lists its sites by ID, and every such ID must be a real site.
@@ -156,7 +156,7 @@ function checkIdsAndReferences(trip: Trip, problems: Problem[]): void {
     for (const [e, entry] of legend.entries.entries()) {
       for (const id of entry.sites) {
         if (known.has(id)) continue; // a real site: fine
-        const message = `Entry "${entry.name}" lists site "${id}", which does not exist.`;
+        const message = `Entry "${quote(entry.name)}" lists site "${quote(id)}", which does not exist.`;
         problems.push({ rule: "I7", level: "error", where: `/legends/${l}/entries/${e}/sites`, message });
       }
     }
@@ -169,7 +169,7 @@ function checkIcons(trip: Trip, problems: Problem[]): void {
     const since = ICONS.get(site.icon);
     // prettier-ignore
     if ((since !== undefined) && isSameOrOlder(since, trip.iconSetVersion)) continue;
-    const message = `Site "${site.name}" uses icon "${site.icon}", which is not in icon set ${trip.iconSetVersion}.`;
+    const message = `Site "${quote(site.name)}" uses icon "${quote(site.icon)}", which is not in icon set ${trip.iconSetVersion}.`;
     problems.push({ rule: "I9", level: "error", where: `/sites/${index}/icon`, message });
   }
 }
@@ -182,7 +182,7 @@ function checkPublic(trip: Trip, problems: Problem[]): void {
   }
   for (const [index, site] of trip.sites.entries()) {
     if (site.groupOnly !== true) continue;
-    const message = `Site "${site.name}" is for the group only and cannot be public.`;
+    const message = `Site "${quote(site.name)}" is for the group only and cannot be public.`;
     problems.push({ rule: "I11", level: "error", where: `/sites/${index}`, message });
   }
 }
@@ -194,14 +194,14 @@ function checkUnused(trip: Trip, problems: Problem[]): void {
     for (const [e, entry] of legend.entries.entries()) {
       for (const id of entry.sites) listed.add(id);
       if (entry.sites.length > 0) continue;
-      const message = `Entry "${entry.name}" has no sites.`;
+      const message = `Entry "${quote(entry.name)}" has no sites.`;
       problems.push({ rule: "I12", level: "note", where: `/legends/${l}/entries/${e}`, message });
     }
   }
   if (trip.legends.length === 0) return; // no legends at all: nothing to be listed in
   for (const [index, site] of trip.sites.entries()) {
     if (listed.has(site.id)) continue;
-    const message = `Site "${site.name}" is in no legend entry, so it shows in "Other".`;
+    const message = `Site "${quote(site.name)}" is in no legend entry, so it shows in "Other".`;
     problems.push({ rule: "I12", level: "note", where: `/sites/${index}`, message });
   }
 }

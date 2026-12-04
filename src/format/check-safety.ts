@@ -9,7 +9,7 @@
 
 import type { Trip } from "./trip.ts";
 import type { Problem } from "./check-trip.ts";
-import { ownerOf } from "./shape-messages.ts";
+import { ownerOf, pointerPart, quote } from "./shape-messages.ts";
 import checkShape from "./trip-shape.cjs";
 
 /** Link shorteners (section 14.3.2, rule R3): they hide where a link really goes. */
@@ -95,7 +95,7 @@ function linkProblems(link: string, owner: string, where: string): Problem[] {
   }
   // prettier-ignore
   if ((address.username !== "") || (address.password !== "")) {
-    return linkError("R4", where, `${owner}: this link hides a name before "@"; it really goes to ${host}.`);
+    return linkError("R4", where, `${owner}: this link hides a name before "@"; it really goes to ${quote(host)}.`);
   }
   if (address.port !== "") {
     return linkError("R5", where, `${owner}: this link uses an unusual port (:${address.port}).`);
@@ -103,7 +103,7 @@ function linkProblems(link: string, owner: string, where: string): Problem[] {
   // The browser writes letters from other alphabets in a link's address as xn--…: a lookalike
   // address, such as booking.com with a Cyrillic "і", shows here in its real form.
   if (host.split(".").some((part) => part.startsWith("xn--"))) {
-    const message = `${owner}: this link's address uses unusual letters. It really goes to ${host}; is that right?`;
+    const message = `${owner}: this link's address uses unusual letters. It really goes to ${quote(host)}; is that right?`;
     return [{ rule: "R6", level: "ask", where, message }];
   }
   return [];
@@ -114,7 +114,7 @@ export function checkLinks(trip: Trip): Problem[] {
   const problems: Problem[] = [];
   for (const [index, site] of trip.sites.entries()) {
     if (site.url === undefined) continue;
-    problems.push(...linkProblems(site.url, `Site "${site.name}"`, `/sites/${index}/url`));
+    problems.push(...linkProblems(site.url, `Site "${quote(site.name)}"`, `/sites/${index}/url`));
   }
   return problems;
 }
@@ -172,7 +172,7 @@ function allTexts(data: unknown): { texts: FoundText[]; stop: Stop | null } {
     if (canOpen) {
       for (const [key, child] of Object.entries(value)) {
         texts.push({ path, text: key });
-        toVisit.push({ path: `${path}/${key}`, value: child, depth: depth + 1 });
+        toVisit.push({ path: `${path}/${pointerPart(key)}`, value: child, depth: depth + 1 });
       }
     }
     next = toVisit.pop();
@@ -188,7 +188,7 @@ function stopProblem(stop: Stop, data: unknown): Problem {
   const list = names[names.length - 1] ?? "a list";
   const message = stop.tooDeep
     ? `${owner} is nested too deeply; a trip goes at most ${MAX_DEPTH} levels deep.`
-    : `${owner} has ${stop.length} "${list}"; the most a list may hold is ${MAX_LIST}.`;
+    : `${owner} has ${stop.length} "${quote(list)}"; the most a list may hold is ${MAX_LIST}.`;
   return { rule: "I5", level: "error", where: stop.path, message };
 }
 

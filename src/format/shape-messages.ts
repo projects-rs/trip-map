@@ -45,6 +45,22 @@ const TYPE_WORDS: Record<string, string> = {
   object: "a group of fields { }",
 };
 
+/** The most characters of the file's own text a message quotes; longer is cut, with "…" after it. */
+export const MAX_QUOTE = 60;
+
+/**
+ * A text from the file, as a message quotes it: cut at MAX_QUOTE characters, so a broken or crafted file
+ * cannot make a report too long to read (security review of plan PR 7, finding S3).
+ */
+export function quote(text: string): string {
+  return text.length > MAX_QUOTE ? `${text.slice(0, MAX_QUOTE)}…` : text;
+}
+
+/** A name as one part of a place in the file, as JSON Pointer writes it: "/" as "~1", "~" as "~0". */
+export function pointerPart(name: string): string {
+  return name.replaceAll("~", "~0").replaceAll("/", "~1");
+}
+
 /** Reads the value at a path such as "/sites/3" in the parsed file; undefined when it is not there. */
 function valueAt(data: unknown, parts: string[]): unknown {
   let value = data;
@@ -66,7 +82,7 @@ function nameAt(data: unknown, parts: string[]): string | undefined {
 function itemName(kind: string, data: unknown, parts: string[]): string {
   const name = nameAt(data, parts);
   const place = Number(parts[parts.length - 1]) + 1;
-  return name === undefined ? `${kind} ${place}` : `${kind} "${name}"`;
+  return name === undefined ? `${kind} ${place}` : `${kind} "${quote(name)}"`;
 }
 
 /**

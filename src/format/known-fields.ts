@@ -9,6 +9,7 @@
 import type { Trip } from "./trip.ts";
 import type { Problem } from "./check-trip.ts";
 import checkShape from "./trip-shape.cjs";
+import { pointerPart, quote } from "./shape-messages.ts";
 
 /** The fields of each kind of object in the format. */
 const KNOWN = checkShape.knownFields;
@@ -17,8 +18,8 @@ const KNOWN = checkShape.knownFields;
 function noteUnknown(value: object, known: string[], owner: string, path: string, problems: Problem[]): void {
   for (const field of Object.keys(value)) {
     if (known.includes(field)) continue;
-    const message = `${owner} has a field "${field}" that the app does not use. Is it misspelled?`;
-    problems.push({ rule: "I12", level: "note", where: `${path}/${field}`, message });
+    const message = `${owner} has a field "${quote(field)}" that the app does not use. Is it misspelled?`;
+    problems.push({ rule: "I12", level: "note", where: `${path}/${pointerPart(field)}`, message });
   }
 }
 
@@ -32,14 +33,14 @@ export function unknownFields(trip: Trip): Problem[] {
     noteUnknown(trip.offlineArea, KNOWN.area, "The trip's offline area", "/offlineArea", problems);
   }
   for (const [s, site] of trip.sites.entries()) {
-    const owner = `Site "${site.name}"`;
+    const owner = `Site "${quote(site.name)}"`;
     noteUnknown(site, KNOWN.site, owner, `/sites/${s}`, problems);
     if (typeof site.hours === "object") noteUnknown(site.hours, KNOWN.hours, owner, `/sites/${s}/hours`, problems);
   }
   for (const [l, legend] of trip.legends.entries()) {
-    noteUnknown(legend, KNOWN.legend, `Legend "${legend.name}"`, `/legends/${l}`, problems);
+    noteUnknown(legend, KNOWN.legend, `Legend "${quote(legend.name)}"`, `/legends/${l}`, problems);
     for (const [e, entry] of legend.entries.entries()) {
-      noteUnknown(entry, KNOWN.entry, `Entry "${entry.name}"`, `/legends/${l}/entries/${e}`, problems);
+      noteUnknown(entry, KNOWN.entry, `Entry "${quote(entry.name)}"`, `/legends/${l}/entries/${e}`, problems);
     }
   }
   return problems;
