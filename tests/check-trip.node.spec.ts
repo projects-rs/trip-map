@@ -33,10 +33,21 @@ function goodTrip(): Dictionary {
   };
 }
 
+/** Says whether a value is a list of dictionaries, checking each item, so no unchecked type slips through. */
+function isDictionaryList(value: unknown): value is Dictionary[] {
+  if (!Array.isArray(value)) return false;
+  for (const item of value) {
+    // prettier-ignore
+    const isDictionary = (typeof item === "object") && (item !== null) && !Array.isArray(item);
+    if (!isDictionary) return false;
+  }
+  return true;
+}
+
 /** The trip's list of sites, to change in a test. */
 function sitesOf(trip: Dictionary): Dictionary[] {
   const sites = trip["sites"];
-  if (!Array.isArray(sites)) throw new Error("the test trip has no list of sites");
+  if (!isDictionaryList(sites)) throw new Error("the test trip has no list of sites");
   return sites;
 }
 

@@ -23,9 +23,8 @@ function noteUnknown(value: object, known: string[], owner: string, path: string
   }
 }
 
-/** Lists every field of the trip that the format does not know, as notes. */
-export function unknownFields(trip: Trip): Problem[] {
-  const problems: Problem[] = [];
+/** Adds a note to problems for every field of the trip that the format does not know. */
+export function unknownFields(trip: Trip, problems: Problem[]): void {
   noteUnknown(trip, KNOWN.trip, "The trip", "", problems);
   noteUnknown(trip.place, KNOWN.place, "The trip's place", "/place", problems);
   if (trip.start !== undefined) noteUnknown(trip.start, KNOWN.view, "The trip's start", "/start", problems);
@@ -43,5 +42,4 @@ export function unknownFields(trip: Trip): Problem[] {
       noteUnknown(entry, KNOWN.entry, `Entry "${quote(entry.name)}"`, `/legends/${l}/entries/${e}`, problems);
     }
   }
-  return problems;
 }

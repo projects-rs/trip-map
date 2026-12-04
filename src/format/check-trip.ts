@@ -228,23 +228,22 @@ function checkUnused(trip: Trip, problems: Problem[]): void {
  * @param context  What the trip is checked for: "own", "group", or "public".
  */
 export function checkTrip(text: string, context: CheckContext): CheckResult {
-  const problems: Problem[] = [];
+  const problems: Problem[] = []; // every check adds its problems to the one list it is given
   const data = readJson(text, problems);
   // prettier-ignore
   if ((data === null) || !checkVersion(data, problems)) return { trip: null, problems };
-  const texts = checkTexts(data);
-  problems.push(...texts.problems);
-  if (texts.isNotATrip) return { trip: null, problems }; // too deep, or a list too long: nothing more to check
+  const isNotATrip = checkTexts(data, problems);
+  if (isNotATrip) return { trip: null, problems }; // too deep, or a list too long: nothing more to check
   if (!checkShape(data)) {
-    problems.push(...shapeProblems(checkShape.errors ?? [], data));
+    shapeProblems(checkShape.errors ?? [], data, problems);
     return { trip: null, problems };
   }
   checkIdsAndReferences(data, problems);
   checkIcons(data, problems);
   if (context === "public") checkPublic(data, problems); // I10, I11: never on an own or group trip
-  problems.push(...checkLinks(data));
+  checkLinks(data, problems);
   checkUnused(data, problems);
-  problems.push(...unknownFields(data));
+  unknownFields(data, problems);
   const hasError = problems.some((problem) => problem.level === "error");
   return { trip: hasError ? null : data, problems };
 }

@@ -11,15 +11,18 @@ import type { Problem } from "./check-trip.ts";
 import { FORMAT_VERSION } from "./trip.ts";
 import iconSet from "../../icons/icons.json" with { type: "json" };
 
+/** An example of one day's opening hours, used by every message about hours. */
+const HOURS_EXAMPLE = "09:00-18:00";
+
 /** How a value that breaks a pattern should look, by field name: the hint the message gives. */
 const LOOKS_LIKE: Record<string, string> = {
-  mon: "09:00-18:00",
-  tue: "09:00-18:00",
-  wed: "09:00-18:00",
-  thu: "09:00-18:00",
-  fri: "09:00-18:00",
-  sat: "09:00-18:00",
-  sun: "09:00-18:00",
+  mon: HOURS_EXAMPLE,
+  tue: HOURS_EXAMPLE,
+  wed: HOURS_EXAMPLE,
+  thu: HOURS_EXAMPLE,
+  fri: HOURS_EXAMPLE,
+  sat: HOURS_EXAMPLE,
+  sun: HOURS_EXAMPLE,
   color: "#E8590C",
   country: 'two capital letters, such as "ES"',
   timezone: '"Europe/Madrid"',
@@ -154,7 +157,7 @@ const SAY: Record<string, (finding: Finding) => Said> = {
   uniqueItems: ({ owner }) => ({ rule: "I8", text: `${owner} lists the same site twice.` }),
   oneOf: ({ owner }) => ({
     rule: "I4",
-    text: `${owner}: "hours" should be "always", or hours per day such as "mon": "09:00-18:00".`,
+    text: `${owner}: "hours" should be "always", or hours per day such as "mon": "${HOURS_EXAMPLE}".`,
   }),
 };
 
@@ -202,13 +205,12 @@ function isRepeat(error: ShapeError, all: ShapeError[]): boolean {
  *
  * @param errors  The schema checker's findings.
  * @param data  The parsed file, to name the sites and entries in the messages.
+ * @param problems  The list the problems are added to.
  */
-export function shapeProblems(errors: ShapeError[], data: unknown): Problem[] {
-  const problems: Problem[] = [];
+export function shapeProblems(errors: ShapeError[], data: unknown, problems: Problem[]): void {
   for (const error of errors) {
     if (isRepeat(error, errors)) continue;
     const { rule, text } = describe(error, data);
     problems.push({ rule, level: "error", where: error.instancePath, message: text });
   }
-  return problems;
 }

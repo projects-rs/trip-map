@@ -110,14 +110,12 @@ function linkProblems(link: string, owner: string, where: string): Problem[] {
   return [];
 }
 
-/** Checks the link of every site (rules R2 to R6, section 14.3.2). */
-export function checkLinks(trip: Trip): Problem[] {
-  const problems: Problem[] = [];
+/** Checks the link of every site (rules R2 to R6, section 14.3.2), and adds what it finds to problems. */
+export function checkLinks(trip: Trip, problems: Problem[]): void {
   for (const [index, site] of trip.sites.entries()) {
     if (site.url === undefined) continue;
     problems.push(...linkProblems(site.url, `Site "${quote(site.name)}"`, `/sites/${index}/url`));
   }
-  return problems;
 }
 
 /** One text of the file, and where it is, such as "/sites/3/desc". */
@@ -200,12 +198,15 @@ function stopProblem(stop: Stop, data: unknown): Problem {
  * not JSON does.
  *
  * @param data  The parsed file, before or after the schema check.
- * @returns  The problems, and whether the file is not a trip, so the checker stops there.
+ * @param problems  The list the problems found are added to.
+ * @returns  Whether the file is not a trip, so the checker stops there.
  */
-export function checkTexts(data: unknown): { problems: Problem[]; isNotATrip: boolean } {
-  const problems: Problem[] = [];
+export function checkTexts(data: unknown, problems: Problem[]): boolean {
   const { texts, stop } = allTexts(data);
-  if (stop !== null) return { problems: [stopProblem(stop, data)], isNotATrip: true };
+  if (stop !== null) {
+    problems.push(stopProblem(stop, data));
+    return true;
+  }
   for (const { path, text } of texts) {
     const hasMarkup = MARKUP.test(text);
     const hasHidden = HIDDEN.test(text);
@@ -220,5 +221,5 @@ export function checkTexts(data: unknown): { problems: Problem[]; isNotATrip: bo
       problems.push({ rule: "S2", level: "error", where: path, message });
     }
   }
-  return { problems, isNotATrip: false };
+  return false;
 }
