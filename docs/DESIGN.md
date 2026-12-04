@@ -1509,7 +1509,13 @@ The report lists each problem with its location in the file and a plain explanat
 
 #### The checker's rules (decided 2026-12-03)
 
-Every rule the checker applies, by kind, with its **level**: **Error**, the trip is not accepted until it is fixed; **Ask**, the user confirms before the trip is used; **Note**, shown but not blocking. "Public" means a trip for the Trips repository; "own" means a local or group trip. Each rule has its own test (plan PR 7).
+The tables below list every rule the checker applies, grouped by kind. Each rule has a **level**:
+
+- **Error**: the trip is not accepted until the problem is fixed.
+- **Ask**: the user is asked to confirm before the trip is used.
+- **Note**: the problem is shown, but does not stop the trip.
+
+Some levels depend on what the trip is for: "public" is a trip for the Trips repository, and "own" is the user's own trip, local or group (see "Contexts" below). Every rule has its own test (plan PR 7).
 
 **Contexts** (decided 2026-12-04, from the review of plan PR 7). The checker is told what a trip is checked for, and each rule applies only where it is right:
 
