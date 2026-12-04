@@ -330,15 +330,23 @@ test("ordinary text in any language passes", () => {
 
 /**
  * What: Unusual shapes never crash or hang the checker: they are refused with a message.
- * How: An unknown field nested 100,000 levels deep (refused by its depth, rule I5); sites as an object; legends as text; a site that is a number;
- *      NaN and Infinity (JSON writes them as null); expect a list of problems each time, never an exception.
+ * How: An unknown field nested 100,000 levels deep, in a trip that also has no title and a <script> field:
+ *      expect only the depth problem (rule I5), since the checker stops there. Then sites as an object; legends
+ *      as text; a site that is a number; NaN and Infinity (JSON writes them as null); expect a list of problems
+ *      each time, never an exception.
  * Interface: check-trip.checkTrip
  */
 test("unusual shapes are refused, never a crash", () => {
   const deep = "[".repeat(100_000) + "]".repeat(100_000);
-  const deepText = JSON.stringify(goodTrip()).replace(/^\{/, `{"deep":${deep},`);
+  const deepTrip = goodTrip();
+  delete deepTrip["title"]; // would be "no title" (I3) if the checker went on
+  deepTrip["note"] = "<script>"; // would be S4 if the checker went on
+  const deepText = JSON.stringify(deepTrip).replace(/^\{/, `{"deep":${deep},`);
   const deepResult = checkTrip(deepText, false);
-  expect(deepResult.problems[0]?.message).toBe("The trip is nested too deeply; a trip goes at most 12 levels deep.");
+  expect(deepResult.problems.map((problem) => problem.message)).toEqual([
+    "The trip is nested too deeply; a trip goes at most 12 levels deep.",
+  ]);
+  expect(deepResult.trip).toBeNull();
   const changes: ((trip: Dictionary) => void)[] = [
     (trip) => (trip["sites"] = {}),
     (trip) => (trip["legends"] = "day"),

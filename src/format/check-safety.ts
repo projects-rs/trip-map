@@ -123,17 +123,20 @@ function allTexts(data: unknown): { texts: FoundText[]; tooDeepAt: string | null
 }
 
 /**
- * Checks every text in the file for markup and hidden characters (rules S4 and S5), and that the
- * file is not nested deeper than MAX_DEPTH (rule I5).
+ * Checks that the file is not nested deeper than MAX_DEPTH (rule I5), then every text in it for
+ * markup and hidden characters (rules S4 and S5). A file nested too deep is never a trip, so it
+ * gets that one problem and nothing more, as a file that is not JSON does (decided 2026-12-04).
  *
  * @param data  The parsed file, before or after the schema check.
+ * @returns  The problems, and whether the file is too deep, so the checker stops there.
  */
-export function checkTexts(data: unknown): Problem[] {
+export function checkTexts(data: unknown): { problems: Problem[]; isTooDeep: boolean } {
   const problems: Problem[] = [];
   const { texts, tooDeepAt } = allTexts(data);
   if (tooDeepAt !== null) {
     const message = `${ownerOf(tooDeepAt, data)} is nested too deeply; a trip goes at most ${MAX_DEPTH} levels deep.`;
     problems.push({ rule: "I5", level: "error", where: tooDeepAt, message });
+    return { problems, isTooDeep: true };
   }
   for (const { path, text } of texts) {
     const owner = ownerOf(path, data);
@@ -146,5 +149,5 @@ export function checkTexts(data: unknown): Problem[] {
       problems.push({ rule: "S5", level: "error", where: path, message });
     }
   }
-  return problems;
+  return { problems, isTooDeep: false };
 }

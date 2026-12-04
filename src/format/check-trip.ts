@@ -208,7 +208,9 @@ export function checkTrip(text: string, isPublic: boolean): CheckResult {
   const data = readJson(text, problems);
   // prettier-ignore
   if ((data === null) || !checkVersion(data, problems)) return { trip: null, problems };
-  problems.push(...checkTexts(data));
+  const texts = checkTexts(data);
+  problems.push(...texts.problems);
+  if (texts.isTooDeep) return { trip: null, problems }; // never a trip: nothing more to check
   if (!checkShape(data)) {
     problems.push(...shapeProblems(checkShape.errors ?? [], data));
     return { trip: null, problems };
