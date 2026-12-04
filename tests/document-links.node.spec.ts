@@ -44,7 +44,14 @@ function textLines(file: string): { number: number; text: string }[] {
  * and with spaces as "-". "## 11. Reviewing sensitive files" gives "11-reviewing-sensitive-files".
  */
 function anchorOf(heading: string): string {
-  const plain = heading.replace(/<[^>]+>/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
+  // HTML tags are removed until none is left: removing once could join the pieces of "<<b>x>" into a new tag.
+  let withoutTags = heading;
+  let before = "";
+  while (withoutTags !== before) {
+    before = withoutTags;
+    withoutTags = withoutTags.replace(/<[^>]*>/g, "");
+  }
+  const plain = withoutTags.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
   return plain
     .trim()
     .toLowerCase()
