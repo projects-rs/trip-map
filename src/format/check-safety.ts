@@ -27,6 +27,19 @@ const SHORTENERS = [
   "shorturl.at",
 ];
 
+/**
+ * Says whether a link's host is a link shortener (rule R3): the shortener itself, or any address under it,
+ * such as www.bit.ly or m.tiny.cc (security review of plan PR 7, finding S1). The "." before the name keeps
+ * notbit.ly from matching bit.ly.
+ */
+function isShortener(host: string): boolean {
+  for (const name of SHORTENERS) {
+    // prettier-ignore
+    if ((host === name) || host.endsWith(`.${name}`)) return true;
+  }
+  return false;
+}
+
 /** Finds a bare internet address, such as 185.23.4.9, or one in brackets, such as [::1] (rule R2). */
 const BARE_ADDRESS = /^(\d{1,3}(\.\d{1,3}){3}|\[.*\])$/;
 
@@ -61,11 +74,12 @@ function linkProblems(link: string, owner: string, where: string): Problem[] {
   } catch {
     return linkError("R1", where, `${owner}: this link is not a working address.`);
   }
-  const host = address.hostname;
+  // A trailing dot ("bit.ly.") names the same site, so it is dropped before comparing.
+  const host = address.hostname.replace(/\.$/, "");
   if (BARE_ADDRESS.test(host)) {
     return linkError("R2", where, `${owner}: this link is a bare internet address, which hides where it goes.`);
   }
-  if (SHORTENERS.includes(host.replace(/^www\./, ""))) {
+  if (isShortener(host)) {
     return linkError("R3", where, `${owner}: this link uses a link shortener, which hides where it goes.`);
   }
   // prettier-ignore

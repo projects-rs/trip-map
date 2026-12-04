@@ -410,3 +410,23 @@ test("a list far too long is refused at once", () => {
   expect(result.trip).toBeNull();
   expect(took, "milliseconds").toBeLessThan(500);
 });
+
+/**
+ * What: Rule R3 also refuses a shortener written with a trailing dot, or through one of its subdomains, and
+ *       does not mistake another site whose name merely ends the same way (security review of plan PR 7, S1).
+ * How: Links to bit.ly. (trailing dot), m.tiny.cc, and www.bit.ly; expect R3 each. A link to notbit.ly; expect
+ *      no problem.
+ * Interface: check-trip.checkTrip → check-safety.checkLinks
+ * Threat: a shortener hidden by an equivalent form of its address.
+ * Hazard: a link that hides where it really goes, such as a fake booking page.
+ */
+test("link rule R3: shorteners in every form", () => {
+  for (const url of ["https://bit.ly./abc", "https://m.tiny.cc/abc", "https://www.bit.ly/abc"]) {
+    const trip = goodTrip();
+    firstSite(trip)["url"] = url;
+    expect(rulesOf(check(trip)), url).toEqual(["R3 error"]);
+  }
+  const trip = goodTrip();
+  firstSite(trip)["url"] = "https://notbit.ly/abc";
+  expect(check(trip).problems).toEqual([]);
+});
