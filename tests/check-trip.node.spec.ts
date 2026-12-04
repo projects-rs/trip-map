@@ -254,60 +254,77 @@ test("rule I12: notes do not stop the trip", () => {
 });
 
 /**
- * What: Rules S1 and S2: links must be https, and must not hide where they go.
- * How: http://, a bare address, a shortener, a hidden user name, an unusual port; expect each refused.
- *      (A javascript: link is also code-like text, rule S4: tested below.)
- * Interface: check-trip.checkTrip → trip-shape (S1) and check-safety.checkLinks (S2)
+ * What: Link rules R1 to R5 (DESIGN.md section 14.3.2): links must be https, and must not hide where they go.
+ * How: http://, a bare address, a shortener, a hidden user name, an unusual port; expect each refused, with its
+ *      own rule and message. (A javascript: link is also code-like text, rule S1: tested below.)
+ * Interface: check-trip.checkTrip → trip-shape (R1) and check-safety.checkLinks (R2 to R5)
  * Threat: a link that opens a different site than it seems to (phishing), or runs code (javascript:).
  * Hazard: the user opens a harmful page from a trip they trust.
  */
-test("rules S1 and S2: links", () => {
+test("link rules R1 to R5", () => {
   const withUrl =
     (url: string): BrokenCase["breakIt"] =>
     (trip) =>
       (firstSite(trip)["url"] = url);
-  const hides = 'Site "Museum A": this link hides where it goes.';
+  const site = 'Site "Museum A"';
   expectEachRefused([
-    { breakIt: withUrl("http://example.com"), rule: "S1", message: 'Site "Museum A": links must start with https://.' },
-    { breakIt: withUrl("https://185.23.4.9/"), rule: "S2", message: hides },
-    { breakIt: withUrl("https://bit.ly/abc"), rule: "S2", message: hides },
-    { breakIt: withUrl("https://booking.com@evil.example/"), rule: "S2", message: hides },
-    { breakIt: withUrl("https://example.com:8080/"), rule: "S2", message: hides },
+    { breakIt: withUrl("http://example.com"), rule: "R1", message: `${site}: links must start with https://.` },
+    {
+      breakIt: withUrl("https://185.23.4.9/"),
+      rule: "R2",
+      message: `${site}: this link is a bare internet address, which hides where it goes.`,
+    },
+    {
+      breakIt: withUrl("https://bit.ly/abc"),
+      rule: "R3",
+      message: `${site}: this link uses a link shortener, which hides where it goes.`,
+    },
+    {
+      breakIt: withUrl("https://booking.com@evil.example/"),
+      rule: "R4",
+      message: `${site}: this link hides a name before "@"; it really goes to evil.example.`,
+    },
+    {
+      breakIt: withUrl("https://example.com:8080/"),
+      rule: "R5",
+      message: `${site}: this link uses an unusual port (:8080).`,
+    },
   ]);
 });
 
 /**
- * What: Rule S3: a lookalike address is asked about, in its real form; the trip opens if the user agrees.
- * How: A link to "bookіng.com" with a Cyrillic "і"; expect one S3 question naming xn--…, and a trip.
+ * What: Link rule R6 (DESIGN.md section 14.3.2): a lookalike address is asked about, in its real form; the
+ *       trip opens if the user agrees.
+ * How: A link to "bookіng.com" with a Cyrillic "і"; expect one R6 question naming xn--…, and a trip.
  * Interface: check-trip.checkTrip → check-safety.checkLinks
  * Threat: a lookalike (homograph) address.
  * Hazard: the user trusts a page that only looks like a known site.
  */
-test("rule S3: lookalike addresses are asked about", () => {
+test("link rule R6: lookalike addresses are asked about", () => {
   const trip = goodTrip();
   firstSite(trip)["url"] = "https://bookіng.com/";
   const result = check(trip);
-  expect(rulesOf(result)).toEqual(["S3 ask"]);
+  expect(rulesOf(result)).toEqual(["R6 ask"]);
   expect(result.problems[0]?.message).toContain("xn--");
   expect(result.trip).not.toBeNull();
 });
 
 /**
- * What: Rules S4 and S5: no markup or hidden characters, in any text, also in unknown fields and field names.
+ * What: Rules S1 and S2: no markup or hidden characters, in any text, also in unknown fields and field names.
  * How: An <img onerror> name, <script> in an unknown field, javascript: as a field name, a zero-width space,
  *      and a right-to-left override; expect each refused, with the S rule first.
  * Interface: check-trip.checkTrip → check-safety.checkTexts
  * Threat: script injection (XSS) through a trip's text; a name that reads differently than it is.
  * Hazard: code from a trip running in the app, or a misleading name; plain text is the second wall (section 14.3).
  */
-test("rules S4 and S5: harmful text anywhere", () => {
+test("rules S1 and S2: harmful text anywhere", () => {
   const changes: [(trip: Dictionary) => void, string][] = [
-    [(trip) => (firstSite(trip)["name"] = "<img src=x onerror=alert(1)>"), "S4"],
-    [(trip) => (firstSite(trip)["notes"] = "<script>alert(1)</script>"), "S4"],
-    [(trip) => (trip["javascript:alert(1)"] = 1), "S4"],
-    [(trip) => (firstSite(trip)["url"] = "javascript:alert(1)"), "S4"],
-    [(trip) => (firstSite(trip)["name"] = "Museum\u200BA"), "S5"],
-    [(trip) => (firstSite(trip)["desc"] = "Open \u202Edaily"), "S5"],
+    [(trip) => (firstSite(trip)["name"] = "<img src=x onerror=alert(1)>"), "S1"],
+    [(trip) => (firstSite(trip)["notes"] = "<script>alert(1)</script>"), "S1"],
+    [(trip) => (trip["javascript:alert(1)"] = 1), "S1"],
+    [(trip) => (firstSite(trip)["url"] = "javascript:alert(1)"), "S1"],
+    [(trip) => (firstSite(trip)["name"] = "Museum\u200BA"), "S2"],
+    [(trip) => (firstSite(trip)["desc"] = "Open \u202Edaily"), "S2"],
   ];
   for (const [breakIt, rule] of changes) {
     const trip = goodTrip();

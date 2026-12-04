@@ -1537,7 +1537,7 @@ Where a level below says "own", it applies to both `own` and `group` trips. In t
 | I10 | `copyright` and `license` present in a public trip | Error (public) | No `license` | A public trip needs a copyright and a license. |
 | I11 | No group-only site in a public trip | Error (public) | `"groupOnly": true` | Site "Apartment" is for the group only and cannot be public. |
 | I12 | A site in no legend entry; an empty entry; a field the format does not know | Note | `"adress"` (misspelled) | Site "Café X" has a field "adress" that the app does not use. Did you mean "address"? |
-| I13 | Dead links (the page no longer exists) | — | — | **Not in the app**: checking means contacting other websites, which the security policy forbids and which would tell them what the user opens. Checked on GitHub for public trips (section 14.3.2) |
+| I13 | Links: every link passes the link check | — | — | **Decided in one place, section 14.3.2**: the link rules R1 to R6, harmful-site lists, and dead links, with where each runs (on the phone, on GitHub) and when it is built |
 
 **Privacy** (section 14.2)
 
@@ -1554,20 +1554,16 @@ The privacy and security rules read **every text in the file**, in every field, 
 | P7 | Names of private people | Ask (public) | "Ask for Daniel Cohen" | Site "Café X" may name a private person. |
 | P8 | Dates or weekdays of travel in a trip's texts (title, subtitle, entries, descriptions) | Ask | "Fri Dec 11"; "Dec 10–15" | "Fri 11" may tell others when you travel. Use "Day 1", or remove the date? |
 
-**Security** (sections 14.3 and 14.3.2)
+**Security** (section 14.3). The rules for **links** are all in section 14.3.2 (rule I13 above); these are the rules for every other text.
 
 | # | Rule | Level | Example caught | Message |
 | --- | --- | --- | --- | --- |
-| S1 | Only `https://` links (R1) | Error | `http://…`, `javascript:…`, `intent://…` | Site "Café X": links must start with https://. |
-| S2 | No bare internet addresses (R2), link shorteners (R3), hidden user names (R4), or unusual ports (R5) | Error | `https://185.23.4.9/`, `https://bit.ly/…`, `https://booking.com@evil.com`, `:8080` | Site "Café X": this link hides where it goes. |
-| S3 | Lookalike addresses (R6), shown in their real form | Ask | `bookіng.com` with a Cyrillic "і" | Site "Hotel": this link looks like booking.com but is not. It really goes to xn--…; is that right? |
-| S4 | No markup or script in text: `<script`, `<img`, `on…=`, `javascript:` in names, addresses, or descriptions | Error | `"name": "<img src=x onerror=…>"` | Site name contains code-like text, which is not allowed. |
-| S5 | No hidden characters: zero-width spaces, right-to-left overrides, control characters. Allowed, because ordinary text needs them: tab and new line, the zero-width joiner (emoji such as 👨‍👩‍👧) and non-joiner (Persian), and the plain left-to-right and right-to-left marks of Hebrew and Arabic | Error | A name that reads differently than it is | Site "Café X" contains hidden characters. |
-| S6 | Known harmful websites | — | — | **Not in the app**: it needs outside lists with keys. Checked on GitHub for public trips (section 14.3.2, parts 2 and 3) |
+| S1 | No markup or script in text: `<script`, `<img`, `on…=`, `javascript:` in names, addresses, or descriptions | Error | `"name": "<img src=x onerror=…>"` | Site name contains code-like text, which is not allowed. |
+| S2 | No hidden characters: zero-width spaces, right-to-left overrides, control characters. Allowed, because ordinary text needs them: tab and new line, the zero-width joiner (emoji such as 👨‍👩‍👧) and non-joiner (Persian), and the plain left-to-right and right-to-left marks of Hebrew and Arabic | Error | A name that reads differently than it is | Site "Café X" contains hidden characters. |
 
 Even if a rule missed something, the app shows every text as plain text, never as code (section 14.3): the checker is the first wall, and plain text the second.
 
-**How the checker is built** (decided 2026-12-04, plan PR 7). One file, `src/format/check-trip.ts`, with its helpers in `src/format/`: plain TypeScript with no page, storage, or network, so the same code runs on the phone and in Node, for the tests now and for `trip-db`'s check on GitHub later. It reads the file's text and returns the trip, or none when any problem has the level Error, and the list of problems, each with its rule, level, place in the file (such as `/sites/3/lat`), and message. The rules the schema holds (I3, I4, I5, I8, S1) are checked by the schema itself, compiled by Ajv into plain JavaScript by the build (section 13.9.5), and each of its findings is said in plain words that name the site or entry; the other rules are our own code. A file that is not JSON, in a format the app cannot read, or nested deeper than 12 levels is never a trip: it gets that one problem, and nothing more is checked (decided 2026-12-04). The known fields of rule I12 are read from the schema by the same build step, so they cannot drift from it; the format's version is written in one place only, `FORMAT_VERSION` in `src/format/trip.ts`, and the build picks the schema file by it. The privacy rules (P1 to P8) come in plan PR 8; the app's "Add local trip", which uses the checker, in plan PR 28.
+**How the checker is built** (decided 2026-12-04, plan PR 7). One file, `src/format/check-trip.ts`, with its helpers in `src/format/`: plain TypeScript with no page, storage, or network, so the same code runs on the phone and in Node, for the tests now and for `trip-db`'s check on GitHub later. It reads the file's text and returns the trip, or none when any problem has the level Error, and the list of problems, each with its rule, level, place in the file (such as `/sites/3/lat`), and message. The rules the schema holds (I3, I4, I5, I8, and link rule R1) are checked by the schema itself, compiled by Ajv into plain JavaScript by the build (section 13.9.5), and each of its findings is said in plain words that name the site or entry; the other rules are our own code. A file that is not JSON, in a format the app cannot read, or nested deeper than 12 levels is never a trip: it gets that one problem, and nothing more is checked (decided 2026-12-04). The known fields of rule I12 are read from the schema by the same build step, so they cannot drift from it; the format's version is written in one place only, `FORMAT_VERSION` in `src/format/trip.ts`, and the build picks the schema file by it. The privacy rules (P1 to P8) come in plan PR 8; the app's "Add local trip", which uses the checker, in plan PR 28.
 
 **Later:** bad language (decided 2026-12-03): English, Hebrew, Spanish, Portuguese, French, and German; level Ask; in release D, when other people's trips become public. It needs word lists made by others, each with its license and credit.
 
@@ -1855,7 +1851,7 @@ Enough to use on the trip: the Barcelona trip added from a trip file saved on th
 | Step | Build | Try on the phone | Pull requests |
 | --- | --- | --- | --- |
 | 5a. Offline maps | The offline region catalog with a Barcelona region built by the automatic check, choosing the area with km² and MB, at most 2 areas on the phone, "Download map for offline use", the offline map display, Settings → Offline maps, the direction and distance to a site without a connection (section 7.4) | In airplane mode, the Barcelona trip shows streets and street names everywhere in its area, all pins and cards, and the blue dot. | 14. Region catalog and choosing the area; 15. Download and offline display, Settings → Offline maps; 16 (shared with step 7). Direction and distance offline |
-| 5. My trips and local sites | Several trips and switching between them, each trip's saved view, the data protections of section 3.3 (persistent storage, restore link, one-tap backup locked with the backup password, recovery after a wipe), Add site, search (section 8.5), local sites, local legends and legend entries, "Save trip to phone" with its warning (section 14.2), "Make a copy", "Add local trip" with "Replace, keep both, or cancel?" (section 3.4) | Searching "Sagrada Família" in Add site fills in its name, address, and location. A search of the user's own trip finds its sites. | 17. Several trips and saved views; 18. Data protections and the backup; 19. Add site and search; 20. Local sites and legends; 21. "Save trip to phone", "Make a copy", "Add local trip" choices |
+| 5. My trips and local sites | Several trips and switching between them, each trip's saved view, the data protections of section 3.3 (persistent storage, restore link, one-tap backup locked with the backup password, recovery after a wipe), Add site, search (section 8.5), local sites, local legends and legend entries, "Save trip to phone" with its warning (section 14.2), "Make a copy", "Add local trip" with "Replace, keep both, or cancel?" (section 3.4) | Searching "Sagrada Família" in Add site fills in its name, address, and location. A search of the user's own trip finds its sites. | 17. Several trips and saved views; 18. Data protections and the backup; 19. Add site and search; 20. Local sites and legends; 21. "Save trip to phone", "Make a copy", "Add local trip" choices; 30 (added 2026-12-04). Harmful-site check on the phone, layer 3 of section 14.3.2, before release C |
 | 7. Feedback and field test | Settings → About with the notices list and the privacy notice (section 14.2). "Send feedback" in its first form: a prepared message through the phone's share menu, with its warning (sections 13.5, 14.2). A walk-through of the whole app. | "Send feedback" reaches the app owner. The app owner walks a route in their own city with the app, on both phone types. | 16 (shared with step 5a). Settings → About and "Send feedback" |
 
 Not in release A: in-app turn-by-turn navigation (release B), update and new trip requests, error reports, contributed public trips, "Create a trip with AI", the full AI toolkit, and group trips.
@@ -2460,18 +2456,24 @@ What the app may do with each of the phone's inputs and outputs, so that none of
 
 Every link in a trip passes the same link check, part of the trip checker (section 10.2). It runs in four layers, so that a harmful link is caught whichever way it arrives.
 
+This section is **the one place** where every rule about links is decided (decided 2026-12-04, from the review of plan PR 7): the rules, the lists of harmful websites, dead links, where each check runs, and when it is built. The trip checker's other rules are in section 10.2, which points here (rule I13); the code names its link problems R1 to R6, as below.
+
 #### Part 1: rules the checker applies itself
 
-No outside service is needed for these. A link that breaks one is **rejected** (the trip or change is not accepted until it is fixed), except lookalike addresses, which are **asked** (section 14.2).
+No outside service is needed for these, so they run everywhere the checker runs: on the phone for every trip, site, and change, own, group, or public alike, and on GitHub. A link that breaks one is **rejected** (the trip or change is not accepted until it is fixed), except lookalike addresses, which are **asked** (section 14.2). Built in plan PR 7.
 
-| # | Rule | Example of what is caught |
-| --- | --- | --- |
-| R1 | Only `https://` links | `javascript:…`, `http://…`, `intent://…` (threat row 1) |
-| R2 | No bare internet addresses | `https://185.23.4.9/menu` |
-| R3 | No link shorteners | `https://bit.ly/…`, which hides where the link goes |
-| R4 | No hidden user names in the address | `https://booking.com@evil.com`, which really goes to evil.com |
-| R5 | No unusual ports | `https://example.com:8080/` |
-| R6 | Lookalike addresses are asked | `bookіng.com` written with a Cyrillic "і" (an address with international characters, shown in its real form) |
+| # | Rule | Level | Example of what is caught | Message |
+| --- | --- | --- | --- | --- |
+| R1 | Only `https://` links (in the schema) | Error | `javascript:…`, `http://…`, `intent://…` (threat row 1) | Site "Café X": links must start with https://. |
+| R2 | No bare internet addresses | Error | `https://185.23.4.9/menu` | Site "Café X": this link is a bare internet address, which hides where it goes. |
+| R3 | No link shorteners | Error | `https://bit.ly/…`, which hides where the link goes | Site "Café X": this link uses a link shortener, which hides where it goes. |
+| R4 | No hidden user names in the address | Error | `https://booking.com@evil.com`, which really goes to evil.com | Site "Café X": this link hides a name before "@"; it really goes to evil.com. |
+| R5 | No unusual ports | Error | `https://example.com:8080/` | Site "Café X": this link uses an unusual port (:8080). |
+| R6 | Lookalike addresses are asked | Ask | `bookіng.com` written with a Cyrillic "і" (an address with international characters, shown in its real form) | Site "Hotel": this link's address uses unusual letters. It really goes to xn--…; is that right? |
+
+A link is checked against R1 to R6 in order, and the first rule it breaks is reported: one message is enough to fix it.
+
+**Dead links** (a page that no longer exists) are not a danger, but a nuisance: they are checked on GitHub only, for public trips, with layers 1 and 2 below, because the app must not contact other websites (section 14.3).
 
 #### Part 2: lists of harmful websites
 
@@ -2509,6 +2511,17 @@ Terms: Google Safe Browsing and VirusTotal's free service are for non-commercial
 
 **Layer 4. The browser, when the link is opened.**
 - Chrome and Safari have their own harmful-site protection. It is not ours, but it is a last layer.
+
+#### Part 3a: building it, step by step, and its tests (decided 2026-12-04)
+
+| Part | What | Built in | Its tests |
+| --- | --- | --- | --- |
+| Rules R1 to R6 | the checker, on the phone and on GitHub | **plan PR 7** (done) | `tests/check-trip.node.spec.ts`: one broken link per rule, with its exact message; a lookalike asked, not refused |
+| Layer 4 | the browser's own warning | nothing to build | — |
+| Layer 3 | the phone asks Google Safe Browsing about every new or changed link, through the privacy relay | **plan PR 30**, before release C; first settle open question 9 (section 15) | Google's official test addresses for Safe Browsing, answered by a fake server in the tests (no real address, section 13.4); offline, a link stays "not checked yet"; a harmful link is blocked and the choices of part 4 are offered |
+| Layers 1 and 2 | `trip-db`'s check on GitHub, with the three lists and dead links | release D, with `trip-db`'s check | each list's official test address; a dead link |
+
+Until plan PR 30, a link the user adds is checked against R1 to R6 only, and the browser's warning (layer 4) protects when it is opened.
 
 #### Part 4: when a harmful link is found
 
@@ -2595,6 +2608,7 @@ Only questions still open are listed here (2026-11-23). Decided questions are re
 6. **Group keys stored on the phone, on a shared origin: decide before release C** (raised 2026-12-01, risk high from release C). A browser's security boundary is the origin, `https://projects-rs.github.io`; the path `/trip-map/` does not count. So every Pages site of `projects-rs` is the same site to the browser: its pages could read and change the app's stored data (IndexedDB, local storage), and the security policy's `script-src 'self'` trusts its scripts too. **Closed for now:** only `trip-map` and `trip-db` publish Pages (section 12.5), and Pages on `trip-map-test` was turned off (2026-12-02); today the app stores nothing worth taking. **Open:** from release C the phone stores each group's key and write token (section 9), so one page published by mistake on `projects-rs.github.io`, or a harmful file slipped into `trip-db`, could read them. **To decide before release C:** give the app its own domain or subdomain, so nothing else shares its origin, the only fix for shared storage; until then, narrowing the policy's scripts to `https://projects-rs.github.io/trip-map/` would stop another site's scripts running in the app, but not its pages reading the data.
 7. **Library updates are trusted, not read** (raised 2026-12-01, risk medium, accepted for now). A Dependabot pull request shows the new version numbers, not the library's code, and one person approves everything. It is covered by the exact versions and checksums of `package-lock.json`, npm's registry signatures, the 14-day wait, and the full build and tests on GitHub (section 14.3), and by the habit of testing a new library version only on GitHub, never on a laptop, where its code would run with the owner's git login. Since 2026-12-02 GitHub's dependency review also fails a pull request that brings a version with a known vulnerability or known harmful code, and a new library is looked up on deps.dev first (section 14.3, plan PR 3). **Could lower it further:** a second approver (question 5); and a service that reads each new version's code for harmful behavior before any database lists it, such as Socket (`socket.dev`, free for public repositories), which needs an outside app with access to the repository: not now, while the app has few libraries.
 8. **Framing ("clickjacking") is not blocked: fix in release C** (raised 2026-12-02 by plan PR 2's security review, finding L3; risk low now). Another website can show the app inside an invisible frame and make the user tap its buttons without knowing. The standard protection, the rule `frame-ancestors 'none'`, works only as a header sent by the server: GitHub Pages sends none, and the browser ignores it in the page's `<meta>` policy (section 14.3). Little harm today, with no button a hidden tap could misuse; from release C the app has "Leave group", invites, and sharing. **To fix in release C:** the app's own domain (question 6), whose server sends `frame-ancestors 'none'`; until then, if needed sooner, a check in `src/main.ts` that shows only "Open Trip Map" when the app finds itself inside another website's frame.
+9. **Google's privacy relay for Safe Browsing: settle before plan PR 30** (raised 2026-12-04, from the review of plan PR 7). Section 14.3.2, layer 3, has the phone ask Google Safe Browsing through Google's privacy relay (Oblivious HTTP), so neither Google nor the relay learns which link a user checks, or who asks. Before building it: check that Google offers this relay to an app like ours, on what terms and at what cost, what our security policy must allow for it (section 14.3), and what to do if it is not available (for example, layer 4 alone, or checking only links of trips that came from outside).
 
 ## 16. Version history
 
@@ -2756,6 +2770,7 @@ Only questions still open are listed here (2026-11-23). Decided questions are re
 | 2 (design) | 2026-12-04 | Section 13.7 and `AGENTS.md` "Code style": brackets around each comparison in `&&` and `||` tests, following Google's "Grouping parentheses: recommended" (the owner's rule); the existing code updated, and the review guide skill counts a brackets-only commit like a layout-only one. |
 | 2 (design) | 2026-12-04 | Section 10, "Fixed in every format version": nine rules on the trip's shape that the code relies on (top-level `sites` and `legends`, fixed names, any grouping is a legend, entries only in legends, lists stay lists, `name` is plain text, stable unique `id`, fields only added within a major, 12 levels), the owner's rules from the review of plan PR 7. |
 | 2 (design) | 2026-12-04 | Section 10.2: the checker's contexts, `own`, `group`, and `public`, so I10 and I11 apply only to public trips and a group trip may keep its apartment; and the check runs on every update that arrives, a new version from the trip list (A3) and every change from another group member (C), before it is applied. The owner's points from the review of plan PR 7. |
+| 2 (design) | 2026-12-04 | Section 14.3.2 is the one place for every link rule (the owner's point from the review of plan PR 7, after 10.2's S6 row contradicted layer 3): it gains each rule's level and message, dead links, and the steps to build each part with its tests (part 3a); 10.2's link rows S1–S3, S6 and I13 become one pointer (I13), and its text rules S4, S5 become S1, S2; the code names link problems R1 to R6; plan PR 30 (the phone's harmful-site check, layer 3) is added to step 5; open question 9, Google's privacy relay. |
 | 2 (design) | 2026-12-03 | Plan PR 6: trip format 3.0 (section 10: legends' `groups` renamed to `entries`, `timezone` moved into `place` with the country code and city, optional `created` and `changed` and no dates of travel (the owner's privacy decision: a trip's dates tell when a home is empty), the limits; section 11.1, history row 3.0; the schema `schema/trip-3.0.json` and the types `src/format/trip.ts`). Section 10.2: the checker's rules, one table by kind (integrity, privacy, security), each with its level and message; dead links and harmful websites on GitHub only; bad language in release D. `published` left out until the trip list needs it. |
 | 2 (design) | 2026-12-03 | Section 3.1.2: the install card after install and removal (the owner's test found none): ✕ hides it for 7 days; installing forgets ✕; a browser tab asks Chrome whether the app is installed (the manifest's `related_applications`) and checks again on coming back. Section 14.2: the kept value is a time. Version 0.3.1. |
 | 2 (design) | 2026-12-02 | Plan PR 5, install help on Android: sections 3.1.2 and 3.1.3, one install card, the same on every phone, whose button opens Chrome's install window, the ⋮ menu's item otherwise, or, in an app's own browser, "Open in Chrome"; section 14.2, "What the app keeps on the phone": the card's "closed" flag, the first thing kept. Version 0.3.0. |
