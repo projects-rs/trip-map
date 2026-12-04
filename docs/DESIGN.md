@@ -1569,7 +1569,20 @@ The privacy and security rules read **every text in the file**, in every field, 
 
 Even if a rule missed something, the app shows every text as plain text, never as code (section 14.3): the checker is the first wall, and plain text the second.
 
-**How the checker is built** (decided 2026-12-04, plan PR 7). One file, `src/format/check-trip.ts`, with its helpers in `src/format/`: plain TypeScript with no page, storage, or network, so the same code runs on the phone and in Node, for the tests now and for `trip-db`'s check on GitHub later. It reads the file's text and returns the trip, or none when any problem has the level Error, and the list of problems, each with its rule, level, place in the file (such as `/sites/3/lat`), and message. The rules the schema holds (I3, I4, I5, I8, and link rule R1) are checked by the schema itself, compiled by Ajv into plain JavaScript by the build (section 13.9.5), and each of its findings is said in plain words that name the site or entry; the other rules are our own code. A file that is not JSON, in a format the app cannot read, or nested deeper than 12 levels is never a trip: it gets that one problem, and nothing more is checked (decided 2026-12-04). The known fields of rule I12 are read from the schema by the same build step, so they cannot drift from it; the format's version is written in one place only, `FORMAT_VERSION` in `src/format/trip.ts`, and the build picks the schema file by it. The privacy rules (P1 to P8) come in plan PR 8; the app's "Add local trip", which uses the checker, in plan PR 28.
+**How the checker is built** (decided 2026-12-04, plan PR 7)
+
+The checker is one file, `src/format/check-trip.ts`, with a few helper files next to it in `src/format/`.
+
+- **Where it runs.** It is plain TypeScript: it shows nothing on the screen, stores nothing, and never uses the network. So the same code runs on the phone and on a computer (Node): in the tests today, and in `trip-db`'s check on GitHub later.
+- **What goes in, and what comes out.** It receives the trip file's text, and returns:
+    - the trip, when no problem has the level Error; otherwise no trip;
+    - the list of problems. Each problem names the rule it breaks, its level, where it is in the file (such as `/sites/3/lat`), and a message in plain words.
+- **Who checks which rule.**
+    - The rules written in the schema (I3, I4, I5, I8, and link rule R1) are checked by the schema itself. The build turns the schema into plain JavaScript with Ajv (section 13.9.5), and each problem the schema finds is reworded to name its site or entry.
+    - Every other rule is our own code.
+- **When it stops early.** A file that is not JSON, is in a format version the app cannot read, or is nested deeper than 12 levels, is never a trip: it gets that one problem, and nothing else is checked (decided 2026-12-04).
+- **One source for the format.** The format's version is written only once, as `FORMAT_VERSION` in `src/format/trip.ts`. The build picks the schema file by that version, and reads from the same schema the list of known fields for rule I12, so the two never drift apart.
+- **What comes later.** The privacy rules (P1 to P8) are added in plan PR 8; the app's "Add local trip", which uses the checker, in plan PR 28.
 
 **Later:** bad language (decided 2026-12-03): English, Hebrew, Spanish, Portuguese, French, and German; level Ask; in release D, when other people's trips become public. It needs word lists made by others, each with its license and credit.
 
