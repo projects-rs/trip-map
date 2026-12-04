@@ -30,12 +30,26 @@ export type KnownFields = {
 };
 
 /**
- * Checks a trip against the schema; after a false, its errors field lists every problem. A true tells
- * the compiler the data is a Trip: the schema and src/format/trip.ts describe the same fields.
- * knownFields: the fields of the same schema, for rule I12.
+ * Checks a trip against the schema. A true tells the compiler the data is a Trip: the schema and
+ * src/format/trip.ts describe the same fields.
+ *
+ * A function that is also an object with fields: in JavaScript, as in Python, every function is an
+ * object, and can carry fields of its own (in C++, only a functor or a lambda can). There is no class.
+ * It is made once, when the app loads this module, and lives until the app closes; every file that
+ * imports it gets the same one.
  */
 declare const checkShape: ((data: unknown) => data is Trip) & {
+  /**
+   * The problems found by the LAST call, like C's errno: not set in our code, but by the generated
+   * function itself, on its last line (validate20.errors = vErrors), so read it right after the call,
+   * before anything calls checkShape again. Three states:
+   * - undefined (the field is missing): before the first call; hence the "?";
+   * - a list of every problem in the file just checked, never empty: after a false. It collects all
+   *   of them (Ajv's allErrors option), not only the first, but only for that one call;
+   * - null: after a true. Each call starts again from null, so earlier calls leave nothing here.
+   */
   errors?: ShapeError[] | null;
+  /** The fields of each kind of object in the same schema, for rule I12; set once, never changes. */
   knownFields: KnownFields;
 };
 export default checkShape;
