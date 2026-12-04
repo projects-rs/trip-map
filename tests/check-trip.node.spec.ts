@@ -156,7 +156,7 @@ test("rules I3 to I5: the schema, in plain words", () => {
     {
       breakIt: (trip) => (trip["sites"] = manySites),
       rule: "I5",
-      message: 'The trip has too many "sites"; the most is 500.',
+      message: 'The trip has 501 "sites"; the most a list may hold is 500.',
     },
   ]);
 });
@@ -381,4 +381,32 @@ test("unusual shapes are refused, never a crash", () => {
     expect(result.problems.length, breakIt.toString()).toBeGreaterThan(0);
     expect(result.trip).toBeNull();
   }
+});
+
+/**
+ * What: A list far longer than any trip allows is refused at once, before the schema checks it item by item,
+ *       which could freeze the phone (security review of plan PR 7, finding M1).
+ * How: One entry listing 40,000 site IDs, a file under the size limit; expect one problem only, rule I5, naming
+ *      the entry and its list, no trip, and an answer in well under a second (it took 3.6 s before the fix).
+ * Interface: check-trip.checkTrip → check-safety.checkTexts
+ * Threat: a crafted file whose check takes far longer than its size suggests (a denial of service).
+ * Hazard: the app freezes for many seconds on a phone.
+ */
+test("a list far too long is refused at once", () => {
+  const ids: string[] = [];
+  for (let i = 0; i < 40_000; i++) ids.push(`x${i}`);
+  const trip = goodTrip();
+  trip["legends"] = [
+    { id: "day", name: "Day", entries: [{ id: "day-1", name: "Day 1", color: "#E8590C", sites: ids }] },
+  ];
+  const text = JSON.stringify(trip);
+  expect(text.length).toBeLessThan(MAX_FILE_SIZE);
+  const started = performance.now();
+  const result = checkTrip(text, "own");
+  const took = performance.now() - started;
+  expect(result.problems.map((problem) => `${problem.rule} ${problem.message}`)).toEqual([
+    'I5 Entry "Day 1" has 40000 "sites"; the most a list may hold is 500.',
+  ]);
+  expect(result.trip).toBeNull();
+  expect(took, "milliseconds").toBeLessThan(500);
 });

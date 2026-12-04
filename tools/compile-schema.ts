@@ -63,7 +63,29 @@ const knownFields = {
   entry: fieldNames(partOf(defs, "entry")),
 };
 
+/**
+ * The longest list the schema allows anywhere (its largest "maxItems", 500 sites): the trip checker refuses
+ * a longer list before the schema sees it, since checking a list far over its limit can freeze the phone
+ * (security review of plan PR 7, finding M1). Read here, so the number is written only in the schema.
+ */
+function longestList(root: unknown): number {
+  let longest = 0;
+  const toVisit: unknown[] = [root];
+  let next = toVisit.pop();
+  while (next !== undefined) {
+    if (typeof next === "object" && next !== null) {
+      const most: unknown = Reflect.get(next, "maxItems");
+      if (typeof most === "number") longest = Math.max(longest, most);
+      toVisit.push(...Object.values(next));
+    }
+    next = toVisit.pop();
+  }
+  if (longest === 0) throw new Error(`${SCHEMA_FILE}: no "maxItems" anywhere`);
+  return longest;
+}
+
 const header = `// Written by tools/compile-schema.ts from ${SCHEMA_FILE}: never edit.`;
 const knownLine = `module.exports.knownFields = ${JSON.stringify(knownFields)};`;
-writeFileSync(OUTPUT_FILE, `${header}\n${code}\n${knownLine}\n`);
+const longestLine = `module.exports.longestList = ${longestList(schema)};`;
+writeFileSync(OUTPUT_FILE, `${header}\n${code}\n${knownLine}\n${longestLine}\n`);
 console.log(`${SCHEMA_FILE} → ${OUTPUT_FILE}`);

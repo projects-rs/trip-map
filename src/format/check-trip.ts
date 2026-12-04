@@ -220,7 +220,7 @@ export function checkTrip(text: string, context: CheckContext): CheckResult {
   if ((data === null) || !checkVersion(data, problems)) return { trip: null, problems };
   const texts = checkTexts(data);
   problems.push(...texts.problems);
-  if (texts.isTooDeep) return { trip: null, problems }; // never a trip: nothing more to check
+  if (texts.isNotATrip) return { trip: null, problems }; // too deep, or a list too long: nothing more to check
   if (!checkShape(data)) {
     problems.push(...shapeProblems(checkShape.errors ?? [], data));
     return { trip: null, problems };

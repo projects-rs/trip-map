@@ -10,6 +10,7 @@
 import type { Trip } from "./trip.ts";
 import type { Problem } from "./check-trip.ts";
 import { ownerOf } from "./shape-messages.ts";
+import checkShape from "./trip-shape.cjs";
 
 /** Link shorteners (section 14.3.2, rule R3): they hide where a link really goes. */
 const SHORTENERS = [
@@ -104,26 +105,45 @@ type FoundText = { path: string; text: string };
 export const MAX_DEPTH = 12;
 
 /**
+ * The longest list a trip may have, read from the schema by the build (500 sites). A longer list is never
+ * a trip, and checking it item by item, as the schema would, can freeze the phone: a 40,000-item list took
+ * seconds (security review of plan PR 7, finding M1). So it is refused before the schema sees it.
+ */
+export const MAX_LIST = checkShape.longestList;
+
+/** Where the walk stopped, and why: a group nested too deep, or a list too long (with its length). */
+type Stop = { path: string; tooDeep: boolean; length: number };
+
+/** Why a value is not opened: past MAX_DEPTH, or a list longer than MAX_LIST; null when it is opened. */
+function stopFor(value: unknown, path: string, depth: number): Stop | null {
+  // prettier-ignore
+  if ((typeof value !== "object") || (value === null)) return null;
+  if (depth >= MAX_DEPTH) return { path, tooDeep: true, length: 0 };
+  // prettier-ignore
+  if (Array.isArray(value) && (value.length > MAX_LIST)) return { path, tooDeep: false, length: value.length };
+  return null;
+}
+
+/**
  * Lists every text in the file, in every field, also in fields the format does not know, and the
  * field names themselves. A loop with its own list of places still to visit, not a function that
- * calls itself, so the depth is counted and stopped at MAX_DEPTH.
+ * calls itself, so the depth is counted; a group past MAX_DEPTH, or a list longer than MAX_LIST, is
+ * not opened, and the first such place is kept.
  *
- * @returns  The texts, and where the file first goes deeper than MAX_DEPTH (null when it does not).
+ * @returns  The texts, and where the walk first stopped (null when it never did).
  */
-function allTexts(data: unknown): { texts: FoundText[]; tooDeepAt: string | null } {
+function allTexts(data: unknown): { texts: FoundText[]; stop: Stop | null } {
   const texts: FoundText[] = [];
-  let tooDeepAt: string | null = null;
+  let stop: Stop | null = null;
   const toVisit: { path: string; value: unknown; depth: number }[] = [{ path: "", value: data, depth: 0 }];
   let next = toVisit.pop();
   while (next !== undefined) {
     const { path, value, depth } = next;
     if (typeof value === "string") texts.push({ path, text: value });
+    const stopHere = stopFor(value, path, depth);
+    stop ??= stopHere;
     // prettier-ignore
-    const isGroup = (typeof value === "object") && (value !== null);
-    // prettier-ignore
-    if (isGroup && (depth >= MAX_DEPTH)) tooDeepAt ??= path;
-    // prettier-ignore
-    const canOpen = isGroup && (depth < MAX_DEPTH); // named, so Prettier still lays out the block below
+    const canOpen = (typeof value === "object") && (value !== null) && (stopHere === null);
     if (canOpen) {
       for (const [key, child] of Object.entries(value)) {
         texts.push({ path, text: key });
@@ -132,25 +152,34 @@ function allTexts(data: unknown): { texts: FoundText[]; tooDeepAt: string | null
     }
     next = toVisit.pop();
   }
-  return { texts, tooDeepAt };
+  return { texts, stop };
+}
+
+/** The problem of a file the walk stopped in: nested too deep, or a list too long (rule I5). */
+function stopProblem(stop: Stop, data: unknown): Problem {
+  const owner = ownerOf(stop.path, data);
+  // The list's name: the path's last part that is not a place in a list, such as "sites".
+  const names = stop.path.split("/").filter((part) => !/^\d*$/.test(part));
+  const list = names[names.length - 1] ?? "a list";
+  const message = stop.tooDeep
+    ? `${owner} is nested too deeply; a trip goes at most ${MAX_DEPTH} levels deep.`
+    : `${owner} has ${stop.length} "${list}"; the most a list may hold is ${MAX_LIST}.`;
+  return { rule: "I5", level: "error", where: stop.path, message };
 }
 
 /**
- * Checks that the file is not nested deeper than MAX_DEPTH (rule I5), then every text in it for
- * markup and hidden characters (rules S1 and S2). A file nested too deep is never a trip, so it
- * gets that one problem and nothing more, as a file that is not JSON does (decided 2026-12-04).
+ * Checks that the file is not nested deeper than MAX_DEPTH and holds no list longer than MAX_LIST
+ * (rule I5), then every text in it for markup and hidden characters (rules S1 and S2). A file that
+ * breaks either limit is never a trip, so it gets that one problem and nothing more, as a file that is
+ * not JSON does.
  *
  * @param data  The parsed file, before or after the schema check.
- * @returns  The problems, and whether the file is too deep, so the checker stops there.
+ * @returns  The problems, and whether the file is not a trip, so the checker stops there.
  */
-export function checkTexts(data: unknown): { problems: Problem[]; isTooDeep: boolean } {
+export function checkTexts(data: unknown): { problems: Problem[]; isNotATrip: boolean } {
   const problems: Problem[] = [];
-  const { texts, tooDeepAt } = allTexts(data);
-  if (tooDeepAt !== null) {
-    const message = `${ownerOf(tooDeepAt, data)} is nested too deeply; a trip goes at most ${MAX_DEPTH} levels deep.`;
-    problems.push({ rule: "I5", level: "error", where: tooDeepAt, message });
-    return { problems, isTooDeep: true };
-  }
+  const { texts, stop } = allTexts(data);
+  if (stop !== null) return { problems: [stopProblem(stop, data)], isNotATrip: true };
   for (const { path, text } of texts) {
     const hasMarkup = MARKUP.test(text);
     const hasHidden = HIDDEN.test(text);
@@ -165,5 +194,5 @@ export function checkTexts(data: unknown): { problems: Problem[]; isTooDeep: boo
       problems.push({ rule: "S2", level: "error", where: path, message });
     }
   }
-  return { problems, isTooDeep: false };
+  return { problems, isNotATrip: false };
 }

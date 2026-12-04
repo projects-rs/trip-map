@@ -60,5 +60,7 @@ declare const checkShape: ((data: unknown) => data is Trip) & {
   errors?: ShapeError[] | null;
   /** The fields of each kind of object in the same schema, for rule I12; set once, never changes. */
   knownFields: KnownFields;
+  /** The longest list the same schema allows anywhere (500 sites); a longer list is refused first. */
+  longestList: number;
 };
 export default checkShape;
