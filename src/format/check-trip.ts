@@ -32,6 +32,15 @@ export type Problem = {
 export type CheckResult = { trip: Trip | null; problems: Problem[] };
 
 /**
+ * What the trip is checked for (DESIGN.md section 10.2, "Contexts"), so each rule applies only where
+ * it is right: "own", a trip kept on this phone only; "group", a group trip, or a change to one sent by
+ * another member; "public", a trip for the Trips repository, checked on GitHub when it is published or
+ * changed, and on the phone before a request to publish it is sent. Today only rules I10 and I11
+ * depend on it: public only, so a group trip may keep its apartment.
+ */
+export type CheckContext = "own" | "group" | "public";
+
+/**
  * A file's largest size, 1 MB (DESIGN.md section 10, limits), so a file cannot freeze the phone. A file's
  * size is in bytes and a text's length in characters; a character takes one byte or more, so a file
  * within the limit is always a text within it too.
@@ -201,9 +210,9 @@ function checkUnused(trip: Trip, problems: Problem[]): void {
  * Error; the trip is still returned with problems of level Ask or Note, for the user to decide.
  *
  * @param text  The file's whole text.
- * @param isPublic  Whether the trip is for the Trips repository: rules I10 and I11 apply.
+ * @param context  What the trip is checked for: "own", "group", or "public".
  */
-export function checkTrip(text: string, isPublic: boolean): CheckResult {
+export function checkTrip(text: string, context: CheckContext): CheckResult {
   const problems: Problem[] = [];
   const data = readJson(text, problems);
   // prettier-ignore
@@ -217,7 +226,7 @@ export function checkTrip(text: string, isPublic: boolean): CheckResult {
   }
   checkIdsAndReferences(data, problems);
   checkIcons(data, problems);
-  if (isPublic) checkPublic(data, problems);
+  if (context === "public") checkPublic(data, problems); // I10, I11: never on an own or group trip
   problems.push(...checkLinks(data));
   checkUnused(data, problems);
   problems.push(...unknownFields(data));

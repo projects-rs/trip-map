@@ -1509,7 +1509,17 @@ The report lists each problem with its location in the file and a plain explanat
 
 #### The checker's rules (decided 2026-12-03)
 
-Every rule the checker applies, by kind, with its **level**: **Error**, the trip is not accepted until it is fixed; **Ask**, the user confirms before the trip is used; **Note**, shown but not blocking. "Public" means a trip for the Trips repository; "own" means a local or group trip. Each rule has its own test (plan PR 7). The messages name the site or entry and say how to fix it.
+Every rule the checker applies, by kind, with its **level**: **Error**, the trip is not accepted until it is fixed; **Ask**, the user confirms before the trip is used; **Note**, shown but not blocking. "Public" means a trip for the Trips repository; "own" means a local or group trip. Each rule has its own test (plan PR 7).
+
+**Contexts** (decided 2026-12-04, from the review of plan PR 7). The checker is told what a trip is checked for, and each rule applies only where it is right:
+
+| Context | When | Rules that apply only here |
+| --- | --- | --- |
+| `own` | A trip kept on this phone only ("Add local trip", "Paste trip", a trip from the trip list) | — |
+| `group` | A group trip, and every change to it that another member sends (release C) | — (a group trip may keep group-only sites, such as the apartment) |
+| `public` | A trip for the Trips repository: checked on GitHub when it is published or a change to it is approved, and on the phone before a request to publish it is sent (release D) | I10, I11 |
+
+Where a level below says "own", it applies to both `own` and `group` trips. In the code the context is `CheckContext` in `src/format/check-trip.ts`. The messages name the site or entry and say how to fix it.
 
 **Integrity: the file and its references**
 
@@ -1565,7 +1575,7 @@ Where the check runs (decided 2026-11-21: no server is needed, and no trip file 
 
 | Place | Who uses it | How |
 | --- | --- | --- |
-| **In the app** | Everyone | Automatically, whenever a trip is added (trip list, group, "Add local trip", "Paste trip") and before any request is sent. A trip that fails is not added; the app shows the report in plain words and, for a trip made by AI, a ready "please fix" text to paste back to the AI |
+| **In the app** | Everyone | Automatically, whenever a trip is added (trip list, group, "Add local trip", "Paste trip") and before any request is sent; and whenever an **update arrives** (decided 2026-12-04): a new version of a trip from the trip list (part A3), checked whole before it replaces the user's copy, and every change another member sends through the group server (release C), checked in the `group` context before it is applied, because another phone may be faulty or a sender harmful. A change that fails is not applied, and the user is told. A trip that fails is not added; the app shows the report in plain words and, for a trip made by AI, a ready "please fix" text to paste back to the AI |
 | **Checker scripts**, `https://projects-rs.github.io/trip-map/ai/checker/` | AI agents that can run code (ChatGPT and Claude, for example), and advanced users | `check-trip.py` (Python) and `check-trip.mjs` (JavaScript). The agent downloads one and runs it on its own file: nothing is sent anywhere |
 | **Checker page**, `https://projects-rs.github.io/trip-map/check/` | People | Paste or open a trip file; the check runs inside the person's own browser. Nothing is uploaded |
 | **The schema** | JSON editors and AI agents | Part of the AI toolkit (section 10.1), to check a file while writing it |
@@ -2745,6 +2755,7 @@ Only questions still open are listed here (2026-11-23). Decided questions are re
 | 2 (design) | 2026-12-04 | Section 13.7 and `AGENTS.md` "Structure": one source of truth for every shared value (a version, an error code, a limit, a fixed message, an enum), the owner's rule from the review of plan PR 7. |
 | 2 (design) | 2026-12-04 | Section 13.7 and `AGENTS.md` "Code style": brackets around each comparison in `&&` and `||` tests, following Google's "Grouping parentheses: recommended" (the owner's rule); the existing code updated, and the review guide skill counts a brackets-only commit like a layout-only one. |
 | 2 (design) | 2026-12-04 | Section 10, "Fixed in every format version": nine rules on the trip's shape that the code relies on (top-level `sites` and `legends`, fixed names, any grouping is a legend, entries only in legends, lists stay lists, `name` is plain text, stable unique `id`, fields only added within a major, 12 levels), the owner's rules from the review of plan PR 7. |
+| 2 (design) | 2026-12-04 | Section 10.2: the checker's contexts, `own`, `group`, and `public`, so I10 and I11 apply only to public trips and a group trip may keep its apartment; and the check runs on every update that arrives, a new version from the trip list (A3) and every change from another group member (C), before it is applied. The owner's points from the review of plan PR 7. |
 | 2 (design) | 2026-12-03 | Plan PR 6: trip format 3.0 (section 10: legends' `groups` renamed to `entries`, `timezone` moved into `place` with the country code and city, optional `created` and `changed` and no dates of travel (the owner's privacy decision: a trip's dates tell when a home is empty), the limits; section 11.1, history row 3.0; the schema `schema/trip-3.0.json` and the types `src/format/trip.ts`). Section 10.2: the checker's rules, one table by kind (integrity, privacy, security), each with its level and message; dead links and harmful websites on GitHub only; bad language in release D. `published` left out until the trip list needs it. |
 | 2 (design) | 2026-12-03 | Section 3.1.2: the install card after install and removal (the owner's test found none): ✕ hides it for 7 days; installing forgets ✕; a browser tab asks Chrome whether the app is installed (the manifest's `related_applications`) and checks again on coming back. Section 14.2: the kept value is a time. Version 0.3.1. |
 | 2 (design) | 2026-12-02 | Plan PR 5, install help on Android: sections 3.1.2 and 3.1.3, one install card, the same on every phone, whose button opens Chrome's install window, the ⋮ menu's item otherwise, or, in an app's own browser, "Open in Chrome"; section 14.2, "What the app keeps on the phone": the card's "closed" flag, the first thing kept. Version 0.3.0. |

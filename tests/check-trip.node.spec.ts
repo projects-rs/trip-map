@@ -5,7 +5,7 @@
 // each rule with a trip that breaks it, and unusual and harmful inputs (section 13.4).
 // Fake data only: a small made-up trip, changed one way at a time.
 import { test, expect } from "playwright/test";
-import { checkTrip, MAX_FILE_SIZE, type CheckResult } from "../src/format/check-trip.ts";
+import { checkTrip, MAX_FILE_SIZE, type CheckContext, type CheckResult } from "../src/format/check-trip.ts";
 
 /** A JSON dictionary: text keys, values of any kind. */
 type Dictionary = Record<string, unknown>;
@@ -47,9 +47,9 @@ function firstSite(trip: Dictionary): Dictionary {
   return site;
 }
 
-/** Checks a trip given as an object, as the app checks its file. */
-function check(trip: unknown, isPublic = false): CheckResult {
-  return checkTrip(JSON.stringify(trip), isPublic);
+/** Checks a trip given as an object, as the app checks its file; by default as the user's own trip. */
+function check(trip: unknown, context: CheckContext = "own"): CheckResult {
+  return checkTrip(JSON.stringify(trip), context);
 }
 
 /** The problems as "rule level", such as "I7 error", easy to compare. */
@@ -79,11 +79,11 @@ test("a valid trip passes", () => {
 test("rule I1: not a trip object", () => {
   const bad = ["not json", '{"formatVersion": "3.0", ', "", "[]", "42", "null", " ".repeat(MAX_FILE_SIZE + 1)];
   for (const text of bad) {
-    const result = checkTrip(text, false);
+    const result = checkTrip(text, "own");
     expect(rulesOf(result), JSON.stringify(text.slice(0, 30))).toEqual(["I1 error"]);
     expect(result.trip).toBeNull();
   }
-  expect(checkTrip("\uFEFF" + JSON.stringify(goodTrip()), false).problems).toEqual([]);
+  expect(checkTrip("\uFEFF" + JSON.stringify(goodTrip()), "own").problems).toEqual([]);
 });
 
 /**
@@ -210,18 +210,21 @@ test("rule I9: icons from the icon set", () => {
 
 /**
  * What: Rules I10 and I11 apply to a public trip only: copyright and license, and no group-only site.
- * How: A trip with no license and a group-only site; as an own trip, no problem; as public, both refused.
- * Interface: check-trip.checkTrip (isPublic)
+ *       A group trip may keep its group-only site, such as the apartment.
+ * How: A trip with no license and a group-only site: as an own trip and as a group trip, no problem;
+ *      as public, both refused; with a license and no group-only site, public passes.
+ * Interface: check-trip.checkTrip (context)
  */
 test("rules I10 and I11: public trips only", () => {
   const trip = goodTrip();
   firstSite(trip)["groupOnly"] = true;
-  expect(check(trip, false).problems).toEqual([]);
-  expect(rulesOf(check(trip, true))).toEqual(["I10 error", "I11 error"]);
+  expect(check(trip, "own").problems).toEqual([]);
+  expect(check(trip, "group").problems).toEqual([]);
+  expect(rulesOf(check(trip, "public"))).toEqual(["I10 error", "I11 error"]);
   trip["copyright"] = "© 2026 Test";
   trip["license"] = "CC-BY-4.0";
   firstSite(trip)["groupOnly"] = false;
-  expect(check(trip, true).problems).toEqual([]);
+  expect(check(trip, "public").problems).toEqual([]);
 });
 
 /**
@@ -342,7 +345,7 @@ test("unusual shapes are refused, never a crash", () => {
   delete deepTrip["title"]; // would be "no title" (I3) if the checker went on
   deepTrip["note"] = "<script>"; // would be S4 if the checker went on
   const deepText = JSON.stringify(deepTrip).replace(/^\{/, `{"deep":${deep},`);
-  const deepResult = checkTrip(deepText, false);
+  const deepResult = checkTrip(deepText, "own");
   expect(deepResult.problems.map((problem) => problem.message)).toEqual([
     "The trip is nested too deeply; a trip goes at most 12 levels deep.",
   ]);
