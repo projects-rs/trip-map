@@ -94,7 +94,7 @@ The limits the build checks automatically are in "Code style" below; this sectio
     1. A library or the browser requires a class (for example `L.Control.extend`, a Web Component)? → a class.
     2. Data that is saved, loaded, or shared (anything that goes into JSON: a trip, a site, a legend entry)? → a plain object described by a TypeScript `type`, never a class.
     3. A calculation with no memory between calls (opening hours, distance, file checks)? → a plain function.
-    4. An entity whose state evolves through its behavior (the location button, the legend panel, navigation)? → a class. Its state is in `private` fields; methods called back by the browser or a library are arrow-function fields (`onTap = : void => { … }`), so they always keep `this`.
+    4. An entity whose state evolves through its behavior (the location button, the legend panel, navigation)? → a class. Its state is in `private` fields; methods called back by the browser or a library are arrow-function fields (`onTap = (): void => { … }`), so they always keep `this`.
 
   If another form seems clearer or safer, ask the owner first.
 - Short functions with clear names; the exact limits are in "Code style", "Size".

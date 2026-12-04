@@ -26,7 +26,7 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `package-lock.json` | Every package npm installs, with its exact version and SHA-512 checksum; installed with `npm ci`, changed only with `package.json` (DESIGN.md section 14.3) |
 | `.npmrc` | npm settings: `ignore-scripts=true`, so no package runs code while it is installed |
 | `tools/check-lockfile.ts` | Build stage 3: every package in `package-lock.json` comes from npm's registry, over https, with a checksum (`npm ci` then installs exactly those) |
-| `src/map.ts` | `createMap`: the full-screen map with OpenStreetMap's street map |
+| `src/map.ts` | `createMap()`: the full-screen map with OpenStreetMap's street map |
 | `src/location.ts` | class `MyLocation`: the "My location" button and the blue dot (UI-08) |
 | `src/format/trip.ts` | The trip file's types, format 3.0 (DESIGN.md 10): `Trip`, `Place`, `Site`, `Legend`, `Entry`, `Hours`; the same fields as the schema |
 | `schema/trip-3.0.json` | The trip format 3.0 as a JSON Schema: required fields, patterns, ranges, limits; kept forever beside later versions (DESIGN.md 11.1) |
@@ -91,12 +91,12 @@ flowchart LR
 
 ```text
 index.html
-  ├─ js/main.css Leaflet's styles, packed by esbuild (images in js/images/)
-  └─ js/main.js one file, packed by esbuild from src/main.ts and what it imports:
-       ├─ map.ts createMap("map") → the Leaflet map
-       ├─ location.ts new MyLocation(map, button, showMessage)
-       │ → navigator.geolocation (the phone's location)
-       └─ (both import) leaflet.ts Leaflet itself, from its npm package
+  ├─ js/main.css   Leaflet's styles, packed by esbuild (images in js/images/)
+  └─ js/main.js    one file, packed by esbuild from src/main.ts and what it imports:
+       ├─ map.ts        createMap("map")  → the Leaflet map
+       ├─ location.ts   new MyLocation(map, button, showMessage)
+       │                  → navigator.geolocation (the phone's location)
+       └─ (both import) leaflet.ts   Leaflet itself, from its npm package
 ```
 
 ## Leaflet API
@@ -109,11 +109,11 @@ Every Leaflet call the app makes, with its place in the reference (update this t
 | --- | --- | --- |
 | `L.map(id, options)`, option `zoomControl` | `map.ts` | [Map: Creation](https://leafletjs.com/reference.html#map-factory), [zoomControl](https://leafletjs.com/reference.html#map-zoomcontrol) |
 | `.setView(center, zoom)` | `map.ts`, `location.ts` | [Map: setView](https://leafletjs.com/reference.html#map-setview) |
-| `.getZoom`, `.panTo(latLng)` | `location.ts` | [getZoom](https://leafletjs.com/reference.html#map-getzoom), [panTo](https://leafletjs.com/reference.html#map-panto) |
+| `.getZoom()`, `.panTo(latLng)` | `location.ts` | [getZoom](https://leafletjs.com/reference.html#map-getzoom), [panTo](https://leafletjs.com/reference.html#map-panto) |
 | `map.on("dragstart", …)` | `location.ts` | [Map: on](https://leafletjs.com/reference.html#map-on). The map's `dragstart` event is fired by Leaflet 1.9.4 ([Map.Drag.js](https://github.com/Leaflet/Leaflet/blob/v1.9.4/src/map/handler/Map.Drag.js), line 115) but not listed in the reference; the test "dragging stops it" guards it |
 | `map.attributionControl.setPrefix(…)` | `map.ts` | [Control.Attribution: setPrefix](https://leafletjs.com/reference.html#control-attribution-setprefix) |
 | `L.tileLayer(url, options)`, options `maxZoom`, `attribution` | `map.ts` | [TileLayer: Creation](https://leafletjs.com/reference.html#tilelayer-l-tilelayer), [maxZoom](https://leafletjs.com/reference.html#tilelayer-maxzoom), [attribution](https://leafletjs.com/reference.html#layer-attribution) |
-| `.addTo(map)`, `.remove` | `map.ts`, `location.ts` | [Layer: addTo](https://leafletjs.com/reference.html#layer-addto), [remove](https://leafletjs.com/reference.html#layer-remove) |
+| `.addTo(map)`, `.remove()` | `map.ts`, `location.ts` | [Layer: addTo](https://leafletjs.com/reference.html#layer-addto), [remove](https://leafletjs.com/reference.html#layer-remove) |
 | `L.latLng(lat, lng)` | `location.ts` | [LatLng: Creation](https://leafletjs.com/reference.html#latlng-l-latlng) |
 | `L.circleMarker(latLng, options)`, `.setLatLng`, `.getLatLng` | `location.ts` | [CircleMarker: Creation](https://leafletjs.com/reference.html#circlemarker-l-circlemarker), [setLatLng](https://leafletjs.com/reference.html#circlemarker-setlatlng) |
 | `L.circle(latLng, options)`, `.setRadius(r)` | `location.ts` | [Circle: Creation](https://leafletjs.com/reference.html#circle-l-circle), [setRadius](https://leafletjs.com/reference.html#circle-setradius) |
@@ -179,7 +179,7 @@ sequenceDiagram
   participant G as Phone GPS
 
   U->>B: taps My location
-  B->>A: "click": onTap
+  B->>A: "click": onTap()
   A->>A: setMode("waiting"), the button fades
   A->>B: watchPosition(onPosition, onError)
   B->>U: first time only: allow location?
@@ -203,7 +203,7 @@ sequenceDiagram
   participant G as Phone GPS
 
   U->>B: taps My location again
-  B->>A: "click": onTap
+  B->>A: "click": onTap()
   A->>LF: setView: center on the dot
   A->>A: setMode("follow")
   loop each new position
@@ -222,7 +222,7 @@ sequenceDiagram
   participant A as MyLocation
 
   U->>LF: drags the map
-  LF->>A: "dragstart": onDragStart
+  LF->>A: "dragstart": onDragStart()
   A->>A: setMode("shown"), the map stops following
   Note over A: later positions move only the dot
 ```

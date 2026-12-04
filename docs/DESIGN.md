@@ -1184,11 +1184,11 @@ No Google consent screen or brand check is needed, because users never sign in t
 #### What Firebase holds
 
 ```
-groups/{group ID} the group: the check for its write token, and when it was last changed
-groups/{group ID}/sites/trip the trip itself: its title, legends, legend entries, offline area
-groups/{group ID}/sites/{site ID} one entry per site: { "data": "TM1.…locked site…", "changed": "…" }
-groups/{group ID}/locations/{ID} a shared location, locked: hidden by the apps after 15 minutes, then deleted
-invites/{invite code} a waiting place for one invite link: the join request (the typed name and a public key, locked)
+groups/{group ID}                  the group: the check for its write token, and when it was last changed
+groups/{group ID}/sites/trip       the trip itself: its title, legends, legend entries, offline area
+groups/{group ID}/sites/{site ID}  one entry per site: { "data": "TM1.…locked site…", "changed": "…" }
+groups/{group ID}/locations/{ID}   a shared location, locked: hidden by the apps after 15 minutes, then deleted
+invites/{invite code}              a waiting place for one invite link: the join request (the typed name and a public key, locked)
                                    and the inviter's answer (the group's details, locked for the requester); deleted after 15 minutes
 ```
 
@@ -1445,21 +1445,21 @@ Both ways give the same kind of trip file, checked by the same checker.
 Everything an AI agent needs to build a trip is public at one address, **`https://projects-rs.github.io/trip-map/ai/`**, served by GitHub Pages from the folder `ai/` of the `trip-map` repository. Gemini, Claude, ChatGPT, and any other AI that can read web pages can use it.
 
 ```
-trip-map/ (repository; the build copies the published parts to https://projects-rs.github.io/trip-map/)
-├── index.html, css/ the app's page and styles
-├── src/ the app's code in TypeScript, packed by the build (esbuild) into js/main.js (section 13.7)
-├── llms.txt a standard "for AI" pointer file at the site's root, pointing to ai/
-├── icons/ the icons, used by the app (section 5.4)
-├── ai/ the AI toolkit
-│ ├── index.md "Read me first": what a trip is, the steps, and links to the rest
-│ ├── trip-guide.md the rules in plain words
-│ ├── trip.schema.json the exact structure of a trip file
-│ ├── icons.json the allowed icon IDs, copied automatically from icons/icons.json
-│ ├── example-trip.json a complete, valid trip
-│ ├── skill/ SKILL.md, the same rules as a skill, and a zip file for uploading it to Claude
-│ └── checker/ the checker as small scripts (section 10.2)
-├── check/ the checker page for people (section 10.2)
-└── docs/ DESIGN.md and other documents for people
+trip-map/                 (repository; the build copies the published parts to https://projects-rs.github.io/trip-map/)
+├── index.html, css/      the app's page and styles
+├── src/                  the app's code in TypeScript, packed by the build (esbuild) into js/main.js (section 13.7)
+├── llms.txt              a standard "for AI" pointer file at the site's root, pointing to ai/
+├── icons/                the icons, used by the app (section 5.4)
+├── ai/                   the AI toolkit
+│   ├── index.md          "Read me first": what a trip is, the steps, and links to the rest
+│   ├── trip-guide.md     the rules in plain words
+│   ├── trip.schema.json  the exact structure of a trip file
+│   ├── icons.json        the allowed icon IDs, copied automatically from icons/icons.json
+│   ├── example-trip.json a complete, valid trip
+│   ├── skill/            SKILL.md, the same rules as a skill, and a zip file for uploading it to Claude
+│   └── checker/          the checker as small scripts (section 10.2)
+├── check/                the checker page for people (section 10.2)
+└── docs/                 DESIGN.md and other documents for people
 ```
 
 - **Plain files.** The files are served exactly as they are, not wrapped in web pages, which is what AI agents read best. The build copies them unchanged into the published site (section 13.7).
@@ -2001,17 +2001,17 @@ Example, a Firebase security test:
 /**
  * What: A phone without the write token cannot change a group's sites.
  * How: In the Firebase emulator, start a group, then try to write a site
- * from a second app that knows the group ID but not the write token.
- * Expect the write to be refused.
- * Interface: Firebase security rules <- groupSync.writeSite (module: group)
- * Flow: 1. Phone A starts a group. 2. Phone B is given only the group ID.
- * 3. B calls writeSite. 4. Firebase refuses. 5. A's trip is unchanged.
+ *      from a second app that knows the group ID but not the write token.
+ *      Expect the write to be refused.
+ * Interface: Firebase security rules <- groupSync.writeSite()  (module: group)
+ * Flow: 1. Phone A starts a group.  2. Phone B is given only the group ID.
+ *       3. B calls writeSite().  4. Firebase refuses.  5. A's trip is unchanged.
  * Threat: Unauthorized write; someone who saw a group ID (for example in a log)
- * tries to change the trip. Known kind: broken access control.
+ *         tries to change the trip. Known kind: broken access control.
  * Hazard: An outsider could delete or replace the group's sites, or add a fake
- * address that sends members to the wrong place.
+ *         address that sends members to the wrong place.
  */
-test("write without write token is refused", async => {
+test("write without write token is refused", async () => {
   // ... test code ...
 });
 ```
