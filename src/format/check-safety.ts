@@ -139,12 +139,15 @@ export function checkTexts(data: unknown): { problems: Problem[]; isTooDeep: boo
     return { problems, isTooDeep: true };
   }
   for (const { path, text } of texts) {
-    const owner = ownerOf(path, data);
-    if (MARKUP.test(text)) {
+    const hasMarkup = MARKUP.test(text);
+    const hasHidden = HIDDEN.test(text);
+    if (!hasMarkup && !hasHidden) continue; // nearly every text: nothing to report
+    const owner = ownerOf(path, data); // named only when a message needs it
+    if (hasMarkup) {
       const message = `${owner} contains code-like text (such as <img or javascript:), which is not allowed.`;
       problems.push({ rule: "S4", level: "error", where: path, message });
     }
-    if (HIDDEN.test(text)) {
+    if (hasHidden) {
       const message = `${owner} contains hidden characters, which can make a text read differently than it is.`;
       problems.push({ rule: "S5", level: "error", where: path, message });
     }
