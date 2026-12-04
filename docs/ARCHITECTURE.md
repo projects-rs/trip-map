@@ -61,6 +61,9 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `.prettierrc.json` | Prettier's settings: lines at most 120 characters (`npm run format` lays out the code) |
 | `tools/check-headers.ts` | Part of `npm run build`: every file we write (code, pages, styles, settings, drawings, documents) starts with the license notice (license line, then copyright line) |
 | `tools/check-version.ts` | Build stage 4: `version` in `package.json` is a valid number. On every pull request, also: a change to the app (its files, or a line of `package.json` that shapes the phone's files) raises it by exactly one step from `main` |
+| `tools/review-marks.ts` | Review marks in Markdown documents: highlights new and changed lines, puts removed lines back struck through, and removes it all again, giving the text back exactly; tested in `tests/review-marks.node.spec.ts` |
+| `tools/mark-review.ts` | Runs the review marks on the files: `mark origin/main` marks every `.md` file the pull request changes, from git's diff; `unmark [file ...]` removes them. Run by the author, never by the build |
+| `tests/review-marks.node.spec.ts` | No document is left with review marks (so nothing merges unreviewed); marking then unmarking gives a document back exactly |
 | `tools/package-fields.ts` | Reads single fields of a `package.json` text for `check-version.ts`, refusing text that is not a JSON object; a module of its own so its bad-input tests can call it |
 | `tests/trip-format.node.spec.ts` | The example trip of DESIGN.md 10 follows the schema, and broken trips are caught; the checking is done by Ajv, the standard JSON Schema checker (which the build also uses, `tools/compile-schema.ts`) |
 | `tests/install-help.spec.ts` | Phone tests of the install card: shown on Android's first open, closed for good, the button with and without Chrome's offer, in an app's own browser, in the installed app, with storage refused, and not yet on iPhone |
