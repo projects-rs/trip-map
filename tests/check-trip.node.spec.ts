@@ -430,3 +430,24 @@ test("link rule R3: shorteners in every form", () => {
   firstSite(trip)["url"] = "https://notbit.ly/abc";
   expect(check(trip).problems).toEqual([]);
 });
+
+/**
+ * What: Rule S2 also refuses the less known invisible characters, above all the tag characters, which can carry
+ *       hidden instructions for an AI that reads the trip; and still allows an emoji's colour form, as in ❤️
+ *       (security review of plan PR 7, finding S2).
+ * How: A description with each character in turn; expect S2 each. A description with "I ❤️ tapas"; expect none.
+ * Interface: check-trip.checkTrip → check-safety.checkTexts
+ * Threat: text that reads differently than it is, or hidden instructions for an AI (prompt injection).
+ * Hazard: a misleading name, or an AI tool that reads the trip and follows instructions the user never saw.
+ */
+test("rule S2: the less known invisible characters", () => {
+  const hidden = [0x00ad, 0x034f, 0x115f, 0x1160, 0x180e, 0x3164, 0xffa0, 0xfff9, 0xe0001, 0xe0041, 0xe007f];
+  for (const code of hidden) {
+    const trip = goodTrip();
+    firstSite(trip)["desc"] = `Open${String.fromCodePoint(code)}daily`;
+    expect(rulesOf(check(trip)), code.toString(16)).toEqual(["S2 error"]);
+  }
+  const trip = goodTrip();
+  firstSite(trip)["desc"] = `I ${String.fromCodePoint(0x2764, 0xfe0f)} tapas`;
+  expect(check(trip).problems).toEqual([]);
+});

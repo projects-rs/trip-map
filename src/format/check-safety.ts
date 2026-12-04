@@ -48,12 +48,23 @@ const MARKUP = /<\s*\/?\s*[a-z]|\bon[a-z]+\s*=|javascript\s*:/i;
 
 /**
  * Finds a hidden character (rule S2): control characters, zero-width spaces, and the marks that
- * turn text right to left or back, which can make a name read differently than it is. Allowed: tab,
- * new line, the zero-width joiner (it builds emoji such as 👨‍👩‍👧) and non-joiner (Persian), and the
- * plain left-to-right and right-to-left marks that Hebrew and Arabic text uses (U+200E, U+200F).
+ * turn text right to left or back, which can make a name read differently than it is. Also (security
+ * review of plan PR 7, finding S2): the soft hyphen (U+00AD), the combining grapheme joiner (U+034F),
+ * the Hangul fillers (U+115F, U+1160, U+3164, U+FFA0), the Mongolian vowel separator (U+180E), the
+ * annotation marks (U+FFF9 to U+FFFB), and the tag characters (U+E0000 to U+E007F), invisible letters
+ * that can carry hidden instructions for an AI that reads the trip. The "u" at the end reads the text
+ * as whole characters, which the tag characters need.
+ * Allowed: tab, new line, the zero-width joiner (it builds emoji such as a family) and non-joiner
+ * (Persian), the plain left-to-right and right-to-left marks that Hebrew and Arabic text uses (U+200E,
+ * U+200F), and the variation selectors (U+FE00 to U+FE0F), which pick an emoji's colour form, as in a red heart.
  */
-const HIDDEN =
-  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200B\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/;
+const HIDDEN = new RegExp(
+  "[" +
+    "\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F-\\u009F\\u00AD\\u034F\\u115F\\u1160\\u180E\\u200B" +
+    "\\u202A-\\u202E\\u2060-\\u2064\\u2066-\\u2069\\u3164\\uFEFF\\uFFA0\\uFFF9-\\uFFFB\\u{E0000}-\\u{E007F}" +
+    "]",
+  "u",
+);
 
 /** A link problem of level Error, about one rule of DESIGN.md section 14.3.2. */
 function linkError(rule: string, where: string, message: string): Problem[] {
