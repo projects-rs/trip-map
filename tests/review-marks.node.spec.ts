@@ -8,7 +8,7 @@
 import { test, expect } from "playwright/test";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { hasMarks, markLines, unmarkLines, type Changes } from "../tools/review-marks.ts";
+import { hasMarks, markLines, unmarkLines, OLD_OPEN, type Changes } from "../tools/review-marks.ts";
 
 /** A made-up document with each kind of line: heading, text, list, table, code block, comment. */
 const DOCUMENT = [
@@ -71,11 +71,11 @@ test("marking then unmarking gives the document back exactly", () => {
   const text = marked.join("\n");
   expect(text).toContain('# <mark data-review="new">Title</mark>');
   expect(text).toContain('| <mark data-review="new">S1</mark> |');
-  expect(text).toContain('| <del data-review="old">S6</del> |');
+  expect(text).toContain(`| ${OLD_OPEN}S6</del> |`);
   expect(text).toContain('<mark data-review="new">Changed code below.</mark>\n```json');
   expect(text).toContain("<summary>Old text: 1 line</summary>");
   expect(text).toContain("<summary>Removed: 6 lines</summary>");
-  expect(text).not.toContain('<del data-review="old">{');
+  expect(text).not.toContain(`${OLD_OPEN}{`);
   expect(unmarkLines(marked)).toEqual(DOCUMENT);
 });
 

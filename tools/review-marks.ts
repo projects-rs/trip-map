@@ -12,8 +12,8 @@
 export const MARK_OPEN = '<mark data-review="new">';
 export const MARK_CLOSE = "</mark>";
 
-/** The tags of a removed text, put back struck through. */
-export const OLD_OPEN = '<del data-review="old">';
+/** The tags of a removed text, put back struck through, in red so it stands out in VS Code's preview. */
+export const OLD_OPEN = '<del data-review="old" style="color:red">';
 export const OLD_CLOSE = "</del>";
 
 /** The line put above a code block that changed, since a code block cannot hold a mark inside it. */

@@ -98,8 +98,8 @@ Every `.md` file the pull request changes gets a **marked copy**, so the reviewe
 
 - **Mark:** as soon as the pull request is pushed, run `node tools/mark-review.ts mark origin/main <PR number>`. It writes one copy per document, such as `review-guides/pr-23-docs-DESIGN-marked.md`. What a copy shows, in VS Code's preview (`Ctrl+K` then `V`):
     - new or changed text **highlighted**;
-    - the old text of a changed line under it, **struck through**, in a box headed "Old text";
-    - removed lines put back where they were, struck through, headed "Removed", folded when longer than 5 lines;
+    - the old text of a changed line under it, **struck through in red**, in a box headed "Old text";
+    - removed lines put back where they were, struck through in red, headed "Removed", folded when longer than 5 lines;
     - table rows stay rows of their table; a changed code block gets one note above it, "Changed code below", since a code block cannot hold a mark.
 - **Link** each marked copy from the guide's change index, in the row of its document.
 - **Unmark** what the reviewer has reviewed, in the copy: a whole copy with `node tools/mark-review.ts unmark <copy>`, or a part by hand, so what is still marked is what is left to review. The tests check that marking then unmarking gives a document's text back exactly.
