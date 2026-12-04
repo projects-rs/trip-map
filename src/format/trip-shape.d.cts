@@ -37,6 +37,15 @@ export type KnownFields = {
  * object, and can carry fields of its own (in C++, only a functor or a lambda can). There is no class.
  * It is made once, when the app loads this module, and lives until the app closes; every file that
  * imports it gets the same one.
+ *
+ * Two moments, not to be mixed up:
+ * - The build (tools/compile-schema.ts, on the laptop or on GitHub): Ajv reads the schema and WRITES
+ *   this function, a long list of if-checks, into trip-shape.cjs, like a code generator. No trip is
+ *   checked and no problem is made then, and Ajv itself never reaches the phone.
+ * - Run time (on the phone, each time a trip is added): the written function runs on that trip's
+ *   data; each check that fails makes one ShapeError and adds it to the list in errors.
+ * The types in this file exist only for the TypeScript compiler: the build removes them, and the
+ * compiler trusts them without reading trip-shape.cjs; the tests would show a mismatch.
  */
 declare const checkShape: ((data: unknown) => data is Trip) & {
   /**
