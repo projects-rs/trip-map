@@ -124,30 +124,30 @@ function checkUnique(ids: string[], what: string, where: string, problems: Probl
   }
 }
 
-/** Rules I6 and I7: IDs are unique, and every site an entry lists exists. */
-function checkReferences(trip: Trip, problems: Problem[]): void {
-  const siteIds = trip.sites.map((site) => site.id);
+/**
+ * Rules I6 and I7: every ID is unique, and every site an entry lists exists. The two checks share
+ * the list of site IDs, so they are one function, in two separate blocks.
+ */
+function checkIdsAndReferences(trip: Trip, problems: Problem[]): void {
+  const siteIds = trip.sites.map((site) => site.id); // shared by both checks
+
+  // I6: IDs are unique: the sites, the legends, and the entries of each legend.
   checkUnique(siteIds, "sites", "/sites", problems);
-  checkUnique(
-    trip.legends.map((legend) => legend.id),
-    "legends",
-    "/legends",
-    problems,
-  );
+  const legendIds = trip.legends.map((legend) => legend.id);
+  checkUnique(legendIds, "legends", "/legends", problems);
+  for (const [l, legend] of trip.legends.entries()) {
+    const entryIds = legend.entries.map((entry) => entry.id);
+    checkUnique(entryIds, `entries in legend "${legend.name}"`, `/legends/${l}/entries`, problems);
+  }
+
+  // I7: references: an entry lists its sites by ID, and every such ID must be a real site.
   const known = new Set(siteIds);
   for (const [l, legend] of trip.legends.entries()) {
-    const where = `/legends/${l}/entries`;
-    checkUnique(
-      legend.entries.map((entry) => entry.id),
-      `entries in legend "${legend.name}"`,
-      where,
-      problems,
-    );
     for (const [e, entry] of legend.entries.entries()) {
       for (const id of entry.sites) {
-        if (known.has(id)) continue;
+        if (known.has(id)) continue; // a real site: fine
         const message = `Entry "${entry.name}" lists site "${id}", which does not exist.`;
-        problems.push({ rule: "I7", level: "error", where: `${where}/${e}/sites`, message });
+        problems.push({ rule: "I7", level: "error", where: `/legends/${l}/entries/${e}/sites`, message });
       }
     }
   }
@@ -215,7 +215,7 @@ export function checkTrip(text: string, isPublic: boolean): CheckResult {
     problems.push(...shapeProblems(checkShape.errors ?? [], data));
     return { trip: null, problems };
   }
-  checkReferences(data, problems);
+  checkIdsAndReferences(data, problems);
   checkIcons(data, problems);
   if (isPublic) checkPublic(data, problems);
   problems.push(...checkLinks(data));
