@@ -152,6 +152,7 @@ test("the app breaks no rule of its own security policy", async ({ page, context
   await recordPolicyBreaks(page);
   await fakeTiles(page);
   await page.goto("index.html");
+  await page.locator("#add-trip-close").tap(); // with no trip, "Add trip" opens first (plan PR 28)
 
   await page.locator("#my-location").tap();
   await expect(page.locator(".blue-dot")).toBeVisible();
@@ -192,6 +193,7 @@ test("nothing leaves the phone except to our site and the map server", async ({ 
   await context.setGeolocation(HAIFA);
   await fakeTiles(page);
   await page.goto("index.html");
+  await page.locator("#add-trip-close").tap(); // with no trip, "Add trip" opens first (plan PR 28)
 
   await page.locator("#my-location").tap();
   await expect(page.locator(".blue-dot")).toBeVisible();

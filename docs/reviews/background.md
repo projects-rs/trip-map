@@ -57,6 +57,14 @@ Think of the browser as the operating system:
 - **Battery and radio are scarce:** high-accuracy GPS costs power, so it starts only after a tap.
 - **The phone can suspend the app at any time,** like a power-down state, so nothing important lives only in memory.
 
+**Storage on the phone.** The browser gives each website a small store on the phone, `localStorage`: a list of **key → text** pairs, like a tiny dictionary saved to the phone's flash memory, not files with names.
+
+- **Lasts:** it survives closing the app and restarting the phone; clearing the browser's data, or removing the app, deletes it.
+- **Size:** about 5 MB per website; reading or writing takes about a millisecond, with no network.
+- **Shared by address:** the store belongs to the website's address (`projects-rs.github.io`), not to one app, so every page under that address can read and change it. So the app treats what it reads back as outside data, and checks it again.
+- **Text only:** a trip is kept as its file's text, and turned back into a trip by the checker.
+- **Later, a database:** for many trips the browser also has IndexedDB, a small database on the phone; the app moves to it with "My trips". What the app keeps, and under which key, is in [ARCHITECTURE.md, "Data kept on the phone"](../ARCHITECTURE.md#data-kept-on-the-phone).
+
 The browser runs only two kinds of code: JavaScript and WebAssembly (compiled C, C++, or Rust, for heavy computation, which still needs JavaScript to reach the page). Java is an unrelated language, not used here.
 
 ## 3. Modules and imports
