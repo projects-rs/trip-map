@@ -9,6 +9,8 @@ Everything the app uses that it did not write itself, with its license and the c
 | What | Used for | Version | License | Credit and notes |
 | --- | --- | --- | --- | --- |
 | [Leaflet](https://leafletjs.com) | Showing the map | As in `package.json` | BSD-2-Clause, published with the app in `licenses/leaflet.txt` | © 2010–2023 Volodymyr Agafonkin, © 2010–2011 CloudMade. Credited on the map. |
+| [Ajv](https://ajv.js.org) | Checking trip files: the build compiles the trip schema with Ajv; the phone runs only that compiled checker and two small Ajv helpers (DESIGN.md section 13.7) | As in `package.json` | MIT, published with the app in `licenses/ajv.txt` | © 2015–2021 Evgeny Poberezkin |
+| [fast-deep-equal](https://github.com/epoberezkin/fast-deep-equal) | Comparing values inside the compiled checker | As in `package-lock.json` | MIT, published with the app in `licenses/fast-deep-equal.txt` | © 2017 Evgeny Poberezkin |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) data | The street map | — | Open Database License (ODbL) | "© OpenStreetMap contributors", shown on the map with a link |
 | OpenStreetMap tile server | Map images while online | — | [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/) | Light use only; no bulk or offline downloading |
 
