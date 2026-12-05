@@ -37,7 +37,7 @@ const APP_FILES = [
 ];
 
 /** Each library packed into the app, and the file in its npm package that holds its license (NOTICES.md). */
-const LICENSES: Record<string, string> = { leaflet: "LICENSE" };
+const LICENSES: Record<string, string> = { leaflet: "LICENSE", ajv: "LICENSE", "fast-deep-equal": "LICENSE" };
 
 // The script's work starts here: node runs the file from the top, and everything above only defines.
 mkdirSync(join(SITE, "licenses"), { recursive: true });

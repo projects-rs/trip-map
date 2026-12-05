@@ -7,6 +7,13 @@
 import { createMap } from "./map.ts";
 import { MyLocation } from "./location.ts";
 import { InstallHelp, browserStorage } from "./install.ts";
+import { TripPins } from "./pins.ts";
+import { AddTrip } from "./add-trip.ts";
+import { DownloadTrip } from "./download-trip.ts";
+import { TripMenu } from "./trip-menu.ts";
+import { checkInBackground } from "./check-in-background.ts";
+import { loadTripText, saveTripText } from "./trip-store.ts";
+import type { Trip } from "./format/trip.ts";
 
 /** How long a message stays on the screen, in milliseconds. */
 const MESSAGE_TIME_MS = 6000;
@@ -45,6 +52,33 @@ const installParts = {
   storage: browserStorage(),
 };
 
+const addTripParts = {
+  fileInput: requireElement("trip-file", HTMLInputElement),
+  report: requireElement("trip-report", HTMLElement),
+  reportTitle: requireElement("trip-report-title", HTMLHeadingElement),
+  reportList: requireElement("trip-report-list", HTMLUListElement),
+  openButton: requireElement("trip-report-open", HTMLButtonElement),
+  copyButton: requireElement("trip-report-copy", HTMLButtonElement),
+  closeButton: requireElement("trip-report-close", HTMLButtonElement),
+};
+const downloadParts = {
+  panel: requireElement("trip-list", HTMLElement),
+  list: requireElement("trip-list-items", HTMLUListElement),
+  closeButton: requireElement("trip-list-close", HTMLButtonElement),
+};
+const menuParts = {
+  titleButton: requireElement("trip-title", HTMLButtonElement),
+  name: requireElement("trip-name", HTMLElement),
+  subtitle: requireElement("trip-subtitle", HTMLElement),
+  menuButton: requireElement("menu-button", HTMLButtonElement),
+  menu: requireElement("menu", HTMLElement),
+  menuAddTrip: requireElement("menu-add-trip", HTMLButtonElement),
+  card: requireElement("add-trip-card", HTMLElement),
+  tripListChoice: requireElement("choice-trip-list", HTMLButtonElement),
+  localTripChoice: requireElement("choice-local-trip", HTMLButtonElement),
+  closeButton: requireElement("add-trip-close", HTMLButtonElement),
+};
+
 // The install card starts now, not with the map: Chrome may offer to install as soon as
 // the page is ready, and the card must be listening by then (DESIGN.md section 3.1).
 new InstallHelp(installParts);
@@ -64,10 +98,56 @@ function showMessage(text: string): void {
   }, MESSAGE_TIME_MS);
 }
 
-/** Start-up, part 2: creates the map and connects the button. */
+/** Checks a trip's text as the user's own trip, in the background (DESIGN.md section 10.2). */
+const checkOwnTrip = (text: string): ReturnType<typeof checkInBackground> => checkInBackground(text, "own");
+
+/** Hides the message line at once, when what it said is over ("Checking the trip…"). */
+function hideMessage(): void {
+  clearTimeout(messageTimer);
+  messageBox.hidden = true;
+}
+
+/**
+ * Shows the trip kept on the phone, checked again as if it were new.
+ *
+ * @returns  false when there is none, or it no longer passes the check.
+ */
+async function showKeptTrip(storage: Storage | null, show: (trip: Trip) => void): Promise<boolean> {
+  const text = loadTripText(storage);
+  if (text === null) return false;
+  const result = await checkOwnTrip(text);
+  const trip = result?.trip ?? null;
+  if (trip === null) return false;
+  show(trip);
+  return true;
+}
+
+/** Start-up, part 2: creates the map, shows the kept trip, and connects the buttons. */
 function start(): void {
   const map = createMap("map");
   new MyLocation(map, button, showMessage);
+  const pins = new TripPins(map);
+  const storage = browserStorage();
+  const show = (trip: Trip): void => {
+    pins.show(trip);
+    menu.showTrip(trip);
+  };
+
+  // A trip the user accepted: shown at once, and kept on the phone for the next time (plan PR 28).
+  // It replaces the open one: one trip until "My trips" (DESIGN.md section 15, question 12).
+  const onTrip = (trip: Trip, text: string): void => {
+    show(trip);
+    const isKept = saveTripText(storage, text);
+    if (!isKept) showMessage("The trip is open, but the phone did not let the app keep it for next time.");
+  };
+  const addTrip = new AddTrip({ ...addTripParts, check: checkOwnTrip, showMessage, hideMessage, onTrip });
+  const download = new DownloadTrip({ ...downloadParts, showMessage, onText: (text) => addTrip.checkText(text) });
+  const menu = new TripMenu({ ...menuParts, onTripList: download.open, onLocalTrip: addTrip.pickFile });
+
+  // With no trip on the phone, "Add trip" opens by itself (DESIGN.md section 3.1, first use).
+  void showKeptTrip(storage, show).then((isShown) => {
+    if (!isShown) menu.openCard();
+  });
 }
 
 // Start only once the page's styles are applied. Safari may run a module script
