@@ -106,6 +106,7 @@ test("first tap on My location shows the blue dot in the center", async ({ page,
   await context.grantPermissions(["geolocation"]);
   await context.setGeolocation(HAIFA);
   await page.goto("index.html");
+  await page.locator("#add-trip-close").tap(); // with no trip, "Add trip" opens first (plan PR 28)
 
   await expect(page.locator(".blue-dot")).toHaveCount(0);
   await page.locator("#my-location").tap();
@@ -129,6 +130,7 @@ test("second tap follows the user, and dragging stops it", async ({ page, contex
   await context.grantPermissions(["geolocation"]);
   await context.setGeolocation(HAIFA);
   await page.goto("index.html");
+  await page.locator("#add-trip-close").tap(); // with no trip, "Add trip" opens first (plan PR 28)
   const button = page.locator("#my-location");
 
   await button.tap();
@@ -166,6 +168,7 @@ test("second tap follows the user, and dragging stops it", async ({ page, contex
 test("refused location shows a clear message", async ({ page }) => {
   await fakeTiles(page);
   await page.goto("index.html");
+  await page.locator("#add-trip-close").tap(); // with no trip, "Add trip" opens first (plan PR 28)
   await page.locator("#my-location").tap();
 
   await expect(page.locator("#message")).toContainText("Location is off for Trip Map");

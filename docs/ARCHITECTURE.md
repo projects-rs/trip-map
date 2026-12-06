@@ -20,7 +20,14 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `manifest.webmanifest` | Lets the phone install the app: its name, icons, color, and a full-screen view (DESIGN.md section 3.1) |
 | `app-icon/` | The app's own icon: `icon.svg`, drawn for Trip Map, and its PNG sizes for Android and the iPhone |
 | `css/app.css` | The app's styles |
-| `src/main.ts` | The starting point: checks that every element the app needs is on the page (`requireElement`), creates the map, and connects the buttons |
+| `src/main.ts` | The starting point: checks that every element the app needs is on the page (`requireElement`), creates the map, shows the kept trip, and connects the buttons |
+| `src/trip-menu.ts` | class `TripMenu`: the top bar's title (UI-01), the menu (UI-10) with "Add trip", and the "Add trip" card (UI-32) that slides up from the bottom |
+| `src/add-trip.ts` | class `AddTrip`: "Add local trip" (the phone's file picker), the checker's report with "Open anyway" and "Copy for the AI"; `checkText` also takes downloaded trips |
+| `src/download-trip.ts` | class `DownloadTrip`: "Download a trip" from `trip-db`'s `registry.json`; shows only entries whose file is in `trip-db`'s `trips/` |
+| `src/check-in-background.ts` | `checkInBackground(text, context)`: runs the checker in a Web Worker, stopped after `CHECK_TIME_LIMIT_MS` (10 s, DESIGN.md 10.2) |
+| `src/check-worker.ts` | The worker itself, packed as `js/check-worker.js`: checks one text and sends the result back |
+| `src/pins.ts` | class `TripPins`: one simple pin per site, its name on tap, and the map moved to the trip |
+| `src/trip-store.ts` | Keeps the open trip's text on the phone (`saveTripText`, `loadTripText`); one trip for now |
 | `src/leaflet.ts` | The one gateway to Leaflet: imports it from its npm package (the minified `dist/leaflet.js`) with its styles, and exports `L` and its types. No other file imports Leaflet, and a global `L` is a compile error |
 | `src/leaflet-module.d.ts` | Types only: tells the compiler that `leaflet/dist/leaflet.js` is the Leaflet `@types/leaflet` describes, and that `leaflet/dist/leaflet.css` is a file esbuild packs |
 | `package-lock.json` | Every package npm installs, with its exact version and SHA-512 checksum; installed with `npm ci`, changed only with `package.json` (DESIGN.md section 14.3) |
@@ -92,12 +99,30 @@ flowchart LR
 ```text
 index.html
   ├─ js/main.css   Leaflet's styles, packed by esbuild (images in js/images/)
+  ├─ js/check-worker.js  the checker's background thread, packed from src/check-worker.ts
   └─ js/main.js    one file, packed by esbuild from src/main.ts and what it imports:
        ├─ map.ts        createMap("map")  → the Leaflet map
        ├─ location.ts   new MyLocation(map, button, showMessage)
        │                  → navigator.geolocation (the phone's location)
+       ├─ trip-menu.ts  new TripMenu(…)     → the title, the menu, the "Add trip" card
+       ├─ add-trip.ts   new AddTrip(…)      → the file picker; the report
+       ├─ download-trip.ts new DownloadTrip(…) → fetch /trip-db/registry.json and a trip
+       ├─ check-in-background.ts → js/check-worker.js (format/check-trip.ts), 10 s limit
+       ├─ pins.ts       new TripPins(map)   → one pin per site
+       ├─ trip-store.ts the kept trip's text (localStorage)
        └─ (both import) leaflet.ts   Leaflet itself, from its npm package
 ```
+
+## Data kept on the phone
+
+What the app keeps in the browser's storage on the phone (how that storage works: `docs/reviews/background.md`, section 2; the privacy rule: DESIGN.md section 14.2). Each item has one key, defined once in its module.
+
+| Key | Holds | Written by | Read by |
+| --- | --- | --- | --- |
+| `trip-map.trip` (`TRIP_KEY`, `src/trip-store.ts`) | The open trip's file text, exactly as added; one trip, replaced by the next | `saveTripText`, when a trip is accepted (`onTrip` in `main.ts`) | `loadTripText`, at start-up (`showKeptTrip`), then checked again before it is shown |
+| `trip-map.install-help-closed` (`CLOSED_KEY`, `src/install.ts`) | When the install card was closed, a time | the install card's close button | the install card, to stay hidden for 7 days |
+
+**How trips will be indexed:** today there is one key, so one trip. With "My trips" (DESIGN.md plan PR 17) trips move to the browser's database, IndexedDB, each stored under its `uid` (section 10), with the last trip used remembered, so the app opens with it.
 
 ## Leaflet API
 

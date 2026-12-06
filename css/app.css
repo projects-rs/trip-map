@@ -3,7 +3,8 @@
  * Copyright (c) 2026 The Trip Map authors
  *
  * The app's styles: a full-screen map, the round map buttons, the blue dot,
- * and the short message line (DESIGN.md section 4).
+ * the short message line (DESIGN.md section 4), the trip's simple pins, the trip list,
+ * and the checker's report.
  */
 
 :root {
@@ -84,11 +85,11 @@ body {
   z-index: 1000;
 }
 
-/* The install card (DESIGN.md section 3.1): at the top, clear of the notch and of the
+/* The install card (DESIGN.md section 3.1): under the top bar, clear of the notch and of the
    buttons at the bottom; its own close button at the top right. */
 .install-help {
   position: fixed;
-  top: calc(12px + env(safe-area-inset-top, 0px));
+  top: calc(76px + env(safe-area-inset-top, 0px));
   left: calc(12px + env(safe-area-inset-left, 0px));
   right: calc(12px + env(safe-area-inset-right, 0px));
   max-width: 480px;
@@ -129,4 +130,170 @@ body {
 
 [hidden] {
   display: none !important;
+}
+
+/* A site's simple pin: one blue dot with a white ring (colors from legends come in plan PR 10). */
+.site-pin {
+  fill: var(--active);
+  fill-opacity: 0.9;
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+/* The top bar, as in the main screen's mockup (DESIGN.md section 4): the trip's title (UI-01)
+   on the left, the menu button (UI-10) on the right. */
+.trip-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(64px + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  background: var(--button-bg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  z-index: 1000;
+}
+.trip-title {
+  height: 64px;
+  max-width: calc(100% - 80px);
+  padding: 0 16px;
+  border: none;
+  background: transparent;
+  color: var(--button-fg);
+  font: 600 19px / 1.2 inherit;
+  text-align: left;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.trip-title small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: #6c757d;
+}
+#menu-button {
+  top: calc(6px + env(safe-area-inset-top, 0px));
+  box-shadow: none;
+}
+
+/* A card over the map: the menu, "Add trip", the trip list, the checker's report. */
+.card {
+  position: fixed;
+  left: calc(12px + env(safe-area-inset-left, 0px));
+  right: calc(12px + env(safe-area-inset-right, 0px));
+  max-width: 480px;
+  max-height: 75vh;
+  overflow-y: auto;
+  margin: 0 auto;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--button-bg);
+  color: var(--button-fg);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  font-size: 15px;
+  line-height: 1.4;
+  z-index: 1002; /* above the top bar and the install card */
+}
+.card h2 {
+  margin: 0 0 10px;
+  font-size: 19px;
+}
+.card button {
+  min-height: 44px;
+  margin: 4px 8px 0 0;
+  padding: 0 16px;
+  border: 1px solid var(--button-fg);
+  border-radius: 22px;
+  background: var(--button-bg);
+  color: var(--button-fg);
+  font: inherit;
+}
+
+/* The menu: a short list under the menu button. It and the cards the user opens stay above the report. */
+.menu {
+  z-index: 1003;
+  top: calc(66px + env(safe-area-inset-top, 0px));
+  left: auto;
+  width: 220px;
+}
+.menu button {
+  width: 100%;
+  border: none;
+  text-align: left;
+}
+
+/*
+ * "Add trip" and the trip list slide up from the bottom, as in the "Add trip" mockup. They take at most half the
+ * screen, enough for their buttons, so the map stays in sight; a longer list scrolls inside (DESIGN.md section 15,
+ * question 12). Only the card's position moves, so the slide costs the phone almost nothing.
+ */
+.sheet {
+  z-index: 1003;
+  bottom: 0;
+  max-height: 50dvh;
+  overflow-y: auto;
+  border-radius: 16px 16px 0 0;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  animation: slide-up 0.25s ease-out;
+}
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+/* A user who asked the phone for less motion gets no slide. */
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation: none;
+  }
+}
+.choice {
+  display: block;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 16px;
+  border-radius: 12px !important;
+  border-color: #dee2e6 !important;
+  text-align: left;
+}
+.choice span {
+  display: block;
+  font-size: 13px;
+  color: #6c757d;
+}
+.choice:disabled {
+  opacity: 0.45;
+}
+.sheet ul {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.sheet li button {
+  width: 100%;
+  text-align: left;
+}
+
+/* The checker's report (DESIGN.md section 10.2), under the top bar. */
+.trip-report {
+  top: calc(76px + env(safe-area-inset-top, 0px));
+}
+.trip-report ul {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+.trip-report li {
+  margin-bottom: 6px;
+}
+.trip-report li[data-level="error"] strong {
+  color: #c92a2a;
+}
+.trip-report li[data-level="ask"] strong {
+  color: #e8590c;
+}
+#trip-report-open {
+  border-color: var(--active);
+  background: var(--active);
+  color: #ffffff;
 }
