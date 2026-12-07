@@ -3,7 +3,7 @@
  * Copyright (c) 2026 The Trip Map authors
  *
  * The app's styles: a full-screen map, the round map buttons, the blue dot,
- * the short message line (DESIGN.md section 4), the trip's simple pins, the trip list,
+ * the short message line (docs/GUI.md, screen 14), the trip's simple pins, the trip list,
  * and the checker's report.
  */
 
@@ -140,7 +140,7 @@ body {
   stroke-width: 2;
 }
 
-/* The top bar, as in the main screen's mockup (DESIGN.md section 4): the trip's title (UI-01)
+/* The top bar, a first form of the frame (docs/GUI.md, section 5): the trip's title (UI-01)
    on the left, the menu button (UI-10) on the right. */
 .trip-bar {
   position: fixed;
@@ -224,9 +224,9 @@ body {
 }
 
 /*
- * "Add trip" and the trip list slide up from the bottom, as in the "Add trip" mockup. They take at most half the
- * screen, enough for their buttons, so the map stays in sight; a longer list scrolls inside (DESIGN.md section 15,
- * question 12). Only the card's position moves, so the slide costs the phone almost nothing.
+ * "Add trip" and the trip list slide up from the bottom, as in docs/GUI.md, screen 3. They take at most half the
+ * screen, enough for their buttons, so the map stays in sight; a longer list scrolls inside (docs/GUI.md,
+ * section 2). Only the card's position moves, so the slide costs the phone almost nothing.
  */
 .sheet {
   z-index: 1003;

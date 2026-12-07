@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The Trip Map authors
 //
-// The top bar and "Add trip", as in the mockups (DESIGN.md section 4, section 13.3 note 5): the
+// The top bar and "Add trip", a first form of the frame (docs/GUI.md, section 5; DESIGN.md 13.3 note 5): the
 // trip's title (UI-01), the menu button (UI-10) with its one item for now, and the "Add trip"
 // card (UI-32) that slides up from the bottom. With no trip on the phone, the card opens by itself.
 
