@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The Trip Map authors
 //
-// The "My location" button and the blue dot (DESIGN.md section 4.2, control UI-08).
+// The "My location" button and the blue dot (docs/GUI.md, section 2, control UI-08).
 // The phone asks for location permission only when the user first taps the
 // button, never earlier (DESIGN.md section 3.1).
 

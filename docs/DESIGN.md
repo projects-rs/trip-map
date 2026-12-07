@@ -186,14 +186,14 @@ Adding a web app to the home screen is a standard, long-supported feature of bot
 5. "My trips" is empty, and offers the ways to get a trip (below).
 6. The user downloads a trip from the trip list. The app checks it (section 10.2), saves it in "My trips", and opens it.
 7. The app offers "Download map for offline use" for the trip's area (section 7.4).
-8. A short welcome note explains the basics: tap a pin for details, tap a chip to filter, and use the menu for more.
+8. A short welcome note explains the basics: tap a pin for details, tap a chip to filter, and use the buttons at the bottom for more.
 9. The first time the user taps "My location" or starts navigation, the phone asks for permission to use location. The app does not ask earlier.
 
 The user needs no account and no password at any step. Installing comes first, so on iPhone nothing has to be carried from Safari into the home-screen app.
 
 #### Ways to get a trip
 
-"My trips", when empty, and the "Add trip" item in the menu, offer:
+"Add trip", under Trips or under Add (GUI.md, screen 3), offers:
 
 | Choice | What it does | Release |
 | --- | --- | --- |
@@ -329,10 +329,10 @@ Every way a trip can arrive in the app, leave it, or change on the phone, in one
 | # | Way | What happens | Described in | iPhone difference |
 | --- | --- | --- | --- | --- |
 | 16 | Saved automatically | Every change is kept at once in the app's storage; there is no Save button | 3.3 | Kept safely only once the app is on the home screen |
-| 17 | Duplicate a trip | "Make a copy": a new local trip with a new `uid`, independent of the original. Also used by "Use a copy for the group" | 4.1, 9.2 | – |
+| 17 | Duplicate a trip | "Make a copy": a new local trip with a new `uid`, independent of the original. Also used by "Use a copy for the group" | GUI.md screen 2, 9.2 | – |
 | 18 | Leave a group | The group trip becomes a local trip, marked as a former group trip | 9.6 | – |
 | 19 | Old trips keep opening | New needs are met with optional fields, so old trips open unchanged; a breaking change only with a conversion proven on the real trips, otherwise the old format becomes obsolete, with a clear message | 11 | – |
-| 20 | Delete a trip | Removed from "My trips", after a confirmation | 4.1 | – |
+| 20 | Delete a trip | Removed from "My trips", after a confirmation | GUI.md screen 2 | – |
 | 21 | A new phone | Local trips through backup and restore; group trips through a fresh invite | 3.3, 9.6 | – |
 
 Rules for trip files (rows 3, 9, and 13):
@@ -345,151 +345,21 @@ Rules for trip files (rows 3, 9, and 13):
 
 ## 4. Screen layout
 
-The user interface is described across sections 4 to 7.1:
+The screens are in their own document, [GUI.md](GUI.md): the frame every screen shares, each screen with its drawing, the flows that start there, and every control with its ID (UI-01 and on). In short:
 
-| Section | Part of the interface |
-| --- | --- |
-| 4 | Screen layout, the menu, and "My trips" |
-| 5 | Pins and legends: what is drawn on the map |
-| 6 | Site card: what it shows, and how it reacts to taps and long presses (section 6.1) |
-| 7.1 | Navigation panel |
+- The map fills the screen, with the trip's title at the top and "My location" above the tray.
+- One **tray** at the bottom holds everything else: a fixed row of five buttons (Trips, Legend, Search, Add, More), and above it a view that changes with the pressed button, at three heights. Closed, the view is one row of the active legend's chips.
+- A tapped pin opens the site card in the same tray; the app's own notes (updates, install, errors) are short cards over the map.
 
-Each part's interactions are described next to the part itself.
-
-Decision: the interface in sections 4 to 7.1 is a first version, to be improved in several iterations. This applies to the layout below and to every screen, card, and interaction in those sections. Each iteration is tried on real phones (section 13.2), Android and iPhone; the app owner's feedback leads to the next one, and this section is updated when a layout is settled. Before an iteration, Claude can show the screens as mock-ups to compare options without building them.
-
-First version:
-
-- Full-screen map.
-- Top: the trip's title, which opens "My trips" (section 4.1), and a switch that chooses the active legend.
-- Bottom: the active legend's entries as chips. Tapping a chip shows or hides that entry's sites. The **legend panel** has two states:
-    - **Collapsed** (normal): one row of chips, which scrolls sideways when they do not fit, with a small handle above it.
-    - **Expanded:** dragging the handle up (or tapping it) slides the panel up to about half the screen. It lists every entry of the active legend with its color, name, number of sites, and an on/off switch, with "Show all" and "Hide all", and the legend's name at its top. The map stays visible above it, so the pins change as entries are switched. Dragging it down, tapping the map, or Back collapses it.
-    - When a pin is tapped, the site card takes the panel's place; the panel returns as one row when the card closes, so the two never cover each other. On a big screen the legend is always fully shown in the left pane (section 4.3).
-- Side: "My location" button, a "Search" button (section 8.5), and a menu.
-- Site card: slides up from the bottom when a pin is tapped.
-
-The menu, in the first version:
-
-| Item | What it does | Release |
-| --- | --- | --- |
-| My trips | The trips on the phone (section 4.1) | A |
-| Add trip | Trip list, Start a new trip, Add local trip (section 3.1) | A |
-| Add site | Add a site to the current trip (section 8.2) | A |
-| Download map for offline use | The trip's offline map (section 7.4) | A |
-| Save trip to phone | Save the trip with its local changes as a file on the phone; also the backup (section 3.3) | A |
-| Request to add my changes | An update request to the app owner (section 8.6). Not shown for a group trip | D |
-| Request to add this trip | A new trip request to the app owner (goal 9). Not shown for a group trip | D |
-| My requests | The requests sent from this phone and their results (section 8.6) | D |
-| Group | Start a group, invite, share my location, leave (section 9) | C |
-| Create a trip with AI, Copy request for AI | Section 8.4 | E |
-| Send feedback | Section 13.5 | A |
-| Settings | Includes Offline maps, the restore link, and About, with the notices list and the privacy notice (sections 3.3, 7.4, 14.1, 14.2) | A |
-
-Each item appears only once its release is built (section 13.3), and only where it applies.
-
-Mockups of the first version, drawn with the Haifa test trip (section 13.3, step 0b). They are drawings of this design, not screenshots, and will change with each iteration. The purple labels are the control IDs of section 4.2.
-
-| Main screen | The menu |
-| --- | --- |
-| <img alt="Main screen mockup" src="images/ui-main.svg" width="300"> | <img alt="Menu mockup" src="images/ui-menu.svg" width="300"> |
-
-| "My trips" and a trip's actions | "Add trip" |
-| --- | --- |
-| <img alt="My trips mockup" src="images/ui-my-trips.svg" width="300"> | <img alt="Add trip mockup" src="images/ui-add-trip.svg" width="300"> |
-
-| The legend panel, expanded (UI-12) |
-| --- |
-| <img alt="Legend panel mockup" src="images/ui-legend-panel.svg" width="300"> |
+What each part shows is described with the part itself: pins and legends in section 5, the site card in section 6, the navigation panel in section 7.1. The screens are a first version, improved in rounds tried on real phones (GUI.md).
 
 ### 4.1 Several trips: "My trips" and switching
 
-A phone can hold several trips (goal 5). The app shows one trip at a time.
-
-Switching:
-
-1. The user taps the trip's title at the top of the screen, or "My trips" in the menu.
-2. The "My trips" list opens. The trip on screen is marked.
-3. The user taps another trip. The app switches to it.
-
-Each entry in "My trips" shows:
-
-| Item | Example | Notes |
-| --- | --- | --- |
-| Title and subtitle | Barcelona Trip, Dec 10–15 | |
-| Where it came from | "Trip list", "Local", or "Group: Barcelona Dec 2026" | All trips in the trip list are public. A local trip is not (yet) in the trip list. A group trip also shows its group. |
-| Published version date | "Published 2026-11-21" | For a trip from the trip list: the date of its last approved change in the Trips repository, or of its first publication if never changed. Not shown for a local trip. |
-| Last local change | "Your changes: 2026-12-11, 6 not sent" | The date of the user's last change on this phone, and how many local changes are not yet sent. Not shown when there are none. |
-| Update available | "Update available" | A newer approved version exists in the trip list (section 3.1) |
-| Offline map | "Offline map: 38 MB" | When the trip's offline map is downloaded (section 7.4) |
-
-Behavior:
-
-- The list is ordered by last use, with the most recent first.
-- The app opens with the trip that was used last.
-- Each trip remembers its own view: the active legend, which legend entries are switched on, and the map position. Returning to a trip shows it as the user left it.
-- Local changes belong to the trip they were made on. They do not appear on other trips.
-- Adding a trip that is already on the phone, recognized by its `uid` (section 10): from the trip list, the app switches to it, and it is not added twice; from a file, the app asks "Replace your copy, keep both, or cancel?" (section 3.4).
-- **"Make a copy"**, in a trip's menu in "My trips": adds a new local trip with the same content and a new `uid`, independent of the original, for example to have one's own version of a trip, or to use for a group (section 9.2). The copy gets no updates from the trip list.
-- Switching trips during navigation first asks whether to stop the navigation.
-- "Remove from this phone" takes a trip off the list. If the trip has local changes that were not sent, the app warns first and offers a backup (section 3.3).
+A phone can hold several trips (goal 5); the app shows one at a time. "My trips", what each trip in it shows, and how it behaves (order, each trip's saved view, the same trip added twice, "Make a copy", removing) are in GUI.md, screen 2.
 
 ### 4.2 Controls and what they do
 
-On a big screen, some controls behave differently with a mouse and keyboard (section 4.3).
-
-Every control in the interface, with what a tap or a long press does. Each has an ID. The architecture description (ARCHITECTURE.md) maps each ID to the code that handles it, and each automated test names the IDs it checks. A new control gets a new ID here first.
-
-Main screen:
-
-| ID | Control | Action | What happens |
-| --- | --- | --- | --- |
-| UI-01 | Trip title (top) | Tap | Opens "My trips" (section 4.1) |
-| UI-02 | Legend switch (top) | Tap | Shows the trip's legends. Choosing one replaces the chips at the bottom with its entries, and redraws every pin in that legend's colors (section 5.1) |
-| UI-03 | Legend entry chip (bottom) | Tap | Shows or hides that entry's sites on the map. A hidden entry's chip is greyed out. A site stays visible while any of its entries in the active legend is shown |
-| UI-04 | Legend entry chip | Long press | A small menu: "Show only this entry" (a second long press shows all again) |
-| UI-05 | Pin | Tap | Opens the site card (section 6), and moves the map so the pin is not hidden by the card |
-| UI-06 | Map | Drag, pinch | Moves and zooms the map. Without a connection, the offline map is used in the trip's area (section 7.4) |
-| UI-07 | Map | Long press | Starts "Add site" at that point (section 8.2) |
-| UI-08 | "My location" button | Tap | The first time, the phone asks for location permission. Then the map centers on the blue dot. A second tap keeps the map following the user while walking |
-| UI-09 | "Search" button | Tap | Opens search (section 8.5) |
-| UI-10 | Menu button | Tap | Opens the menu (section 4) |
-| UI-12 | Legend panel handle (bottom) | Drag up or down, or tap | Expands the legend panel to about half the screen, with every entry of the active legend, or collapses it back to one row of chips (section 4) |
-| UI-13 | "Show all" / "Hide all" (expanded legend panel) | Tap | Switches every entry of the active legend on, or off |
-| UI-11 | Phone's Back button or gesture | Back | Closes the top panel (card, search, menu, list, expanded legend panel). On the main screen, asks before leaving the app |
-
-Site card (section 6):
-
-| ID | Control | Action | What happens |
-| --- | --- | --- | --- |
-| UI-20 | Card | Swipe down | Closes the card |
-| UI-21 | Card | Swipe up | Shows the full card: weekly hours, all legend entries, the whole description |
-| UI-22 | Any text | Long press | The phone's own text selection, to copy all or part (section 6.1) |
-| UI-23 | Address | Tap | Opens the navigation panel (UI-40) |
-| UI-24 | Web link | Tap | Opens the page in the phone's browser |
-| UI-25 | Web link | Long press | The phone's own link menu: copy, open |
-| UI-26 | Legend entry label on the card | Tap | Switches to that legend and shows only that entry (as UI-04) |
-| UI-28 | "Edit" (local sites, and sites of the user's own trips) | Tap | Opens the site form (section 8.2) |
-
-My trips (section 4.1):
-
-| ID | Control | Action | What happens |
-| --- | --- | --- | --- |
-| UI-30 | A trip in the list | Tap | Switches to that trip, asking first if navigation is running |
-| UI-31 | A trip in the list | Long press | The trip's actions: update, offline map, start a group, save to phone, remove from this phone |
-| UI-32 | "Add trip" | Tap | Trip list, Start a new trip, Add local trip (section 3.1) |
-| UI-33 | "Download map for offline use" (menu, or a trip's actions in UI-31) | Tap | Shows an adjustable rectangle around the trip's sites, with its size live ("12.4 km² · 38 MB", at most 150 MB) and "Best on Wi-Fi". **Download** fetches it, with a progress bar and **Cancel**; it continues if the user goes back to the map, and the trip shows "Offline map ready". If 2 areas are already stored, asks first which to delete. If no region covers the area, offers to request one (section 7.4) |
-| UI-34 | Settings → **Offline maps** | Tap | Shows the 2 slots, each with its trip, size in km² and MB, and date. Tapping one shows its area on the map. **Change area** reopens UI-33 for that trip; **Delete** frees the slot after asking. An area with a newer version shows **Update** (asked first, section 3.1) |
-
-Navigation panel (section 7.1):
-
-| ID | Control | Action | What happens |
-| --- | --- | --- | --- |
-| UI-40 | Navigation panel | Opens | Shows the walking distance and time, and two choices of equal size |
-| UI-41 | "In this app" | Tap | Starts in-app navigation (section 7.2); without a connection, shows direction and distance instead (section 7.4) |
-| UI-42 | "In another app" | Tap | Opens Google Maps or Apple Maps with the site as the destination |
-
-The menu items are listed in section 4. Group controls are added with the review of section 9.
+Every control, its ID, and what a tap or a long press does, are in GUI.md, with the screen it belongs to. The architecture description (ARCHITECTURE.md) maps each ID to the code that handles it, and each automated test names the IDs it checks. A new control gets a new ID there first.
 
 ### 4.3 Big screens: laptop and tablet
 
@@ -935,7 +805,7 @@ The trip's owner decides whether to accept the request. Today that is the app ow
 | 3 | Not accepted | "Your changes to *Barcelona* were not accepted", with the reason | Stay on the phone, marked "not accepted". The user can keep them or undo them |
 | 4 | New trip accepted | "Your trip *Lisbon* is now in the trip list." | The local trip becomes the published one, matched by its `uid` |
 
-- **"My requests"** in the menu lists every request sent from this phone, with its status: waiting, accepted, partly accepted, or not accepted.
+- **"My requests"**, under More, lists every request sent from this phone, with its status: waiting, accepted, partly accepted, or not accepted.
 - Since requests arrive by email, the trip owner can also reply directly, but the app does not depend on it.
 
 ## 9. Group trips
@@ -993,7 +863,7 @@ The internal database:
 
 ### 9.2 Starting a group trip
 
-**A group always starts with a trip**: the trip is either already in "My trips", or is brought in as the first step of starting the group. A group is never created without one. "Start a group" can be tapped on a trip in "My trips", or from the menu; from the menu, the first screen is "Choose the trip", with these choices:
+**A group always starts with a trip**: the trip is either already in "My trips", or is brought in as the first step of starting the group. A group is never created without one. "Start a group" can be tapped on a trip in "My trips", or from More → Group; from there, the first screen is "Choose the trip", with these choices:
 
 | # | Where the trip comes from | How |
 | --- | --- | --- |
@@ -1423,12 +1293,14 @@ Requirements:
     - a site in more than three entries of one legend gets a "+N" pin, and the agent says so (section 5.1);
     - every icon is an ID from `icons/icons.json` at the trip's `iconSetVersion` (section 5.4);
     - every site listed in a legend entry exists, and IDs are unique (section 10);
+    - every site's position looked up, never written from memory (below);
     - every site card's details (section 6): a name; a correct position; the street address when the site has one; a short description written in the agent's own words, never copied from websites or from Google Maps (section 14.1); a link only to an official `https` page; and opening hours only when known from a reliable source, otherwise left out;
     - opening hours in the exact written form, in the trip's time zone (section 10);
     - the trip's `uid` is kept, never changed or invented anew for an existing trip (section 10);
     - the trip has `copyright`, `license`, and `credits`, and the agent keeps the existing ones when it changes a trip (section 10);
     - no personal data in a trip meant for the public trips (section 14.2).
 - **A skill for agents.** These rules are packaged as a skill, `skills/trip-author/SKILL.md`, that any agent which supports skills loads before working on a trip (Claude among them), and that other agents can read as plain text. The skill tells the agent to run the checker and fix every error before handing the trip over.
+- **Positions looked up, never from memory.** An agent never writes a site's latitude and longitude from memory: it looks each one up in OpenStreetMap, writes it with 5 decimals (about one meter), and lists for the owner the sites it could not confirm, to be checked on the ground. `tools/check-coordinates.ts` looks up every site of a trip in OpenStreetMap's search service, at most one request a second as its rules ask (section 8.5), and reports each site more than about 40 meters from what it finds, or not found at all; the skill tells the agent to run it together with the checker. The tool identifies itself to the service, keeps the answers it already got so a place is not asked twice, and runs only when an agent or a person starts it, never in the checks on GitHub. A trip whose positions come from OpenStreetMap carries its credit, "© OpenStreetMap contributors", in `credits` (section 10); when a trip is built mostly from OpenStreetMap's data, its `license` is settled by section 14.1. Built in plan PR 9. Reason: the AI-written Haifa test trip had sites 100 to 200 meters off, written from memory, and the checker sees only a position's form, not whether it is true (section 10.2, rule I4).
 - **One source for the rules.** The rules are written once, in the trip guide and the schema. The skill points to them and summarizes them; it does not keep its own copy, so the guide, the schema, the skill, and the checker never disagree. When a rule in this document changes, the guide, the schema, the skill, and the checker change in the same pull request.
 - **Built early.** The trip guide, the schema, and the skill are built in build step 2, together with the checker, so that Claude follows them from the first trip it writes (section 13.3).
 
@@ -1849,9 +1721,9 @@ A step is done when its automated tests pass, it works in the real app on a real
 
 The **Pull requests** column splits each step into small pull requests, numbered in build order across the whole release, so that each one can be reviewed on its own: one purpose each and not too many lines of code. Two steps can share one pull request where their parts belong together. Releases C to F are split when they start.
 
-Release A is split into three parts, each usable and testable on the phone on its own. Parts A1 and A2 and release B are targeted for the Barcelona trip (December 10, 2026); part A3 comes after it. Rough effort with Claude building, if the app owner can test every day or two: about a week for A1, a few days for A2, and about a week for release B.
+Release A is split into three parts, each usable and testable on the phone on its own. Parts A1 and A2 and release B are targeted for a trip in March 2027 (the owner's decision: the app was not ready for the Barcelona trip of December 10, 2026); part A3 comes after it. Rough effort with Claude building, if the app owner can test every day or two: about a week for A1, a few days for A2, and about a week for release B.
 
-#### Part A1: map and the trip (target: about December 1)
+#### Part A1: map and the trip (target: before the March 2027 trip)
 
 Enough to use on the trip: the Barcelona trip added from a trip file saved on the phone ("Add local trip"), with pins, legends, site cards, opening hours, and navigation in Google Maps or Apple Maps.
 
@@ -1860,20 +1732,21 @@ Enough to use on the trip: the Barcelona trip added from a trip file saved on th
 | 0. Setup | • A GitHub account with two-step sign-in, the organization, and the App and test repositories (section 12.5)<br>• The Trips repository, `trip-db` (section 12.1)<br>• Before step 1: the test repository made private, and its GitHub Pages turned off (section 12.5)<br>• Claude connected to the App and test repositories, and to `trip-db`<br>• The notices file (section 14.1), added with the first code | • The test repository is private and not published | — (done) |
 | 0b. Test trips | • Two test trips in `trip-db`, made before any app code, so that every step is tried on the same known trips:<br>&nbsp;&nbsp;– `trips/test-trips/haifa-3-days.json`: 3 days, 28 sites; legends Day and Kind (Museums, Nature, Fun, Restaurants, Transportation)<br>&nbsp;&nbsp;– `trips/test-trips/caesarea-2-days.json`: 2 days, 8 sites; legends Day and Kind (Historical, Natural, Sports, Industrial)<br>• Places the app owner visits, so walks and opening hours can be tried for real<br>• They include split pins, overlapping pins, and sites with no Day<br>• All sites are marked "not yet verified" until checked on the ground<br>• The automated tests use copies kept in the test repository (section 13.4) | • Each step from step 1 on is tried with both trips on the phone | — (done) |
 | 1. App, map, and updates | • A full-screen map with street names<br>• "My location"<br>• The app's icon and name for the home screen<br>• The browser security policy (section 14.3), from the start, so that every later step reaches the phones safely<br>• App updates: moved to part A3 (note 1) | • The map loads and moves smoothly<br>• The blue dot appears after allowing location<br>• The app can be added to the home screen | 1. Foundation files, and the map with "My location"<br>2. The home-screen icon and the security policy<br>3. Safer pull requests and reviews (note 2)<br>4. App updates: moved to part A3 (note 1)<br>5. Install help on Android (note 3) |
-| 2. Trip files, the checker, and the trip-author skill | • The trip format 3.0 and its schema (section 10)<br>• The trip checker (section 10.2)<br>• "Add local trip": open a trip file, see the checker's report, simple pins, the trip kept on the phone<br>• "Download a trip" from `trip-db`, such as the Haifa and Caesarea test trips (note 4)<br>• The privacy checks (section 10.2)<br>• The trip guide, the trip-author skill (section 10.1), an example trip, and the Barcelona trip in format 3.0 | • "Add local trip" opens the Barcelona trip<br>• A file with a deliberate mistake shows a clear report | 6. The trip format 3.0 and its schema<br>7. The checker and its tests<br>28. "Add local trip" and "Download a trip" from `trip-db`: the report, simple pins, keeping the trip (notes 4, 5)<br>31. `trip-db`'s folders by continent, country, and city, by full name, and `tools/trip-index.ts`, which prints the registry (section 12.1)<br>32. GUI design: every screen, card, menu, and button, documents and drawings only (note 6)<br>33. GUI basics: the shared frame every later feature uses (note 6)<br>34. The report's choices for a question (level Ask): "Remove the link" next to "Open anyway", and the kept trip checked at start-up through the same report, so a question is never skipped (security review of plan PR 28, finding 2)<br>8. The privacy checks<br>9. The trip guide, the trip-author skill, the example and Barcelona trips, and the test trips in format 3.0 |
-| 3. Pins and legends | • The icon set file<br>• Pin colors from the legend entry<br>• Pie-chart pins, for a site in several entries<br>• The "Other" chip<br>• The legend switch<br>• The legend panel, collapsed and expanded (UI-12, UI-13)<br>• Filtering by chips | • Switching legends recolors the pins<br>• A site in two legend entries shows a split pin<br>• Turning a chip off hides its sites | 10. The icon set, pin colors, and split pins<br>11. The legend switch, chips, "Other", and the legend panel |
+| 2. Trip files, the checker, and the trip-author skill | • The trip format 3.0 and its schema (section 10)<br>• The trip checker (section 10.2)<br>• "Add local trip": open a trip file, see the checker's report, simple pins, the trip kept on the phone<br>• "Download a trip" from `trip-db`, such as the Haifa and Caesarea test trips (note 4)<br>• The privacy checks (section 10.2)<br>• The trip guide, the trip-author skill (section 10.1), an example trip, and the Barcelona trip in format 3.0<br>• Every site's position looked up in OpenStreetMap, and checked by `tools/check-coordinates.ts` (section 10.1)<br>• Install help on iPhone (note 7) | • "Add local trip" opens the Barcelona trip<br>• A file with a deliberate mistake shows a clear report | 6. The trip format 3.0 and its schema<br>7. The checker and its tests<br>28. "Add local trip" and "Download a trip" from `trip-db`: the report, simple pins, keeping the trip (notes 4, 5)<br>32. GUI design: every screen, its flows, and its controls, documents and drawings only, in `docs/GUI.md` (note 6)<br>33. GUI basics: the tray, the shared frame every later feature uses (note 6)<br>27. Install help on iPhone: the picture guide, and "Open in Safari" in in-app browsers (sections 3.1.2, 3.1.3; note 7)<br>34. The report's choices for a question (level Ask): "Remove the link" next to "Open anyway", and the kept trip checked at start-up through the same report, so a question is never skipped (security review of plan PR 28, finding 2)<br>8. The privacy checks<br>9. The trip guide, the trip-author skill, the example and Barcelona trips, and the test trips in format 3.0; every site's position looked up in OpenStreetMap, and `tools/check-coordinates.ts`, which checks a trip's positions (section 10.1)<br>31. `trip-db`'s folders by continent, country, and city, by full name, and `tools/trip-index.ts`, which prints the registry (section 12.1), last in the step (the owner's decision) |
+| 3. Pins and legends | • The icon set file<br>• Pin colors from the legend entry<br>• Pie-chart pins, for a site in several entries<br>• The "Other" chip<br>• The Legend view: the legend switch, each entry on or off, Show all and Hide all (UI-02, UI-18, UI-13; GUI.md, screen 6)<br>• Filtering by chips | • Switching legends recolors the pins<br>• A site in two legend entries shows a split pin<br>• Turning a chip off hides its sites | 10. The icon set, pin colors, and split pins<br>11. The Legend view, chips, and "Other" |
 | 4. Site card and opening hours | • The site card: text shown only as plain text, links limited to https, and a public place's phone and e-mail with Call and E-mail buttons<br>• Opening hours, with open, closing-soon, and closed marks<br>• Copying, with the phone's own copy menu<br>• The navigation panel, with "In another app" (Google Maps, Apple Maps); the "In this app" choice comes in release B | • The status text and pin marks are right at different times of day<br>• Copying works<br>• Navigation opens in Google Maps or Apple Maps | 12. The site card and opening hours<br>13. Copying and the navigation panel |
 
 Notes to part A1:
 
-1. Moved to part A3, after the Barcelona group trip: app updates with the "New version available" notice, "Try new versions first", and the automatic backup before updating (section 3.2).
+1. Moved to part A3, after the March 2027 trip: app updates with the "New version available" notice, "Try new versions first", and the automatic backup before updating (section 3.2).
 2. Added from the security walk-through of plan PR 2: GitHub's dependency review, deps.dev before a new library, the security-review agent, the sensitive-files check, and the pull request template.
-3. Moved out of plan PR 2: an "Install Trip Map" button where Chrome allows it, a guide to the ⋮ menu's install item otherwise, and "Open in Chrome" in in-app browsers such as WhatsApp's (sections 3.1.2, 3.1.3). The iPhone part is plan PR 27, after the group trip.
+3. Moved out of plan PR 2: an "Install Trip Map" button where Chrome allows it, a guide to the ⋮ menu's install item otherwise, and "Open in Chrome" in in-app browsers such as WhatsApp's (sections 3.1.2, 3.1.3). The iPhone part is plan PR 27, in step 2 (note 7).
 4. `trip-db` is published at the app's own address, so the security policy already allows downloading from it; this is a simple first form of the trip list of step 6.
-5. Split from plan PR 7, so that each pull request can be reviewed on its own. It also runs the checker in a background thread, with a 10-second limit (section 10.2), and the build packs that thread's code as a second file, `site/js/check-worker.js`. "Download a trip" is in the same pull request: both put a trip on the phone, through the same checker, report, and pins. Its screen follows the mockups (section 4), with only what it needs: the trip's title at the top left (UI-01, which opens "Add trip" until "My trips" exists), the menu button (UI-10) with one item, "Add trip", and the "Add trip" card (UI-32) with "Trip list" and "Add local trip"; "Start a new trip" and "Create a trip with AI" are shown grey. With no trip on the phone, the card opens by itself. A new trip replaces the open one (section 15, question 12).
-6. Added from the review of plan PR 28 (the owner's decision), before step 3. **Plan PR 32, GUI design,** documents only: every screen, card, menu, and button by its UI number; what each shows in each state (no trip, one trip, a group trip), what opens and closes it, and the phone's Back button on each; the common rules that keep the screens coherent (where each kind of control sits, which layer is above which, nothing hides a pin); a drawing of every screen and a phone screenshot of it, approved before any code. It answers section 15, question 12, and adds a "GUI" column to this section's steps: the UI parts each pull request adds or changes. **Plan PR 33, GUI basics:** the shared frame, built once: the top bar, the full menu (items grey until their pull request), the slide-up card that the finger drags up and down, the Back button, and the layers.
+5. Split from plan PR 7, so that each pull request can be reviewed on its own. It also runs the checker in a background thread, with a 10-second limit (section 10.2), and the build packs that thread's code as a second file, `site/js/check-worker.js`. "Download a trip" is in the same pull request: both put a trip on the phone, through the same checker, report, and pins. Its screen follows the first mockups of section 4, since replaced by GUI.md (section 5 there says what changes), with only what it needs: the trip's title at the top left (UI-01, which opens "Add trip" until "My trips" exists), the menu button (UI-10) with one item, "Add trip", and the "Add trip" card (UI-32) with "Trip list" and "Add local trip"; "Start a new trip" and "Create a trip with AI" are shown grey. With no trip on the phone, the card opens by itself. A new trip replaces the open one (section 15, question 12).
+6. Added from the review of plan PR 28 (the owner's decision), before step 3. **Plan PR 32, GUI design,** documents only: every screen, card, menu, and button by its UI number; what each shows in each state (no trip, one trip, a group trip), what opens and closes it, and the phone's Back button on each; the common rules that keep the screens coherent (where each kind of control sits, which layer is above which, nothing hides a pin); a drawing of every screen and a phone screenshot of it, approved before any code. It answers section 15, question 12. The UI parts each step adds are in GUI.md, section 5 (built in stages), and each screen's flows and controls name their step there, instead of a "GUI" column in this section's tables (the owner's decision: one place, not two). Written in `docs/GUI.md`: first every flow that needs the screen, then the screens those flows need, then the frame they share. **Plan PR 33, GUI basics:** the shared frame, built once: the tray of GUI.md section 2, with its button row (buttons grey until their pull request), its three heights and handle, the steps inside a view, the Back button, and the layers.
+7. Moved from part A3 to step 2 (the owner's decision), after plan PR 33, whose frame holds the app's notes (GUI.md, screen 14): people on the March 2027 trip may use iPhones.
 
-#### Part A2: offline maps, my trips, and local sites (target: about December 4)
+#### Part A2: offline maps, my trips, and local sites (target: before the March 2027 trip)
 
 | Step | Build | Try on the phone | Pull requests |
 | --- | --- | --- | --- |
@@ -1887,13 +1760,13 @@ Notes to part A2:
 
 Not in release A: in-app turn-by-turn navigation (release B), update and new trip requests, error reports, contributed public trips, "Create a trip with AI", the full AI toolkit, and group trips.
 
-Fallback: part A1 is the minimum for the trip; part A2 and release B are additions. If release B is not field-tested by December 5, 2026, the trip uses navigation through "In another app" (Google Maps, Apple Maps), and release B continues after the trip. If part A2 is not ready, local sites and offline maps wait until after the trip. If part A1 is not field-tested by December 5, the trip uses version 1 and the trip already published for it.
+Fallback: part A1 is the minimum for the trip; part A2 and release B are additions. If release B is not field-tested a week before the trip, the trip uses navigation through "In another app" (Google Maps, Apple Maps), and release B continues after the trip. If part A2 is not ready, local sites and offline maps wait until after the trip. If part A1 is not field-tested a week before the trip, the trip uses version 1 and the trip already published for it.
 
 On the trip, each member adds their own sites locally (part A2), on their own phone. Sites from several members come together in one shared trip with group trips (release C).
 
 #### Release B: in-app navigation
 
-Target: about December 9, field-tested before the Barcelona trip (see the fallback above).
+Target: field-tested before the March 2027 trip (see the fallback above).
 
 | Step | Build | Try on the phone | Pull requests |
 | --- | --- | --- | --- |
@@ -1903,16 +1776,15 @@ Target: about December 9, field-tested before the Barcelona trip (see the fallba
 
 #### Part A3: the trip list (after the trip)
 
-Not needed for Barcelona, where the trip is added from a file saved on the phone. **App updates and the iPhone's install help come here too** (plans PR 4 and 27): until the Barcelona group trip nobody else uses the app, and during it only four known users do, all on Android, so a merge reaching everyone at once is an accepted risk until then (section 13.9.9), and the iPhone's install guide can wait. Android's install help is built before the trip (plan PR 5).
+Not needed for the March 2027 trip, which is added from a file saved on the phone. **App updates come here too** (plan PR 4): until the March 2027 trip nobody else uses the app, and during it only a few known users do, so a merge reaching everyone at once is an accepted risk until then (section 13.9.9). Install help is built before the trip: on Android in plan PR 5, on iPhone in plan PR 27 (step 2).
 
 | Step | Build | Try on the phone | Pull requests |
 | --- | --- | --- | --- |
-| 6. The trip list | • The registry, and the trip list built from `trip-db`, by country and city<br>• Download<br>• Updates offered and accepted (section 3.1)<br>• "Start a new trip", empty<br>• App updates, and install help on iPhone (notes 1, 2) | • Each tester downloads the Barcelona trip from the trip list, also in the home-screen app on iPhone<br>• It then opens without a connection | 4. App updates, "Try new versions first", and the backup before updating (note 1)<br>27. Install help on iPhone (note 2)<br>25. The registry and trip list, by country and city, growing from plan PR 28's simple "Download a trip"<br>26. Updates offered; "Start a new trip" |
+| 6. The trip list | • The registry, and the trip list built from `trip-db`, by country and city<br>• Download<br>• Updates offered and accepted (section 3.1)<br>• "Start a new trip", empty<br>• App updates (note 1) | • Each tester downloads the Barcelona trip from the trip list, also in the home-screen app on iPhone<br>• It then opens without a connection | 4. App updates, "Try new versions first", and the backup before updating (note 1)<br>25. The registry and trip list, by country and city, growing from plan PR 28's simple "Download a trip"<br>26. Updates offered; "Start a new trip" |
 
 Notes to part A3:
 
 1. Moved here from step 1.
-2. Split from plan PR 5: the picture guide (section 3.1.3), and "Open in Safari" in in-app browsers (section 3.1.2).
 
 #### Release C: group trips
 
@@ -2032,7 +1904,7 @@ Usability:
 
 ### 13.5 Feedback and error reports
 
-- **"Send feedback" in the menu.** The user writes a message. The app adds technical details: the app version, the phone type, and the browser. The user sees everything that will be sent, with the warning "Your message goes to the app's maker. Don't include personal details." (section 14.2), before sending it.
+- **"Send feedback", under More.** The user writes a message. The app adds technical details: the app version, the phone type, and the browser. The user sees everything that will be sent, with the warning "Your message goes to the app's maker. Don't include personal details." (section 14.2), before sending it.
     - The message opens in the phone's share menu, ready to send to the app owner by WhatsApp or email. The app owner's feedback address is shown in the app: a dedicated email address for the app, not the owner's personal one.
     - Advanced users can also report a problem directly as an issue in the App repository.
 - **Error reports, with consent.** When something fails, the app records the error on the phone and offers to send it, through the same share menu. Without a server, sending is never fully automatic: the user sees the report and taps Send.
@@ -2293,7 +2165,7 @@ After each merge that publishes a new version, a tester tries it on a real phone
 
 - **Who:** for now one tester, on one phone, Android or iPhone. The owner raises this as the team grows.
 - **Reports:** one comment on the merged pull request, saying which phone was used and that it works, and a GitHub issue for each problem found, with a screenshot where possible, fixed in a new pull request.
-- **Until plan PR 4**, which builds the updates and "Try new versions first" (moved after the Barcelona group trip), a merge reaches everyone who opens the app; that is acceptable while nobody else uses it, and during the trip, when only four known users do. **During the trip, merge carefully:** try each version on the owner's phone first, and merge nothing during a walk. From plan PR 4, testers are offered the version first, and the owner marks it ready for everyone after the tester's report (section 3.2).
+- **Until plan PR 4**, which builds the updates and "Try new versions first" (moved after the March 2027 trip), a merge reaches everyone who opens the app; that is acceptable while nobody else uses it, and during the trip, when only four known users do. **During the trip, merge carefully:** try each version on the owner's phone first, and merge nothing during a walk. From plan PR 4, testers are offered the version first, and the owner marks it ready for everyone after the tester's report (section 3.2).
 
 ## 14. Licensing, rights, and privacy
 
@@ -2659,7 +2531,7 @@ Only questions still open are listed here. Decided questions are recorded in the
 9. **Google's privacy relay for Safe Browsing: settle before plan PR 30** (from the review of plan PR 7). Section 14.3.2, layer 3, has the phone ask Google Safe Browsing through Google's privacy relay (Oblivious HTTP), so neither Google nor the relay learns which link a user checks, or who asks. Before building it: check that Google offers this relay to an app like ours, on what terms and at what cost, what our security policy must allow for it (section 14.3), and what to do if it is not available (for example, layer 4 alone, or checking only links of trips that came from outside).
 10. **A test that keeps the checker's rules and the design in agreement** (from the review of plan PR 7). Today nothing compares the rule names in DESIGN.md (sections 10.2 and 14.3.2: I…, S…, P…, R…) with the code and its tests: removing a rule's code and its test would leave the design promising a check that no longer exists, and a new rule in the code would be unknown to the design. Proposed: a test, run on every build, that reads the rule names from the design's tables, from the checker's code (`rule: "I7"`), and from `tests/check-trip.node.spec.ts`, and fails, naming the rule, when they disagree; rules not built yet (P1 to P8, harmful-site lists, dead links) are marked in the design with the plan PR that builds them, and accepted. About 40 lines. To decide: when to build it (its own pull request, or with plan PR 8, which adds the next rules).
 11. **Checking trips for bad language** (moved here at the owner's request). An idea, not decided: when other people's trips become public (release D), the trip checker could ask about bad language in a trip's texts (level Ask), in English, Hebrew, Spanish, Portuguese, French, and German. It would need word lists made by others, each with its license and credit (section 14.1). To decide before release D: whether to do it, which languages, and which lists.
-12. **Menus and buttons: define them in detail before step 3** (from the review of plan PR 28). Sections 4 and 4.2 and the mockups name the controls, but not enough to build them without guessing: which items each menu holds in each state (no trip, one trip, a group trip), what each item opens and how it closes, the Back button on each screen, where each button sits so none hides a pin, and what happens when a trip is added while another is open (replace it silently, or ask "Replace Haifa in 3 Days?"; until "My trips", plan PR 17, the phone holds one trip). Already decided: a card slides up from the bottom and takes at most half the screen, enough for its buttons, so the map stays in sight; dragging it with a finger waits for plan PR 33. To discuss with the owner, screen by screen, in plan PR 32 (GUI design, section 13.3, note 6), before step 3 (pins and legends) adds more controls.
+12. **Menus and buttons: define them in detail before step 3** (from the review of plan PR 28). Answered by `docs/GUI.md` (plan PR 32): every screen, what opens and closes it, the Back button, and the rules that keep the screens coherent and the pins in sight. Decided (GUI.md, section 5): a trip added while another is open replaces it without asking, until "My trips" (plan PR 17), while the phone holds one trip; and the trip's title only shows the name, a tap on it does nothing.
 13. **A long trip list: read the registry in parts** (from the review of plan PR 28). The app downloads the whole `registry.json` each time the trip list opens (section 12.1), about 300 bytes per trip: fine for a thousand trips, slow at ten thousand, too large at a hundred thousand. `trip-db` is plain files on GitHub Pages, with no server to ask for "only Israel" or "the next 200", so reading in parts means splitting the registry into files the app downloads only when needed, for example a small top file with the countries and one file per country with its cities and trips. The list also shows at most 200 trips (`MAX_TRIPS` in `src/download-trip.ts`, a guard against a huge or harmful registry) and leaves out the rest without saying so; the limit should apply to one country's or one city's list, not to the whole registry. To decide when the list is split by country and city: `tools/trip-index.ts` writes the registry (plan PR 31), and the trip list shows it by country and city (plan PR 25, step 6).
 14. **Checking that a trip's coordinates match its country and city** (from the review of plan PR 28, the owner's idea). A new checker rule (section 10.2), level Ask: a site far outside its trip's country or city is probably a mistake, such as Haifa's museum placed in Spain. For the country, a small table with one box per country (its lowest and highest latitude and longitude) is enough to catch such mistakes; exact borders would weigh several megabytes, too much for a phone. For the city, the city's center and a radius, for example 30 km. The table is keyed by the `place.country` code, the same list that names `trip-db`'s folders (section 12.1). It needs outside data, so its source, license, and credit are settled first (section 14.1). To decide when, and from which source.
 
@@ -2840,3 +2712,6 @@ Only questions still open are listed here. Decided questions are recorded in the
 | 2 (design) | 2026-12-04 | Section 12.1: `trip-db`'s trips in folders by continent and country code, test trips in `trips/test-trips/`; the registry is `registry.json`, written by hand in plan PR 28 and printed by `tools/trip-index.ts` from plan PR 31, added to section 13.3's step 2 (the owner's decision). |
 | 2 (design) | 2026-12-04 | Section 13.3, note 5: plan PR 28's screen follows the mockups (the title, the menu with "Add trip", the "Add trip" card) instead of floating buttons; section 15, question 12: menus and buttons to be defined in detail before step 3 (the owner's decision). |
 | 2 (design) | 2026-12-05 | Section 13.3: plan PRs 32 (GUI design: every screen and control, with drawings and screenshots, documents only) and 33 (GUI basics: the shared frame) added before step 3, from the review of plan PR 28 (the owner's decision); section 15, question 12 is answered in plan PR 32; a card slides up and takes at most half the screen, its drag in plan PR 33 (the owner's decision). Sections 8.2 and 10.2: the whole trip is checked whenever a site is added, changed, or removed, and the kept trip whenever the app starts (from the review of plan PR 28, the owner's decision). Section 14.2: the open trip kept in local storage, and its shared exposure (security review of plan PR 28, finding 1). Section 15, question 13: a long trip list, the registry read in parts, decided when the list is split by country and city (the owner's decision). Section 12.1: `trip-db`'s folders by continent, country, and city, each by its full English name from one fixed list, never a code; the trip file keeps the country code (the owner's decision). Section 15, question 14: checking that a trip's coordinates match its country and city. Section 13.3: plan PR 34 added to step 2, the report's "Remove the link" and the kept trip checked through the same report; until then the kept trip opens even with a question, accepted while the app is tested (the owner's decision). Section 14.1: Ajv's helper code and fast-deep-equal, which the phone now runs inside the checker (security review of plan PR 28, finding 3). |
+| 2 (design) | 2026-12-07 | Plan PR 32, GUI design: the screens move to a new document, `docs/GUI.md`, built from the list of every flow that needs the screen (48 flows): one tray at the bottom, with a fixed row of five buttons (Trips, Legend, Search, Add, More) and a view above it at three heights; 14 screens, each with its drawing, flows, and controls; the app's own notes as cards over the map. Section 4 keeps a summary and section 4.3; its first-version layout, menu, and mockups (`docs/images/ui-*.svg`) are replaced, and its 4.1 and 4.2 move to GUI.md. New control IDs UI-14 to UI-19, UI-29, UI-35 to UI-39, UI-43, UI-44, UI-46 to UI-62; UI-10 becomes More, UI-12 the tray's handle. Section 15, question 12, answered: a trip added replaces the open one without asking until plan PR 17, and a tap on the trip's title does nothing. |
+| 2 (design) | 2026-12-07 | Section 13.3: the target is a trip in March 2027 (the owner's decision; the app was not ready for the Barcelona trip); plan PR 31 (`trip-db`'s folders) moves last in step 2 (the owner's decision). Section 10.1 and plan PR 9: an agent looks up every site's position in OpenStreetMap, never from memory, with 5 decimals, and `tools/check-coordinates.ts` checks a trip's positions, after the Haifa test trip was found 100 to 200 meters off. |
+| 2 (design) | 2026-12-07 | Section 13.3: plan PR 27, install help on iPhone, moves from part A3 into step 2, after plan PR 33 (the owner's decision): people on the March 2027 trip may use iPhones. Note 6: the UI parts each step adds are in GUI.md, section 5, instead of a "GUI" column here (the owner's decision). |
