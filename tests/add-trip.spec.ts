@@ -45,13 +45,19 @@ async function openApp(page: Page): Promise<void> {
   await page.goto("index.html");
 }
 
-/** Opens the "Add trip" card: it is open by itself with no trip; otherwise through the menu (UI-10). */
+/**
+ * Opens "Add trip": it is open by itself with no trip, and under an open report; otherwise Trips (UI-14),
+ * then "+ Add trip" (UI-32). Trips is tapped only when its view is not open: a second tap would close it.
+ */
 async function openAddTrip(page: Page): Promise<void> {
-  const card = page.locator("#add-trip-card");
-  if (await card.isVisible()) return;
-  await page.locator("#menu-button").tap();
-  await page.locator("#menu-add-trip").tap();
-  await expect(card).toBeVisible();
+  const view = page.locator("#view-add-trip");
+  const isReportOpen = await page.locator("#trip-report").isVisible();
+  if (isReportOpen) await page.locator("#trip-report-close").tap();
+  if (await view.isVisible()) return;
+  const isTripsOpen = await page.locator("#view-trips").isVisible();
+  if (!isTripsOpen) await page.locator("#tray-trips").tap();
+  await page.locator("#trips-add").tap();
+  await expect(view).toBeVisible();
 }
 
 /** Chooses "Add local trip" and gives the phone's file picker a file with this content. */
@@ -93,6 +99,7 @@ test("a valid trip opens, shows its pins, and is kept", async ({ page }) => {
 test("a file with a mistake shows a clear report", async ({ page }) => {
   await openApp(page);
   await addTripFile(page, GOOD_TRIP);
+  await expect(page.locator(".site-pin")).toHaveCount(2); // the first check is over, and the tray closed
   const broken = {
     ...GOOD_TRIP,
     legends: [{ id: "day", name: "Day", entries: [{ id: "d1", name: "Day 1", color: "#112233", sites: ["sagarda"] }] }],
@@ -153,7 +160,8 @@ async function fakeTripDb(page: Page, registry: unknown): Promise<void> {
  * What: "Trip list" lists trip-db's trips and opens the one tapped; entries whose file would leave
  *       trip-db's trips/ folder are never shown.
  * How: A made-up registry with one good entry, one pointing to another website, and one with "..";
- *      choose "Trip list"; expect one choice; tap it; expect two pins.
+ *      choose "Trip list"; expect one choice; tap ‹ and expect "Add trip" again; choose "Trip list" again;
+ *      tap the choice; expect two pins.
  * Interface: UI "Add trip" → "Trip list" → download-trip.DownloadTrip → add-trip.AddTrip.checkText → pins.TripPins
  * Threat: a registry entry that points the download to another website or folder.
  * Hazard: the app fetching a file the owner never reviewed.
@@ -172,6 +180,9 @@ test("Download a trip lists trip-db's trips and opens one", async ({ page }) => 
   const choices = page.locator("#trip-list-items button");
   await expect(choices).toHaveCount(1);
   await expect(choices).toHaveText("Test trip (Testville)");
+  await page.locator("#trip-list .back").tap(); // ‹ goes back to "Add trip"
+  await expect(page.locator("#view-add-trip")).toBeVisible();
+  await page.locator("#choice-trip-list").tap();
   await choices.tap();
   await expect(page.locator(".site-pin")).toHaveCount(2);
   await expect(page.locator("#trip-list")).toBeHidden();
@@ -252,20 +263,21 @@ test("a check that takes too long is stopped", async ({ page }) => {
 });
 
 /**
- * What: With no trip on the phone, "Add trip" opens by itself; with a trip, it opens from the menu, and
- *       the title shows the trip's name.
- * How: Open the app with no trip; expect the card, with "Start a new trip" and "Create a trip with AI"
- *      grey. Add a trip; expect the card closed and the title set. Menu → "Add trip"; expect the card.
- * Interface: main.start → trip-menu.TripMenu (openCard, showTrip) → the menu (UI-10)
+ * What: With no trip on the phone, Trips opens by itself on "Add trip"; an added trip closes the tray, and
+ *       its name shows at the top and in Trips.
+ * How: Open the app with no trip; expect "Add trip", with "Start a new trip" and "Paste trip" grey. Add a
+ *      trip; expect the tray closed and the name set. Tap Trips; expect the trip's name in it.
+ * Interface: main.start → tray.Tray (open, close) → trips-view.TripsView (openAddTrip, showTrip)
  */
-test("Add trip opens by itself with no trip, and from the menu", async ({ page }) => {
+test("Add trip opens by itself with no trip, and Trips shows the added one", async ({ page }) => {
   await openApp(page);
-  const card = page.locator("#add-trip-card");
-  await expect(card).toBeVisible();
-  await expect(card.locator("button:disabled")).toHaveCount(2);
+  const view = page.locator("#view-add-trip");
+  await expect(view).toBeVisible();
+  await expect(view.locator("button:disabled")).toHaveCount(2);
   await addTripFile(page, GOOD_TRIP);
-  await expect(card).toBeHidden();
+  await expect(view).toBeHidden();
+  await expect(page.locator("#tray-sheet")).toHaveAttribute("data-height", "small");
   await expect(page.locator("#trip-name")).toHaveText("Test trip");
-  await openAddTrip(page);
-  await expect(page.locator("#menu")).toBeHidden();
+  await page.locator("#tray-trips").tap();
+  await expect(page.locator("#current-trip")).toHaveText("Test trip");
 });

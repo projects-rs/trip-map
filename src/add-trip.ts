@@ -23,7 +23,9 @@ const FIX_REQUEST = "Please fix these problems in the trip file, then give me th
 export type AddTripParts = {
   /** The hidden file input that opens the phone's file picker. */
   fileInput: HTMLInputElement;
-  report: HTMLElement;
+  /** Opens the report's view in the tray, and goes one step back from it (src/tray.ts). */
+  openReport: () => void;
+  closeReport: () => void;
   reportTitle: HTMLElement;
   reportList: HTMLUListElement;
   openButton: HTMLButtonElement;
@@ -39,7 +41,7 @@ export type AddTripParts = {
 };
 
 /**
- * "Add local trip" (opened from the "Add trip" card, src/trip-menu.ts), and the report of a file's problems. Methods the browser calls
+ * "Add local trip" (opened from "Add trip", src/trips-view.ts), and the report of a file's problems. Methods the browser calls
  * back (the on... fields) are arrow functions, so they keep "this".
  */
 export class AddTrip {
@@ -115,7 +117,7 @@ export class AddTrip {
     this.parts.reportList.replaceChildren(...items);
     this.parts.openButton.hidden = this.waiting === null;
     this.parts.copyButton.hidden = trip !== null;
-    this.parts.report.hidden = false;
+    this.parts.openReport();
   }
 
   private onOpenAnyway = (): void => {
@@ -134,6 +136,6 @@ export class AddTrip {
 
   private onClose = (): void => {
     this.waiting = null;
-    this.parts.report.hidden = true;
+    this.parts.closeReport();
   };
 }

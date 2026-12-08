@@ -21,9 +21,10 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `app-icon/` | The app's own icon: `icon.svg`, drawn for Trip Map, and its PNG sizes for Android and the iPhone |
 | `css/app.css` | The app's styles |
 | `src/main.ts` | The starting point: checks that every element the app needs is on the page (`requireElement`), creates the map, shows the kept trip, and connects the buttons |
-| `src/trip-menu.ts` | class `TripMenu`: the top bar's title (UI-01), the menu (UI-10) with "Add trip", and the "Add trip" card (UI-32) that slides up from the bottom |
-| `src/add-trip.ts` | class `AddTrip`: "Add local trip" (the phone's file picker), the checker's report with "Open anyway" and "Copy for the AI"; `checkText` also takes downloaded trips |
-| `src/download-trip.ts` | class `DownloadTrip`: "Download a trip" from `trip-db`'s `registry.json`; shows only entries whose file is in `trip-db`'s `trips/` |
+| `src/tray.ts` | class `Tray`: the frame of every screen (docs/GUI.md, section 2): the button row, grey buttons that say "Coming soon", the views as a stack of steps with ‹ and the phone's Back button, and the handle's three heights, which follows the finger once per frame; `nearestHeight` picks the height where the finger left the handle |
+| `src/trips-view.ts` | class `TripsView`: the trip's title at the top (UI-01, it only shows the name), the Trips view with the trip on the phone, and "+ Add trip" (UI-32) with its choices |
+| `src/add-trip.ts` | class `AddTrip`: "Add local trip" (the phone's file picker), the checker's report with "Open anyway" and "Copy for the AI", shown as a step of the tray; `checkText` also takes downloaded trips |
+| `src/download-trip.ts` | class `DownloadTrip`: "Download a trip" from `trip-db`'s `registry.json`, its list shown as a step of the tray; shows only entries whose file is in `trip-db`'s `trips/` |
 | `src/check-in-background.ts` | `checkInBackground(text, context)`: runs the checker in a Web Worker, stopped after `CHECK_TIME_LIMIT_MS` (10 s, DESIGN.md 10.2) |
 | `src/check-worker.ts` | The worker itself, packed as `js/check-worker.js`: checks one text and sends the result back |
 | `src/pins.ts` | class `TripPins`: one simple pin per site, its name on tap, and the map moved to the trip |
@@ -104,7 +105,8 @@ index.html
        ├─ map.ts        createMap("map")  → the Leaflet map
        ├─ location.ts   new MyLocation(map, button, showMessage)
        │                  → navigator.geolocation (the phone's location)
-       ├─ trip-menu.ts  new TripMenu(…)     → the title, the menu, the "Add trip" card
+       ├─ tray.ts       new Tray(…)         → the button row, the views, the heights, Back
+       ├─ trips-view.ts new TripsView(…)    → the title, Trips, "Add trip"
        ├─ add-trip.ts   new AddTrip(…)      → the file picker; the report
        ├─ download-trip.ts new DownloadTrip(…) → fetch /trip-db/registry.json and a trip
        ├─ check-in-background.ts → js/check-worker.js (format/check-trip.ts), 10 s limit
@@ -135,6 +137,7 @@ Every Leaflet call the app makes, with its place in the reference (update this t
 | `L.map(id, options)`, option `zoomControl` | `map.ts` | [Map: Creation](https://leafletjs.com/reference.html#map-factory), [zoomControl](https://leafletjs.com/reference.html#map-zoomcontrol) |
 | `.setView(center, zoom)` | `map.ts`, `location.ts` | [Map: setView](https://leafletjs.com/reference.html#map-setview) |
 | `.getZoom()`, `.panTo(latLng)` | `location.ts` | [getZoom](https://leafletjs.com/reference.html#map-getzoom), [panTo](https://leafletjs.com/reference.html#map-panto) |
+| `map.on("click", …)` | `main.ts` | [Map: click](https://leafletjs.com/reference.html#map-click): a tap on the map closes the tray |
 | `map.on("dragstart", …)` | `location.ts` | [Map: on](https://leafletjs.com/reference.html#map-on). The map's `dragstart` event is fired by Leaflet 1.9.4 ([Map.Drag.js](https://github.com/Leaflet/Leaflet/blob/v1.9.4/src/map/handler/Map.Drag.js), line 115) but not listed in the reference; the test "dragging stops it" guards it |
 | `map.attributionControl.setPrefix(…)` | `map.ts` | [Control.Attribution: setPrefix](https://leafletjs.com/reference.html#control-attribution-setprefix) |
 | `L.tileLayer(url, options)`, options `maxZoom`, `attribution` | `map.ts` | [TileLayer: Creation](https://leafletjs.com/reference.html#tilelayer-l-tilelayer), [maxZoom](https://leafletjs.com/reference.html#tilelayer-maxzoom), [attribution](https://leafletjs.com/reference.html#layer-attribution) |
@@ -273,3 +276,20 @@ sequenceDiagram
     Note over A: nothing: the dot stays at its last position
   end
 ```
+
+### The tray (UI-12, UI-14, UI-17, UI-11)
+
+The class `Tray` in `src/tray.ts` keeps two things: `steps`, the open views from first to last (the last one is shown), and `height`, copied to the sheet's `data-height` and the page's `data-tray`, which the CSS reads. Each view's own code asks it to open the next step (`show`) or go one back (`back`); it never shows or hides a view itself.
+
+```mermaid
+stateDiagram-v2
+  [*] --> closed
+  closed --> open: a built button, or the handle up (opens Trips), or show(view)
+  open --> open: show(view): one more step / back with steps left / another button / the handle (half or full)
+  open --> closed: back from the first step / the same button again / a tap on the map / the handle down / an accepted trip
+  closed --> closed: a grey button ("Coming soon") / the title / the phone's Back with nothing open
+```
+
+- **closed:** no step, height small; only the handle shows above the button row.
+- **open:** one step or more, height half or full; the first step's button is pressed (`aria-pressed`).
+- **The phone's Back button** (UI-11): the tray pushes one history entry when it opens; Back pops it, and the tray goes one step back, pushing a new entry while steps remain (`docs/reviews/background.md`, section 4). Closing the tray by a tap leaves the entry, so the next Back does nothing visible.

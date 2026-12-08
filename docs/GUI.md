@@ -32,7 +32,7 @@ The map fills the screen. One **tray** at the bottom holds everything else, so t
 | Three heights | **Small:** the chips only (screen 1). **Half:** a short view, with the map in sight above it (My trips, Legend, Add). **Almost full:** a long list (Search, More). The handle drags it between them |
 | One view at a time | Pressing another button switches the view; it does not close the tray |
 | Steps inside a view | Each step replaces the view (Trips → Add trip → Trip list), with ‹ and its path at the top |
-| Closing | Back, ‹ on a view's first step, pressing the same button again, or a tap on the map, closes one step at a time; on the map, Back asks before leaving the app |
+| Closing | Back, ‹ on a view's first step, pressing the same button again, or a tap on the map, closes one step at a time; on the map, with nothing open, Back leaves the app, as in any web page |
 | A card hides the button row | When a pin is tapped (screens 8 to 11), the card gets the whole tray, as in other map apps; closing it brings the row back |
 | The app's notes are not buttons | What the app starts itself (updates, install, errors) is a short card over the map (screen 14), never in the tray |
 | Nothing hides a pin for long | The map moves so a tapped pin stays above the tray; a half-height view leaves the map in sight |
@@ -67,13 +67,13 @@ flowchart LR
 | UI-06 | Map | Drag, pinch | Moves and zooms the map. Without a connection, the offline map is used in the trip's area (DESIGN.md section 7.4) |
 | UI-07 | Map | Long press | Starts "Add site" at that point (DESIGN.md section 8.2) |
 | UI-08 | My location (◎) | Tap | The first time, the phone asks for location permission. Then the map centers on the blue dot. A second tap keeps the map following the user while walking. It sits just above the tray |
-| UI-11 | Phone's Back button or gesture | Back | Closes one step: a view's step, the view, the card. On the map, asks before leaving the app |
-| UI-12 | The tray's handle | Drag, or tap | Moves the tray between its three heights |
+| UI-11 | Phone's Back button or gesture | Back | Closes one step: a view's step, the view, the card. On the map, with nothing open, leaves the app |
+| UI-12 | The tray's handle | Drag, or tap | Moves the tray between its three heights: a tap goes to the next one (small → half → full → small); a drag moves the tray with the finger, and when it lifts, to the nearest height. Pulled up from small, it reopens the last view used, or Trips when there is none; down to small, it closes the view |
 | UI-14 | Trips | Tap | Screen 2 |
 | UI-15 | Legend | Tap | Screen 6 |
 | UI-09 | Search | Tap | Screen 7 |
 | UI-16 | Add | Tap | Screen 12 |
-| UI-10 | More | Tap | Screen 13. Today, the menu button that holds "Add trip" (section 5) |
+| UI-10 | More | Tap | Screen 13. Grey, "Coming soon", until step 5a (section 5) |
 | UI-17 | ‹ (a view's top) | Tap | One step back, as Back |
 
 Every control has an ID. The architecture description ([ARCHITECTURE.md](ARCHITECTURE.md)) names, for each ID, the code that handles it, and each automated test names the IDs it checks. A new control gets a new ID here first; an ID is never reused (UI-27, the site card's old Share button, stays unused).
@@ -277,7 +277,6 @@ Until release B, "In this app" works only without a connection (screen 11); with
 | 39 | Send feedback | UI-38 | Tap | DESIGN.md section 13.5 | 5a |
 | 40 | Settings and About | UI-39 | Tap | Settings, the notices list, and the privacy notice (DESIGN.md sections 14.1, 14.2) | 5a |
 | 35 | Offline maps | UI-34 | Settings → Offline maps | The 2 slots, each with its trip, size in km² and MB, and date. Tapping one shows its area on the map. **Change area** reopens UI-33 for that trip; **Delete** frees the slot after asking. An area with a newer version shows **Update** (asked first, DESIGN.md section 3.1) | 5a |
-| 14 | Create a trip with AI | — | Tap | The guide, and "Copy request for AI" (DESIGN.md section 8.4) | E |
 
 An item whose step is not built yet is not shown; Request items are not shown for a group trip.
 
@@ -320,7 +319,7 @@ Every flow that needs the screen, in one table, with the screen where it starts.
 | 11 | The same trip already on the phone | 5 | 5 | ⬜ |
 | 12 | Start a new trip | 3 | 6 | ⬜ |
 | 13 | Paste a trip from an AI chat | 3, 12 | E | ⬜ |
-| 14 | Create a trip with AI | 13 | E | ⬜ |
+| 14 | *Left out for now (the owner's decision): "Create a trip with AI", DESIGN.md section 8.4; its number is kept* | | | |
 | | **Viewing a trip** | | | |
 | 15 | See the trip on the map | 1 | 2 | ✅ simple pins |
 | 16 | My location, follow me | 1 | 1 | ✅ |
@@ -365,7 +364,7 @@ Releases C to F are in outline only: they will change before they are built, and
 
 ## 5. Built in stages, without makeovers
 
-Plan PR 28 built a first form of the frame: the trip's title at the top (UI-01, which opens "Add trip"), a menu button (UI-10) with one item, "Add trip", and the "Add trip" card (UI-32) with "Trip list" and "Add local trip". Plan PR 33 (GUI basics) replaces them with the tray of section 2.
+Plan PR 33 (GUI basics) built the tray of section 2. It replaced plan PR 28's first form of the frame: a menu button (UI-10) with one item, "Add trip", and cards floating over the map.
 
 **The frame is built once, in its final look; each step adds only its own view** (the owner's decision). Plan PR 33 builds the whole frame: the tray, the handle and its three heights, Back, the steps inside a view, and all five buttons in their final places. From then on, a feature's pull request adds its view into the frame and never changes the frame itself, so the screen grows with the features without being redone. Reason: a makeover at every step would make the user relearn the screen, and each pull request redo work already reviewed.
 
@@ -381,8 +380,18 @@ Plan PR 28 built a first form of the frame: the trip's title at the top (UI-01, 
 
 **A trip added while another is open replaces it, without asking** (the owner's decision), until "My trips" (plan PR 17), while the phone holds one trip. From plan PR 17, an added trip joins the others and nothing is replaced.
 
-**The trip's title only shows the open trip's name; a tap on it does nothing** (the owner's decision). Trips is opened by its button only. Reason: one way to each view keeps the screen simple. Until plan PR 33, the title still opens "Add trip", as plan PR 28 built it.
+**The trip's title only shows the open trip's name; a tap on it does nothing** (the owner's decision). Trips is opened by its button only. Reason: one way to each view keeps the screen simple.
+
+**How plan PR 33 built the frame,** where this document left the detail open:
+
+- **The handle:** the sheet follows the finger while it drags the handle, as in Google Maps, and when it lifts, slides to the nearest height (the owner's decision). It moves at most once per screen frame, with `transform` only (DESIGN.md section 13.8).
+- **Small height** shows only the handle until step 3 adds the chips. Pulling a closed tray up reopens the last view used, or Trips when there is none (the owner's decision). Until step 3, Trips is the only view built, so plan PR 33 always opens Trips; the pull request that builds Legend adds the memory of the last view.
+- **The phone's Back button:** the tray keeps one entry in the browser's history while it is open, so Back closes one step (`docs/reviews/background.md`, section 4). After the tray is closed by a tap, that entry stays, so the next Back press does nothing visible.
+- **Back on the map** leaves the app without asking: a web page cannot hold the phone's Back button when nothing of its own is open; the browser leaves the page, or closes the installed app, without asking it.
+- **OpenStreetMap's credit,** which its license requires on the map (DESIGN.md section 14.1), stays just above the tray at every height, like My location; at full height, the install card waits until the tray comes down, since the credit is then where the card is.
+- **The report** keeps its Close button (UI-62) and has no ‹: its heading is the checker's own sentence.
+- **Add trip** shows "Paste trip" grey, as screen 3 draws it. "Create a trip with AI" (DESIGN.md section 8.4, flow 14) is left out of the screens for now (the owner's decision); "Paste trip" brings in a trip made in any AI chat.
 
 Open, for the owner:
 
-1. **Phone screenshots:** DESIGN.md section 13.3, note 6, asks for a phone screenshot of every screen. Only screen 1's frame exists today; the others get theirs when they are built, in the pull request that builds them.
+1. **Phone screenshots:** DESIGN.md section 13.3, note 6, asks for a phone screenshot of every screen. Screens 1 to 5 are built by plan PR 33; the others get theirs when they are built, in the pull request that builds them.

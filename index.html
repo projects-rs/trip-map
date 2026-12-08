@@ -3,8 +3,8 @@
   SPDX-License-Identifier: MIT
   Copyright (c) 2026 The Trip Map authors
 
-  The app's only page: a full-screen map with a "My location" button
-  (DESIGN.md section 4, build step 1).
+  The app's only page: a full-screen map, the trip's title, "My location", and the tray
+  (docs/GUI.md, section 2).
 -->
 <html lang="en">
   <head>
@@ -38,60 +38,99 @@
   <body>
     <div id="map" aria-label="Map"></div>
 
-    <!-- The trip's title (UI-01) and the menu button (UI-10), a first form of the frame (docs/GUI.md, section 5).
-       Until "My trips" exists, the title opens "Add trip" (section 13.3, note 5). -->
+    <!-- The trip's title (UI-01): it only shows the open trip's name (docs/GUI.md, section 5). -->
     <header id="trip-bar" class="trip-bar">
-      <button id="trip-title" class="trip-title" type="button">
-        <span id="trip-name">Trip Map</span> ▾
+      <p class="trip-title">
+        <span id="trip-name">Trip Map</span>
         <small id="trip-subtitle"></small>
+      </p>
+    </header>
+
+    <!-- The tray (docs/GUI.md, section 2): the sheet, whose views change with the pressed button, and
+       the fixed button row under it. Its handle (UI-12) moves it between three heights; src/tray.ts. -->
+    <section id="tray-sheet" class="tray-sheet" data-height="small" aria-label="Tray">
+      <button id="tray-handle" class="tray-handle" type="button" aria-label="Move the tray up or down"></button>
+
+      <!-- Trips (screen 2): the trip on the phone, and "+ Add trip" (UI-32). -->
+      <section id="view-trips" class="view" data-view="trips" aria-labelledby="trips-heading" hidden>
+        <h2 id="trips-heading">My trips</h2>
+        <p id="current-trip" class="current-trip"></p>
+        <button id="trips-add" class="wide" type="button">+ Add trip</button>
+      </section>
+
+      <!-- Add trip (screen 3): grey choices come with later pull requests. -->
+      <section id="view-add-trip" class="view" data-view="add-trip" aria-labelledby="add-trip-heading" hidden>
+        <h2 id="add-trip-heading"><button class="back" type="button" aria-label="Back">‹</button>Add trip</h2>
+        <button id="choice-trip-list" class="choice" type="button">
+          <strong>Trip list</strong><span>The public trips, by country and city</span>
+        </button>
+        <button id="choice-local-trip" class="choice" type="button">
+          <strong>Add local trip</strong><span>A trip file saved on this phone</span>
+        </button>
+        <button class="choice" type="button" disabled>
+          <strong>Start a new trip</strong><span>An empty trip with a title and a place</span>
+        </button>
+        <button class="choice" type="button" disabled>
+          <strong>Paste trip</strong><span>Text from an AI chat</span>
+        </button>
+      </section>
+      <input id="trip-file" type="file" accept=".json,application/json" hidden />
+
+      <!-- The trip list (screen 4): its buttons are made by src/download-trip.ts. -->
+      <section id="trip-list" class="view" data-view="trip-list" aria-labelledby="trip-list-heading" hidden>
+        <h2 id="trip-list-heading"><button class="back" type="button" aria-label="Back">‹</button>Trip list</h2>
+        <ul id="trip-list-items"></ul>
+      </section>
+
+      <!-- The checker's report (screen 5, DESIGN.md section 10.2): its text is set by src/add-trip.ts. -->
+      <section id="trip-report" class="view trip-report" data-view="report" aria-labelledby="trip-report-title" hidden>
+        <h2 id="trip-report-title"></h2>
+        <ul id="trip-report-list"></ul>
+        <button id="trip-report-open" type="button">Open anyway</button>
+        <button id="trip-report-copy" type="button">Copy for the AI</button>
+        <button id="trip-report-close" type="button">Close</button>
+      </section>
+    </section>
+
+    <!-- The button row (docs/GUI.md, section 2): data-view names the view a built button opens; the
+       others are grey and say "Coming soon" until their step (section 5). Icons drawn for Trip Map. -->
+    <nav id="tray-buttons" class="tray-buttons" aria-label="Main buttons">
+      <button id="tray-trips" type="button" data-view="trips" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <rect x="3" y="7" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="2" />
+        </svg>
+        Trips
       </button>
-      <button id="menu-button" class="map-button" type="button" aria-label="Menu" aria-expanded="false">
-        <!-- Three lines. -->
+      <button id="tray-legend" class="soon" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <circle cx="6" cy="12" r="3" fill="currentColor" />
+          <circle cx="12" cy="6" r="3" fill="currentColor" />
+          <circle cx="18" cy="12" r="3" fill="currentColor" />
+          <circle cx="12" cy="18" r="3" fill="currentColor" />
+        </svg>
+        Legend
+      </button>
+      <button id="tray-search" class="soon" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="M15 15l6 6" stroke="currentColor" stroke-width="2" />
+        </svg>
+        Search
+      </button>
+      <button id="tray-add" class="soon" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2" />
+        </svg>
+        Add
+      </button>
+      <button id="tray-more" class="soon" type="button" aria-pressed="false">
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
           <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" />
         </svg>
+        More
       </button>
-    </header>
-
-    <!-- The menu (UI-10): only "Add trip" for now; the other items come with their pull requests. -->
-    <nav id="menu" class="card menu" aria-label="Menu" hidden>
-      <button id="menu-add-trip" type="button">Add trip</button>
     </nav>
-
-    <!-- "Add trip" (UI-32), as in docs/GUI.md, screen 3: grey choices come with later pull requests. -->
-    <section id="add-trip-card" class="card sheet" aria-labelledby="add-trip-heading" hidden>
-      <h2 id="add-trip-heading">Add trip</h2>
-      <button id="choice-trip-list" class="choice" type="button">
-        <strong>Trip list</strong><span>The public trips, by country and city</span>
-      </button>
-      <button class="choice" type="button" disabled>
-        <strong>Start a new trip</strong><span>An empty trip with a title and a place</span>
-      </button>
-      <button id="choice-local-trip" class="choice" type="button">
-        <strong>Add local trip</strong><span>A trip file saved on this phone</span>
-      </button>
-      <button class="choice" type="button" disabled>
-        <strong>Create a trip with AI</strong><span>A guided way to have an AI chat write a trip</span>
-      </button>
-      <button id="add-trip-close" type="button">Close</button>
-    </section>
-    <input id="trip-file" type="file" accept=".json,application/json" hidden />
-
-    <!-- The list of trips in trip-db; its buttons are made by src/download-trip.ts. -->
-    <section id="trip-list" class="card sheet" aria-labelledby="trip-list-heading" hidden>
-      <h2 id="trip-list-heading">Trip list</h2>
-      <ul id="trip-list-items"></ul>
-      <button id="trip-list-close" type="button">Close</button>
-    </section>
-
-    <!-- The checker's report (DESIGN.md section 10.2); its text is set by src/add-trip.ts. -->
-    <section id="trip-report" class="card trip-report" aria-labelledby="trip-report-title" hidden>
-      <h2 id="trip-report-title"></h2>
-      <ul id="trip-report-list"></ul>
-      <button id="trip-report-open" type="button">Open anyway</button>
-      <button id="trip-report-copy" type="button">Copy for the AI</button>
-      <button id="trip-report-close" type="button">Close</button>
-    </section>
 
     <button
       id="my-location"

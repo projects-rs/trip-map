@@ -3,8 +3,8 @@
  * Copyright (c) 2026 The Trip Map authors
  *
  * The app's styles: a full-screen map, the round map buttons, the blue dot,
- * the short message line (docs/GUI.md, screen 14), the trip's simple pins, the trip list,
- * and the checker's report.
+ * the short message line (docs/GUI.md, screen 14), the trip's simple pins, the top bar,
+ * and the tray with its views (docs/GUI.md, section 2).
  */
 
 :root {
@@ -140,8 +140,7 @@ body {
   stroke-width: 2;
 }
 
-/* The top bar, a first form of the frame (docs/GUI.md, section 5): the trip's title (UI-01)
-   on the left, the menu button (UI-10) on the right. */
+/* The top bar: the trip's title (UI-01), which only shows the name (docs/GUI.md, section 5). */
 .trip-bar {
   position: fixed;
   top: 0;
@@ -154,14 +153,12 @@ body {
   z-index: 1000;
 }
 .trip-title {
-  height: 64px;
-  max-width: calc(100% - 80px);
-  padding: 0 16px;
-  border: none;
-  background: transparent;
+  margin: 0;
+  padding: 10px 16px 0;
   color: var(--button-fg);
-  font: 600 19px / 1.2 inherit;
-  text-align: left;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.2;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -172,34 +169,160 @@ body {
   font-weight: 400;
   color: #6c757d;
 }
-#menu-button {
-  top: calc(6px + env(safe-area-inset-top, 0px));
-  box-shadow: none;
+
+/*
+ * The tray (docs/GUI.md, section 2): the button row is fixed at the bottom; the sheet above it is always
+ * as tall as its highest height, and only slides, so a change of height moves it without laying out the
+ * page again (DESIGN.md section 13.8). Its visible part: small 24 px (the handle), half 50% of the screen,
+ * full 88%: the same shares as HEIGHT_SHARES in src/tray.ts.
+ */
+:root {
+  --tray-buttons: calc(64px + env(safe-area-inset-bottom, 0px));
+  --tray-handle: 24px;
+}
+.tray-buttons {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--tray-buttons);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  display: flex;
+  background: var(--button-bg);
+  border-top: 1px solid #e9ecef;
+  z-index: 1002; /* above the sheet, which slides under it */
+}
+.tray-buttons button {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: #495057;
+  font: inherit;
+  font-size: 11px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  -webkit-tap-highlight-color: transparent;
+}
+.tray-buttons button[aria-pressed="true"] {
+  color: var(--active);
+  font-weight: 600;
+}
+/* A button whose step is not built yet: grey, in its place, "Coming soon" (docs/GUI.md, section 5). */
+.tray-buttons button.soon {
+  opacity: 0.4;
 }
 
-/* A card over the map: the menu, "Add trip", the trip list, the checker's report. */
-.card {
+.tray-sheet {
   position: fixed;
-  left: calc(12px + env(safe-area-inset-left, 0px));
-  right: calc(12px + env(safe-area-inset-right, 0px));
-  max-width: 480px;
-  max-height: 75vh;
-  overflow-y: auto;
+  left: 0;
+  right: 0;
+  bottom: var(--tray-buttons);
+  height: calc(88dvh - var(--tray-buttons));
+  max-width: 600px;
   margin: 0 auto;
-  padding: 14px 16px;
-  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px 16px 0 0;
   background: var(--button-bg);
   color: var(--button-fg);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.2);
   font-size: 15px;
   line-height: 1.4;
-  z-index: 1002; /* above the top bar and the install card */
+  z-index: 1001; /* above the top bar and the install card */
+  transform: translateY(calc(100% - var(--tray-handle)));
+  transition: transform 0.25s ease-out;
 }
-.card h2 {
+.tray-sheet[data-height="half"] {
+  transform: translateY(calc(100% - 50dvh + var(--tray-buttons)));
+}
+.tray-sheet[data-height="full"] {
+  transform: none;
+}
+/* While a finger drags the handle, the sheet follows it at once (src/tray.ts sets its transform). */
+.tray-sheet.dragging {
+  transition: none;
+}
+/* A user who asked the phone for less motion gets no slide. */
+@media (prefers-reduced-motion: reduce) {
+  .tray-sheet {
+    transition: none;
+  }
+}
+
+/* The handle (UI-12): a wide target with a short bar; the finger's drag is the app's, not the page's. */
+.tray-handle {
+  flex: none;
+  width: 100%;
+  height: var(--tray-handle);
+  border: none;
+  background: transparent;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tray-handle::before {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 5px;
+  margin: 0 auto;
+  border-radius: 3px;
+  background: #ced4da;
+}
+
+/*
+ * OpenStreetMap's credit, which its license requires on the map (DESIGN.md section 14.1), My location, and the
+ * message line stay just above the tray; at full height the tray covers My location. The credit is Leaflet's
+ * bottom corner control, so its whole bottom row moves up; My location sits 28 px higher, clear of it.
+ */
+body[data-tray="small"] .leaflet-bottom {
+  bottom: calc(var(--tray-buttons) + var(--tray-handle));
+}
+body[data-tray="half"] .leaflet-bottom {
+  bottom: 50dvh;
+}
+body[data-tray="full"] .leaflet-bottom {
+  bottom: 88dvh;
+}
+body[data-tray="small"] #my-location {
+  bottom: calc(var(--tray-buttons) + var(--tray-handle) + 28px);
+}
+body[data-tray="half"] #my-location {
+  bottom: calc(50dvh + 28px);
+}
+body[data-tray="full"] #my-location {
+  visibility: hidden;
+}
+/* At full height the credit sits where the install card is: the card waits until the tray comes down. */
+body[data-tray="full"] .install-help {
+  visibility: hidden;
+}
+body[data-tray="small"] #message {
+  bottom: calc(var(--tray-buttons) + var(--tray-handle) + 76px);
+}
+body[data-tray="half"] #message {
+  bottom: calc(50dvh + 76px);
+}
+body[data-tray="full"] #message {
+  bottom: calc(88dvh + 12px);
+}
+#message {
+  z-index: 1003; /* above the tray */
+}
+
+/* A view inside the sheet: a heading, then its content, which scrolls inside the sheet. */
+.view {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 16px 16px;
+}
+.view h2 {
   margin: 0 0 10px;
   font-size: 19px;
 }
-.card button {
+.view button {
   min-height: 44px;
   margin: 4px 8px 0 0;
   padding: 0 16px;
@@ -209,44 +332,31 @@ body {
   color: var(--button-fg);
   font: inherit;
 }
-
-/* The menu: a short list under the menu button. It and the cards the user opens stay above the report. */
-.menu {
-  z-index: 1003;
-  top: calc(66px + env(safe-area-inset-top, 0px));
-  left: auto;
-  width: 220px;
-}
-.menu button {
-  width: 100%;
+/* ‹ at the top of a view (UI-17): one step back. */
+.view h2 .back {
+  min-height: 0;
+  margin: 0 6px 0 0;
+  padding: 0 6px;
   border: none;
-  text-align: left;
+  color: var(--active);
+  font-size: 24px;
+  line-height: 1;
 }
-
-/*
- * "Add trip" and the trip list slide up from the bottom, as in docs/GUI.md, screen 3. They take at most half the
- * screen, enough for their buttons, so the map stays in sight; a longer list scrolls inside (docs/GUI.md,
- * section 2). Only the card's position moves, so the slide costs the phone almost nothing.
- */
-.sheet {
-  z-index: 1003;
-  bottom: 0;
-  max-height: 50dvh;
-  overflow-y: auto;
-  border-radius: 16px 16px 0 0;
-  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  animation: slide-up 0.25s ease-out;
+.view .wide {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  border-color: var(--active);
+  background: var(--active);
+  color: #ffffff;
+  font-weight: 600;
 }
-@keyframes slide-up {
-  from {
-    transform: translateY(100%);
-  }
-}
-/* A user who asked the phone for less motion gets no slide. */
-@media (prefers-reduced-motion: reduce) {
-  .sheet {
-    animation: none;
-  }
+.current-trip {
+  margin: 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: #e7f5ff;
+  font-weight: 600;
 }
 .choice {
   display: block;
@@ -265,23 +375,20 @@ body {
 .choice:disabled {
   opacity: 0.45;
 }
-.sheet ul {
+.view ul {
   margin: 0 0 8px;
   padding: 0;
   list-style: none;
 }
-.sheet li button {
+.view li button {
   width: 100%;
   text-align: left;
 }
 
-/* The checker's report (DESIGN.md section 10.2), under the top bar. */
-.trip-report {
-  top: calc(76px + env(safe-area-inset-top, 0px));
-}
+/* The checker's report (screen 5, DESIGN.md section 10.2). */
 .trip-report ul {
-  margin: 0 0 12px;
   padding-left: 20px;
+  list-style: disc;
 }
 .trip-report li {
   margin-bottom: 6px;
