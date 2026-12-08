@@ -11,7 +11,7 @@ Explanations shared by every review, for reviewers who know C, C++, or Python bu
 1. [TypeScript next to C++](#1-typescript-next-to-c)
 2. [The browser and the phone](#2-the-browser-and-the-phone)
 3. [Modules and imports](#3-modules-and-imports)
-4. [Events](#4-events), with the browser loop and how one tap travels
+4. [Events](#4-events), with the browser loop, how one tap travels, and the phone's Back button and a finger that drags
 5. [Classes](#5-classes)
 6. [The page: HTML and CSS](#6-the-page-html-and-css)
 7. [Performance](#7-performance)
@@ -141,6 +141,14 @@ sequenceDiagram
 - **The order of events is not ours to choose.** A tap can arrive while a GPS fix is on its way; the state machine is what makes every order safe, as checked in each review's state × event table.
 - **For the map, Leaflet comes first:** a finger on the map reaches Leaflet, which then fires its own events, such as `dragstart`.
 
+### The phone's Back button, and a finger that drags
+
+Two kinds of events the tray uses (`src/tray.ts`):
+
+- **The phone's Back button belongs to the browser, not to the page.** The browser keeps a history of the pages visited, like a stack, and Back pops one entry. A page cannot catch the button itself; instead it can push an entry of its own at the same address, `history.pushState(state, "")`, which changes nothing on the screen. Back then pops that entry, and the browser fires `"popstate"` at the page instead of leaving it. The page reacts (closes one step) and, if more steps remain, pushes a new entry, so the next Back comes to it again. With no entry of its own left, Back leaves the page, as usual.
+- **Pointer events** report a finger, a mouse, or a pen the same way: `"pointerdown"` when it touches, `"pointermove"` while it moves (many times a second), `"pointerup"` when it lifts, each with its place on the screen (`clientY`: pixels from the top). `setPointerCapture` sends the rest of that finger's events to the same element, even when the finger slides off it, like capturing the mouse in Win32 (`SetCapture`). CSS `touch-action: none` tells the browser not to scroll the page with that finger, so the drag is the app's.
+- **Once per screen frame:** a phone may report `"pointermove"` 120 times a second, more often than the screen redraws (about 60 times). The tray's handler only keeps the finger's place, and asks for one call before the next redraw with `requestAnimationFrame(fn)`; that call moves the sheet. However many moves arrive, the sheet moves once per frame, like a driver that latches the latest value and handles it in its bottom half.
+
 ## 5. Classes
 
 TypeScript classes work like C++ classes, with three differences:
@@ -173,7 +181,7 @@ The budget is one frame: about 16 ms, at 60 redraws a second, for all handlers p
 | Defer to a bottom half | `setTimeout(work, 0)`, `requestAnimationFrame`, or a Web Worker (a real second thread) |
 | Never block | Most I/O is asynchronous (`await`); avoid `localStorage` for large data and huge `JSON.parse` |
 | No heavy logging | No `console.log` in frequent handlers |
-| Coalesce interrupts | Prefer `"moveend"` to `"move"`; never act on every `pointermove` |
+| Coalesce interrupts | Prefer `"moveend"` to `"move"`; never act on every `pointermove`: the tray's handle keeps only the finger's place, and moves the sheet once per frame |
 | Avoid cache thrashing | Group reads of sizes, then writes |
 
 Timers cost nothing while waiting. The phone's second budget is the battery: no polling, GPS only when needed, stop work when the app is hidden (`visibilitychange`).

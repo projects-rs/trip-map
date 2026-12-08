@@ -10,7 +10,8 @@ import { InstallHelp, browserStorage } from "./install.ts";
 import { TripPins } from "./pins.ts";
 import { AddTrip } from "./add-trip.ts";
 import { DownloadTrip } from "./download-trip.ts";
-import { TripMenu } from "./trip-menu.ts";
+import { TripsView } from "./trips-view.ts";
+import { Tray } from "./tray.ts";
 import { checkInBackground } from "./check-in-background.ts";
 import { loadTripText, saveTripText } from "./trip-store.ts";
 import type { Trip } from "./format/trip.ts";
@@ -39,6 +40,19 @@ function requireElement<T extends HTMLElement>(id: string, kind: new () => T): T
   return element;
 }
 
+/**
+ * Finds every element of the given kind inside `parent` that matches `selector`. Unlike requireElement it
+ * never stops the start-up: a group that lost its link to the code (a renamed class) is caught by the
+ * phone tests, which open every view and tap every button and ‹ (AGENTS.md, "Structure").
+ */
+function findAll<T extends HTMLElement>(parent: HTMLElement, selector: string, kind: new () => T): T[] {
+  const found: T[] = [];
+  for (const element of parent.querySelectorAll(selector)) {
+    if (element instanceof kind) found.push(element); // the check also tells the compiler the type
+  }
+  return found;
+}
+
 // Start-up, part 1: check every element the app needs, before anything else.
 const messageBox = requireElement("message", HTMLParagraphElement);
 const button = requireElement("my-location", HTMLButtonElement);
@@ -54,29 +68,29 @@ const installParts = {
 
 const addTripParts = {
   fileInput: requireElement("trip-file", HTMLInputElement),
-  report: requireElement("trip-report", HTMLElement),
   reportTitle: requireElement("trip-report-title", HTMLHeadingElement),
   reportList: requireElement("trip-report-list", HTMLUListElement),
   openButton: requireElement("trip-report-open", HTMLButtonElement),
   copyButton: requireElement("trip-report-copy", HTMLButtonElement),
   closeButton: requireElement("trip-report-close", HTMLButtonElement),
 };
-const downloadParts = {
-  panel: requireElement("trip-list", HTMLElement),
-  list: requireElement("trip-list-items", HTMLUListElement),
-  closeButton: requireElement("trip-list-close", HTMLButtonElement),
-};
-const menuParts = {
-  titleButton: requireElement("trip-title", HTMLButtonElement),
+const tripList = requireElement("trip-list-items", HTMLUListElement);
+const tripsParts = {
   name: requireElement("trip-name", HTMLElement),
   subtitle: requireElement("trip-subtitle", HTMLElement),
-  menuButton: requireElement("menu-button", HTMLButtonElement),
-  menu: requireElement("menu", HTMLElement),
-  menuAddTrip: requireElement("menu-add-trip", HTMLButtonElement),
-  card: requireElement("add-trip-card", HTMLElement),
+  currentTrip: requireElement("current-trip", HTMLParagraphElement),
+  addTripButton: requireElement("trips-add", HTMLButtonElement),
   tripListChoice: requireElement("choice-trip-list", HTMLButtonElement),
   localTripChoice: requireElement("choice-local-trip", HTMLButtonElement),
-  closeButton: requireElement("add-trip-close", HTMLButtonElement),
+};
+const sheet = requireElement("tray-sheet", HTMLElement);
+const trayParts = {
+  sheet,
+  handle: requireElement("tray-handle", HTMLButtonElement),
+  views: findAll(sheet, ".view", HTMLElement),
+  backButtons: findAll(sheet, ".back", HTMLButtonElement),
+  mainButtons: findAll(requireElement("tray-buttons", HTMLElement), "button", HTMLButtonElement),
+  body: document.body,
 };
 
 // The install card starts now, not with the map: Chrome may offer to install as soon as
@@ -128,26 +142,45 @@ function start(): void {
   new MyLocation(map, button, showMessage);
   const pins = new TripPins(map);
   const storage = browserStorage();
+  const tray = new Tray({ ...trayParts, showMessage });
+  map.on("click", tray.close); // a tap on the map closes the tray (docs/GUI.md, section 2)
   const show = (trip: Trip): void => {
     pins.show(trip);
-    menu.showTrip(trip);
+    trips.showTrip(trip);
   };
 
   // A trip the user accepted: shown at once, and kept on the phone for the next time (plan PR 28).
   // It replaces the open one: one trip until "My trips" (DESIGN.md section 15, question 12).
   const onTrip = (trip: Trip, text: string): void => {
+    tray.close();
     show(trip);
     const isKept = saveTripText(storage, text);
     if (!isKept) showMessage("The trip is open, but the phone did not let the app keep it for next time.");
   };
-  const addTrip = new AddTrip({ ...addTripParts, check: checkOwnTrip, showMessage, hideMessage, onTrip });
-  const download = new DownloadTrip({ ...downloadParts, showMessage, onText: (text) => addTrip.checkText(text) });
-  const menu = new TripMenu({ ...menuParts, onTripList: download.open, onLocalTrip: addTrip.pickFile });
+  const reportSteps = { openReport: () => tray.show("report"), closeReport: tray.back };
+  const addTrip = new AddTrip({
+    ...addTripParts,
+    ...reportSteps,
+    check: checkOwnTrip,
+    showMessage,
+    hideMessage,
+    onTrip,
+  });
+  const listSteps = { list: tripList, openList: () => tray.show("trip-list"), closeList: tray.back };
+  const download = new DownloadTrip({ ...listSteps, showMessage, onText: (text) => addTrip.checkText(text) });
+  const trips = new TripsView({
+    ...tripsParts,
+    showView: tray.show,
+    onTripList: download.open,
+    onLocalTrip: addTrip.pickFile,
+  });
 
-  // With no trip on the phone, "Add trip" opens by itself (DESIGN.md section 3.1, first use).
-  // Not awaited on purpose: the map and buttons work at once; the card opens later, after the check.
+  // With no trip on the phone, Trips opens by itself on "Add trip" (docs/GUI.md, screen 1).
+  // Not awaited on purpose: the map and buttons work at once; the tray opens later, after the check.
   showKeptTrip(storage, show).then((isShown) => {
-    if (!isShown) menu.openCard();
+    if (isShown) return;
+    tray.open("trips");
+    trips.openAddTrip();
   });
 }
 

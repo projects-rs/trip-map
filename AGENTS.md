@@ -99,7 +99,7 @@ The limits the build checks automatically are in "Code style" below; this sectio
   If another form seems clearer or safer, ask the owner first.
 - Short functions with clear names; the exact limits are in "Code style", "Size".
 - **One source of truth.** A value used in more than one place (a version, an error code, a limit, a fixed message, a list of allowed values such as an enum) is defined once, in one file, and every other place imports it. A message that names such a value is built from it (`` `needs format ${FORMAT_VERSION}` ``), never written out again. When the value must also live outside the code (a schema file, a JSON list), the code reads it from there, or a build step reads it and passes it on, as `tools/compile-schema.ts` does. Example: `FORMAT_VERSION` in `src/format/trip.ts` (DESIGN.md section 13.7). A test may write an expected value itself, because checking it is the test's purpose.
-- Every element of the page the app needs is found once, at start-up in `src/main.ts`, with `requireElement(id, kind)`. It checks that the element exists and is the right kind (`HTMLButtonElement`, …), so a missing or wrong element stops the start-up with a clear error instead of failing later in use.
+- Every element of the page the app needs is found once, at start-up in `src/main.ts`, with `requireElement(id, kind)`. It checks that the element exists and is the right kind (`HTMLButtonElement`, …), so a missing or wrong element stops the start-up with a clear error instead of failing later in use. A group of elements found by class (the tray's views, ‹ buttons, and main buttons) is found with `findAll`, which does not stop the start-up; instead the phone tests open every view and tap every button, so a broken link fails in CI, never on the phone.
 
 **Safety**
 
@@ -138,7 +138,7 @@ The limits the build checks automatically are in "Code style" below; this sectio
 The phone's budgets are time (one screen frame, about 16 ms) and battery (DESIGN.md section 13.8).
 
 - **Event handlers are short.** A tap, a GPS position, or a map move must finish in a few milliseconds. Heavy work moves out of the handler, like a Linux bottom half.
-- **No repeated work on frequent events.** React to `moveend`, not to every `move`; never to every finger movement.
+- **No repeated work on frequent events.** React to `moveend`, not to every `move`; never to every finger movement. The one exception is the tray's handle, which follows the finger (DESIGN.md section 13.8): there the event only keeps the finger's place, and the sheet moves at most once per screen frame (`requestAnimationFrame`), with `transform` only. A new exception needs the owner's approval and its own line here.
 - **Battery:** no polling; GPS only while the user asked for it; stop work while the app is hidden.
 - **No heavy logging** in handlers that run often.
 - **Any new optimization, or a rule that trades speed for something else, is a design decision:** it is written in DESIGN.md with its reason, and as a rule here, in the same pull request.

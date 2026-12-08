@@ -22,9 +22,10 @@ type RegistryTrip = { title: string; city: string; file: string };
 
 /** The page's elements "Download a trip" needs, and where its file goes; given by main.ts. */
 export type DownloadTripParts = {
-  panel: HTMLElement;
   list: HTMLUListElement;
-  closeButton: HTMLButtonElement;
+  /** Opens the trip list's view in the tray, and goes one step back from it (src/tray.ts). */
+  openList: () => void;
+  closeList: () => void;
   showMessage: (text: string) => void;
   /** Called with a downloaded trip's text, to be checked like a picked file. */
   onText: (text: string) => Promise<void>;
@@ -67,11 +68,9 @@ function isTooLarge(response: Response): boolean {
   return size > MAX_FILE_SIZE;
 }
 
-/** "Trip list" (opened from the "Add trip" card, src/trip-menu.ts) and the download of one trip. */
+/** "Trip list" (opened from "Add trip", src/trips-view.ts) and the download of one trip. */
 export class DownloadTrip {
-  constructor(private readonly parts: DownloadTripParts) {
-    parts.closeButton.addEventListener("click", this.onClose);
-  }
+  constructor(private readonly parts: DownloadTripParts) {}
 
   /** Downloads the registry, and shows its trips. */
   open = async (): Promise<void> => {
@@ -105,12 +104,12 @@ export class DownloadTrip {
       items.push(item);
     }
     this.parts.list.replaceChildren(...items);
-    this.parts.panel.hidden = false;
+    this.parts.openList();
   }
 
   /** Downloads one trip's file and hands it to the checker. */
   private async download(file: string): Promise<void> {
-    this.onClose();
+    this.parts.closeList();
     let text: string;
     try {
       const response = await fetch(`${TRIP_DB}${file}`, { cache: "no-cache" });
@@ -126,8 +125,4 @@ export class DownloadTrip {
     }
     await this.parts.onText(text);
   }
-
-  private onClose = (): void => {
-    this.parts.panel.hidden = true;
-  };
 }

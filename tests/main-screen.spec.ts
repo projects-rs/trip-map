@@ -74,8 +74,9 @@ test.afterEach(() => {
  *       shows the OpenStreetMap credit its license requires.
  * How: Open the app with blank map images. Expect the map to be as large as the
  *      screen, map images to be asked from tile.openstreetmap.org, and the
- *      credit "OpenStreetMap contributors" to be visible.
- * Interface: index.html → map.createMap() → Leaflet tile layer (module: map)
+ *      credit "OpenStreetMap contributors" on the screen and not covered by the
+ *      tray, at each of its three heights.
+ * Interface: index.html → map.createMap() → Leaflet tile layer (module: map); tray.Tray (heights)
  * Specifics: Map images are replaced by a blank image; no real server is used.
  */
 test("the map fills the screen and credits OpenStreetMap", async ({ page }) => {
@@ -89,8 +90,30 @@ test("the map fills the screen and credits OpenStreetMap", async ({ page }) => {
 
   await expect.poll(() => asked.length).toBeGreaterThan(0);
   expect(asked[0]).toMatch(/^https:\/\/tile\.openstreetmap\.org\/\d+\/\d+\/\d+\.png$/);
-  await expect(page.locator(".leaflet-control-attribution")).toContainText("OpenStreetMap contributors");
+  const credit = page.locator(".leaflet-control-attribution");
+  await expect(credit).toContainText("OpenStreetMap contributors");
+  await expect(page.locator("#view-add-trip")).toBeVisible(); // with no trip, the tray opens at half height
+  await page.locator("#tray-trips").tap(); // small
+  for (const height of ["small", "half", "full"]) {
+    await expect(page.locator("#tray-sheet")).toHaveAttribute("data-height", height);
+    await expect(credit, `credit at ${height}`).toBeInViewport();
+    // The tray slides for a quarter second, so the check waits until nothing covers the credit.
+    await expect
+      .poll(() => isOnTop(page, ".leaflet-control-attribution"), { message: `credit at ${height}` })
+      .toBe(true);
+    await page.locator("#tray-handle").tap();
+  }
 });
+
+/** Says whether the element is the one a finger would touch at its own center: nothing covers it. */
+async function isOnTop(page: Page, selector: string): Promise<boolean> {
+  return page.locator(selector).evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    // prettier-ignore
+    return (top !== null) && element.contains(top);
+  });
+}
 
 /**
  * What: The first tap on "My location" shows the blue dot at the phone's
@@ -106,7 +129,8 @@ test("first tap on My location shows the blue dot in the center", async ({ page,
   await context.grantPermissions(["geolocation"]);
   await context.setGeolocation(HAIFA);
   await page.goto("index.html");
-  await page.locator("#add-trip-close").tap(); // with no trip, "Add trip" opens first (plan PR 28)
+  await expect(page.locator("#view-add-trip")).toBeVisible(); // with no trip, Trips opens first on "Add trip"
+  await page.locator("#tray-trips").tap(); // and its button closes it (plan PR 33)
 
   await expect(page.locator(".blue-dot")).toHaveCount(0);
   await page.locator("#my-location").tap();
@@ -130,7 +154,8 @@ test("second tap follows the user, and dragging stops it", async ({ page, contex
   await context.grantPermissions(["geolocation"]);
   await context.setGeolocation(HAIFA);
   await page.goto("index.html");
-  await page.locator("#add-trip-close").tap(); // with no trip, "Add trip" opens first (plan PR 28)
+  await expect(page.locator("#view-add-trip")).toBeVisible(); // with no trip, Trips opens first on "Add trip"
+  await page.locator("#tray-trips").tap(); // and its button closes it (plan PR 33)
   const button = page.locator("#my-location");
 
   await button.tap();
@@ -168,7 +193,8 @@ test("second tap follows the user, and dragging stops it", async ({ page, contex
 test("refused location shows a clear message", async ({ page }) => {
   await fakeTiles(page);
   await page.goto("index.html");
-  await page.locator("#add-trip-close").tap(); // with no trip, "Add trip" opens first (plan PR 28)
+  await expect(page.locator("#view-add-trip")).toBeVisible(); // with no trip, Trips opens first on "Add trip"
+  await page.locator("#tray-trips").tap(); // and its button closes it (plan PR 33)
   await page.locator("#my-location").tap();
 
   await expect(page.locator("#message")).toContainText("Location is off for Trip Map");
