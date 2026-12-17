@@ -20,15 +20,16 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `manifest.webmanifest` | Lets the phone install the app: its name, icons, color, and a full-screen view (DESIGN.md section 3.1) |
 | `app-icon/` | The app's own icon: `icon.svg`, drawn for Trip Map, and its PNG sizes for Android and the iPhone |
 | `css/app.css` | The app's styles |
-| `src/main.ts` | The starting point: checks that every element the app needs is on the page (`requireElement`), creates the map, shows the kept trip, and connects the buttons |
+| `src/main.ts` | The starting point: checks that every element the app needs is on the page (`requireElement`), creates the map, opens the kept trip (`openKept`: shown at once when trusted, otherwise `AddTrip.checkKept`), and connects the buttons |
 | `src/tray.ts` | class `Tray`: the frame of every screen (docs/GUI.md, section 2): the button row, grey buttons that say "Coming soon", the views as a stack of steps with ‹ and the phone's Back button, and the handle's three heights, which follows the finger once per frame; `nearestHeight` picks the height where the finger left the handle |
 | `src/trips-view.ts` | class `TripsView`: the trip's title at the top (UI-01, it only shows the name), the Trips view with the trip on the phone, and "+ Add trip" (UI-32) with its choices |
-| `src/add-trip.ts` | class `AddTrip`: "Add local trip" (the phone's file picker), the checker's report with "Open anyway" and "Copy for the AI", shown as a step of the tray; `checkText` also takes downloaded trips |
+| `src/add-trip.ts` | class `AddTrip`: "Add local trip" (the phone's file picker), the checker's report with "Remove the link", "Open anyway", and "Copy for the AI", shown as a step of the tray; `checkText` also takes downloaded trips, and `checkKept` the kept trip at start-up |
 | `src/download-trip.ts` | class `DownloadTrip`: "Download a trip" from `trip-db`'s `registry.json`, its list shown as a step of the tray; shows only entries whose file is in `trip-db`'s `trips/` |
 | `src/check-in-background.ts` | `checkInBackground(text, context)`: runs the checker in a Web Worker, stopped after `CHECK_TIME_LIMIT_MS` (10 s, DESIGN.md 10.2) |
 | `src/check-worker.ts` | The worker itself, packed as `js/check-worker.js`: checks one text and sends the result back |
 | `src/pins.ts` | class `TripPins`: one simple pin per site, its name on tap, and the map moved to the trip |
-| `src/trip-store.ts` | Keeps the open trip's text on the phone (`saveTripText`, `loadTripText`); one trip for now |
+| `src/trip-store.ts` | Keeps the open trip's text on the phone, with the app's version that accepted it (`saveTripText`); at start-up gives it back ready to show when this version accepted it, or as text for the full check (`loadKeptTrip`); one trip for now |
+| `src/app-version.ts` | `APP_VERSION`: the app's own version, taken by the build from `package.json` (only that field) |
 | `src/leaflet.ts` | The one gateway to Leaflet: imports it from its npm package (the minified `dist/leaflet.js`) with its styles, and exports `L` and its types. No other file imports Leaflet, and a global `L` is a compile error |
 | `src/leaflet-module.d.ts` | Types only: tells the compiler that `leaflet/dist/leaflet.js` is the Leaflet `@types/leaflet` describes, and that `leaflet/dist/leaflet.css` is a file esbuild packs |
 | `package-lock.json` | Every package npm installs, with its exact version and SHA-512 checksum; installed with `npm ci`, changed only with `package.json` (DESIGN.md section 14.3) |
@@ -111,20 +112,23 @@ index.html
        ├─ download-trip.ts new DownloadTrip(…) → fetch /trip-db/registry.json and a trip
        ├─ check-in-background.ts → js/check-worker.js (format/check-trip.ts), 10 s limit
        ├─ pins.ts       new TripPins(map)   → one pin per site
-       ├─ trip-store.ts the kept trip's text (localStorage)
+       ├─ trip-store.ts the kept trip's text and its accepted version (localStorage) → app-version.ts
        └─ (both import) leaflet.ts   Leaflet itself, from its npm package
 ```
 
 ## Data kept on the phone
 
-What the app keeps in the browser's storage on the phone (how that storage works: `docs/reviews/background.md`, section 2; the privacy rule: DESIGN.md section 14.2). Each item has one key, defined once in its module.
+The browser gives every website a small store on the phone that survives closing the app. Trip Map keeps three things there. Each one is saved under a fixed name, written once in the code. How that storage works is in `docs/reviews/background.md`, section 2; what may be kept is in DESIGN.md section 14.2.
 
-| Key | Holds | Written by | Read by |
+| Name | What it remembers | Saved when | Used when |
 | --- | --- | --- | --- |
-| `trip-map.trip` (`TRIP_KEY`, `src/trip-store.ts`) | The open trip's file text, exactly as added; one trip, replaced by the next | `saveTripText`, when a trip is accepted (`onTrip` in `main.ts`) | `loadTripText`, at start-up (`showKeptTrip`), then checked again before it is shown |
-| `trip-map.install-help-closed` (`CLOSED_KEY`, `src/install.ts`) | When the install card was closed, a time | the install card's close button | the install card, to stay hidden for 7 days |
+| `trip-map.trip` | The trip on the map, as the exact text of its file. Only one: a new trip replaces it | The user accepts a trip: it opens at once, or through "Open anyway" or "Remove the link" (`saveTripText`) | The app starts: with the same version, decoded and shown, with no check; after an update, with no version, or when not JSON, the full check and its report (`loadKeptTrip`, then `AddTrip.checkKept`) |
+| `trip-map.accepted-version` | Which version of the app the user accepted that trip with, such as `0.6.0` | Together with the trip | The app starts: the same version means the trip passed this version's check, so it is trusted; another version means an update, so it is checked again (`loadKeptTrip`) |
+| `trip-map.install-help-closed` | When the user closed the install card | The user closes the card | The card stays hidden for 7 days |
 
-**How trips will be indexed:** today there is one key, so one trip. With "My trips" (DESIGN.md plan PR 17) trips move to the browser's database, IndexedDB, each stored under its `uid` (section 10), with the last trip used remembered, so the app opens with it.
+The names are defined in `src/trip-store.ts` (`TRIP_KEY`, `ACCEPTED_KEY`) and `src/install.ts` (`CLOSED_KEY`).
+
+**Later, several trips:** one name can hold only one trip. With "My trips" (plan PR 17), trips move to the browser's database (IndexedDB), each under its own `uid` (section 10), and the app remembers the trip used last, so it opens with that one.
 
 ## Leaflet API
 

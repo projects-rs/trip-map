@@ -8,12 +8,12 @@ import { createMap } from "./map.ts";
 import { MyLocation } from "./location.ts";
 import { InstallHelp, browserStorage } from "./install.ts";
 import { TripPins } from "./pins.ts";
-import { AddTrip } from "./add-trip.ts";
+import { AddTrip, type KeptOutcome } from "./add-trip.ts";
 import { DownloadTrip } from "./download-trip.ts";
 import { TripsView } from "./trips-view.ts";
 import { Tray } from "./tray.ts";
 import { checkInBackground } from "./check-in-background.ts";
-import { loadTripText, saveTripText } from "./trip-store.ts";
+import { loadKeptTrip, saveTripText } from "./trip-store.ts";
 import type { Trip } from "./format/trip.ts";
 
 /** How long a message stays on the screen, in milliseconds. */
@@ -70,6 +70,7 @@ const addTripParts = {
   fileInput: requireElement("trip-file", HTMLInputElement),
   reportTitle: requireElement("trip-report-title", HTMLHeadingElement),
   reportList: requireElement("trip-report-list", HTMLUListElement),
+  removeButton: requireElement("trip-report-remove", HTMLButtonElement),
   openButton: requireElement("trip-report-open", HTMLButtonElement),
   copyButton: requireElement("trip-report-copy", HTMLButtonElement),
   closeButton: requireElement("trip-report-close", HTMLButtonElement),
@@ -122,18 +123,15 @@ function hideMessage(): void {
 }
 
 /**
- * Shows the trip kept on the phone, checked again as if it were new.
- *
- * @returns  false when there is none, or it no longer passes the check.
+ * Opens the trip kept on the phone, at start-up (DESIGN.md section 10.2): a trip this version of the app
+ * accepted is shown at once, with no check; any other goes through the full check and its report.
  */
-async function showKeptTrip(storage: Storage | null, show: (trip: Trip) => void): Promise<boolean> {
-  const text = loadTripText(storage);
-  if (text === null) return false;
-  const result = await checkOwnTrip(text);
-  const trip = result?.trip ?? null;
-  if (trip === null) return false;
-  show(trip);
-  return true;
+function openKept(storage: Storage | null, addTrip: AddTrip, show: (trip: Trip) => void): Promise<KeptOutcome> {
+  const kept = loadKeptTrip(storage);
+  if (kept === null) return Promise.resolve("none");
+  if (kept.trip === null) return addTrip.checkKept(kept.text);
+  show(kept.trip);
+  return Promise.resolve("opened");
 }
 
 /** Start-up, part 2: creates the map, shows the kept trip, and connects the buttons. */
@@ -176,9 +174,9 @@ function start(): void {
   });
 
   // With no trip on the phone, Trips opens by itself on "Add trip" (docs/GUI.md, screen 1).
-  // Not awaited on purpose: the map and buttons work at once; the tray opens later, after the check.
-  showKeptTrip(storage, show).then((isShown) => {
-    if (isShown) return;
+  // Not awaited on purpose: the map and buttons work at once; the tray opens later, after a full check.
+  openKept(storage, addTrip, show).then((outcome) => {
+    if (outcome !== "none") return;
     tray.open("trips");
     trips.openAddTrip();
   });

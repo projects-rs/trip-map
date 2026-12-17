@@ -162,12 +162,12 @@ Each level shows how many trips it holds; the path at the top shows where the us
 
 <img alt="The checker's report" src="images/gui-05-report.svg" width="300">
 
-Every trip that arrives (a file, the trip list, a paste, a group) is checked first (DESIGN.md section 10.2). A trip with no findings opens at once; otherwise this view shows them in plain words.
+Every trip that arrives (a file, the trip list, a paste, a group) is checked first (DESIGN.md section 10.2). A trip with no findings opens at once; otherwise this view shows them in plain words. The trip kept on the phone is checked again after each update of the app, since a new version may have new rules; Close keeps it on the phone, and its notes are not shown again. At every other start there is no check: the app kept only a checked trip, so it only reads it and shows it.
 
 | # | Flow | ID | Action | What happens | Step |
 | --- | --- | --- | --- | --- | --- |
 | 10 | A problem | UI-62 | Tap Close | The trip is not opened; the view lists what is wrong, with Close only | 2 |
-| 10 | A question (level Ask), no problems | UI-55 | Tap "Remove the link" | The trip opens without that link | 2 (plan PR 34) |
+| 10 | A question (level Ask), no problems | UI-55 | Tap "Remove the link" | The trip opens without that link, and is kept without it; shown when every question is about a site's link | 2 (plan PR 34) |
 | 10 | A question (level Ask), no problems | UI-56 | Tap "Open anyway" | The trip opens as it is, the link kept | 2 |
 
 **"Open anyway" never appears while a problem remains:** a problem always stops the trip, whatever questions it also has. The drawing shows the case of one question and no problems.
@@ -288,9 +288,9 @@ What the app starts itself: a short card over the map, under the title, with at 
 
 | # | Flow | When | Buttons | Step |
 | --- | --- | --- | --- | --- |
-| 1 | Opened inside WhatsApp's browser | At start | "Open in Chrome" or "Open in Safari" (DESIGN.md section 3.1.2) | 1 (Android), 2 (iPhone, plan PR 27) |
+| 1 | Opened inside WhatsApp's browser | At start | "Open in Chrome" or "Open in Safari" (DESIGN.md section 3.1.2) | 1 (Android), 7 (iPhone, plan PR 27) |
 | 2 | Install on Android | At start, not installed | The install card, Close hides it for 7 days (DESIGN.md section 3.1.3) | 1 |
-| 3 | Install on iPhone | At start, not installed | A picture guide | 2 (plan PR 27) |
+| 3 | Install on iPhone | At start, not installed | A picture guide | 7 (plan PR 27) |
 | 4 | Welcome | The first trip opened | Tap a pin for details, a chip to filter, the buttons for more | 2–4 |
 | 5 | Data wiped | At start, nothing found | The recovery screen, Restore (DESIGN.md section 3.3) | 5 |
 | 6 | No connection | A download fails | A short message; the trips on the phone still open | 2, 5a |
@@ -305,9 +305,9 @@ Every flow that needs the screen, in one table, with the screen where it starts.
 | # | Flow | Screen | Step | State |
 | --- | --- | --- | --- | --- |
 | | **Getting started** | | | |
-| 1 | Open the app from a WhatsApp link | 14 | 1, 2 (plan PR 27) | ◐ Android |
+| 1 | Open the app from a WhatsApp link | 14 | 1, 7 (plan PR 27) | ◐ Android |
 | 2 | Install on Android | 14 | 1 | ✅ |
-| 3 | Install on iPhone | 14 | 2 (plan PR 27) | ⬜ |
+| 3 | Install on iPhone | 14 | 7 (plan PR 27) | ⬜ |
 | 4 | First use: the welcome note | 14 | 2–4 | ⬜ |
 | 5 | Data wiped: recovery | 14 | 5 | ⬜ |
 | 6 | No connection | 14 | 2, 5a | ◐ |
@@ -315,7 +315,7 @@ Every flow that needs the screen, in one table, with the screen where it starts.
 | 7 | Add local trip, from a file | 3 | 2 | ✅ |
 | 8 | Download from `trip-db` | 3, 4 | 2 | ✅ flat list |
 | 9 | The trip list by continent, country, and city | 4 | 6 | ⬜ |
-| 10 | The checker's report, and its questions | 5 | 2 | ◐ |
+| 10 | The checker's report, and its questions | 5 | 2 | ✅ |
 | 11 | The same trip already on the phone | 5 | 5 | ⬜ |
 | 12 | Start a new trip | 3 | 6 | ⬜ |
 | 13 | Paste a trip from an AI chat | 3, 12 | E | ⬜ |
