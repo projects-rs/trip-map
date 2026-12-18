@@ -65,7 +65,7 @@ export type Site = {
   /** A public place's e-mail address; the card opens the mail app with it (never on a home site). */
   email?: string;
   hours?: Hours;
-  /** false: made by AI and not yet checked; the card says so (section 8.4). */
+  /** false: made by AI and not yet checked; the card says so (section 8.6). */
   verified?: boolean;
   /** "osm": details from OpenStreetMap; the card credits it (section 14.1). */
   source?: "osm";

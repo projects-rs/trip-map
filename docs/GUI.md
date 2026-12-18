@@ -144,7 +144,7 @@ Every way to get a trip (DESIGN.md section 3.1, "Ways to get a trip"; section 3.
 | 8, 9 | Download from the trip list | UI-50 | Tap "Trip list" | Screen 4 | 2 (a flat list), 6 |
 | 7 | Add local trip | UI-51 | Tap "Add local trip" | The phone's file picker, then screen 5 | 2 |
 | 12 | Start a new trip | UI-52 | Tap "Start a new trip" | A form: name and place | 6 |
-| 13 | Paste trip | UI-53 | Tap "Paste trip" | A box to paste a trip from an AI chat, then screen 5 | E |
+| 13 | Paste trip | UI-53 | Tap "Paste trip" | A box to paste a trip's text from anywhere, a message, a note, or an AI chat; then screen 5 | 2 (plan PR 35) |
 
 A choice whose step is not built yet is shown grey.
 
@@ -192,11 +192,11 @@ Each entry shows its color, name, and number of sites. The map stays in sight ab
 | # | Flow | ID | Action | What happens | Step |
 | --- | --- | --- | --- | --- | --- |
 | 23 | Search the trip | UI-19 | Type | The trip's own sites that match, with their distance, filtered as the user types; they are on the phone, so nothing is sent | 5 |
-| 23 | Search other places | UI-61 | Tap Search | One question to OpenStreetMap's search service, with the words typed; its places appear under the trip's sites, with "Search by OpenStreetMap" (DESIGN.md section 8.5) | 5 |
+| 23 | Search other places | UI-61 | Tap Search | One question to OpenStreetMap's search service, with the words typed; its places appear under the trip's sites, with "Search by OpenStreetMap" (DESIGN.md section 8.4) | 5 |
 | 20 | A site of the trip | UI-58 | Tap it | The map moves to it, and screen 8 opens | 5 |
 | 23 | Another place | UI-59 | Tap it | The map moves to it, and screen 9 opens | 5 |
 
-**OpenStreetMap is never asked on every letter,** only on a tap on Search: its free service allows no search-as-you-type, and an app that breaks its rules can be blocked for all its users (DESIGN.md section 8.5). Partial words are fine ("bahai cent"). **No list of past searches is kept:** it would be new data on the phone that can show where the user stays (DESIGN.md section 14.2).
+**OpenStreetMap is never asked on every letter,** only on a tap on Search: its free service allows no search-as-you-type, and an app that breaks its rules can be blocked for all its users (DESIGN.md section 8.4). Partial words are fine ("bahai cent"). **No list of past searches is kept:** it would be new data on the phone that can show where the user stays (DESIGN.md section 14.2).
 
 ### Screen 8. Site card
 
@@ -227,7 +227,7 @@ A place found by Search that is not one of the trip's sites. It marks the place 
 | # | Flow | ID | Action | What happens | Step |
 | --- | --- | --- | --- | --- | --- |
 | 24 | Navigate | UI-29 | Tap Navigate | Screen 10 | 5 |
-| 31 | Add it to the trip | UI-37 | Tap "Add to trip" | The site form, filled from OpenStreetMap (DESIGN.md section 8.5) | 5 |
+| 31 | Add it to the trip | UI-37 | Tap "Add to trip" | The site form, filled from OpenStreetMap (DESIGN.md section 8.4) | 5 |
 | 21 | Copy | UI-36 | Tap Copy | Copies the name and the address | 5 |
 
 ### Screen 10. Navigate
@@ -262,7 +262,7 @@ Until release B, "In this app" works only without a connection (screen 11); with
 | 31 | Add site | UI-44 | Tap | The site form: here, or search a place (DESIGN.md section 8.2) | 5 |
 | 7–9, 12 | Add trip | UI-32 | Tap | Screen 3 | 2 |
 | 32 | Add legend entry | UI-46 | Tap | A form: a local legend entry (DESIGN.md section 8.3) | 5 |
-| 13 | Paste trip | UI-53 | Tap | As on screen 3 | E |
+| 13 | Paste trip | UI-53 | Tap | As on screen 3 | 2 (plan PR 35) |
 
 ### Screen 13. More
 
@@ -273,7 +273,7 @@ Until release B, "In this app" works only without a connection (screen 11); with
 | 34 | Offline map | UI-33 | Tap | An adjustable rectangle around the trip's sites, with its size live ("12.4 km² · 38 MB", at most 150 MB) and "Best on Wi-Fi". **Download** fetches it, with a progress bar and **Cancel**; it continues if the user goes back to the map, and the trip shows "Offline map ready". If 2 areas are already stored, asks first which to delete. If no region covers the area, offers to request one (DESIGN.md section 7.4) | 5a |
 | 33 | Save trip to phone | UI-47 | Tap | The trip only, or with my local sites; the warning; the phone's save (DESIGN.md sections 3.3, 3.4) | 5 |
 | 42–45 | Group | UI-48 | Tap | Start a group, invite, share my location, leave (DESIGN.md section 9) | C |
-| 46, 47 | My requests | UI-49 | Tap | The requests sent from this phone and their results; asking to add my changes or my trip (DESIGN.md section 8.6) | D |
+| 46, 47 | My requests | UI-49 | Tap | The requests sent from this phone and their results; asking to add my changes or my trip (DESIGN.md section 8.5) | D |
 | 39 | Send feedback | UI-38 | Tap | DESIGN.md section 13.5 | 5a |
 | 40 | Settings and About | UI-39 | Tap | Settings, the notices list, and the privacy notice (DESIGN.md sections 14.1, 14.2) | 5a |
 | 35 | Offline maps | UI-34 | Settings → Offline maps | The 2 slots, each with its trip, size in km² and MB, and date. Tapping one shows its area on the map. **Change area** reopens UI-33 for that trip; **Delete** frees the slot after asking. An area with a newer version shows **Update** (asked first, DESIGN.md section 3.1) | 5a |
@@ -296,6 +296,7 @@ What the app starts itself: a short card over the map, under the title, with at 
 | 6 | No connection | A download fails | A short message; the trips on the phone still open | 2, 5a |
 | 36 | Trip update | At start, a newer version | What changed; Update / Not now (UI-60) | 6 |
 | 37 | App update | At start, a new version | What is new; Update / Not now (UI-60) | plan PR 4 |
+| 49 | Far from the trip | "My location" is tapped, and every site of the open trip is more than 75 km away | "Your trip is far from here", with "Back to the trip"; the map stays on the user, and the trip stays open | 5 |
 | 38 | Harmful link | A link is tapped | The link is not opened; the choices of DESIGN.md section 14.3.2, Part 4 | 5 |
 
 ## 4. Every flow, and its screen
@@ -318,11 +319,12 @@ Every flow that needs the screen, in one table, with the screen where it starts.
 | 10 | The checker's report, and its questions | 5 | 2 | ✅ |
 | 11 | The same trip already on the phone | 5 | 5 | ⬜ |
 | 12 | Start a new trip | 3 | 6 | ⬜ |
-| 13 | Paste a trip from an AI chat | 3, 12 | E | ⬜ |
-| 14 | *Left out for now (the owner's decision): "Create a trip with AI", DESIGN.md section 8.4; its number is kept* | | | |
+| 13 | Paste a trip | 3, 12 | 2 (plan PR 35) | ⬜ |
+| 14 | AI-aided trip generation: not designed yet (DESIGN.md section 8.6) | — | E | ⬜ |
 | | **Viewing a trip** | | | |
 | 15 | See the trip on the map | 1 | 2 | ✅ simple pins |
 | 16 | My location, follow me | 1 | 1 | ✅ |
+| 49 | Far from the trip: My location finds every site of the open trip more than 75 km away | 14 | 5 | ⬜ |
 | 17 | Switch legend | 6 | 3 | ⬜ |
 | 18 | Show or hide entries | 1, 6 | 3 | ⬜ |
 | 19 | Every entry of a legend | 6 | 3 | ⬜ |
@@ -390,7 +392,7 @@ Plan PR 33 (GUI basics) built the tray of section 2. It replaced plan PR 28's fi
 - **Back on the map** leaves the app without asking: a web page cannot hold the phone's Back button when nothing of its own is open; the browser leaves the page, or closes the installed app, without asking it.
 - **OpenStreetMap's credit,** which its license requires on the map (DESIGN.md section 14.1), stays just above the tray at every height, like My location; at full height, the install card waits until the tray comes down, since the credit is then where the card is.
 - **The report** keeps its Close button (UI-62) and has no ‹: its heading is the checker's own sentence.
-- **Add trip** shows "Paste trip" grey, as screen 3 draws it. "Create a trip with AI" (DESIGN.md section 8.4, flow 14) is left out of the screens for now (the owner's decision); "Paste trip" brings in a trip made in any AI chat.
+- **Add trip** shows "Paste trip" grey, as screen 3 draws it, until plan PR 35 builds it: a trip's text from anywhere, a message, a note, or an AI chat. AI-aided trip generation (DESIGN.md section 8.6, flow 14) is not designed yet, so it has no place on the screens.
 
 Open, for the owner:
 
