@@ -5,13 +5,12 @@
 // with its rule, its level (Error, Ask, Note), where it is in the file, and a plain message.
 // Plain TypeScript with no page, no storage, and no network, so the same file runs on the phone
 // and in Node (the tests now, trip-db's check on GitHub later): one set of rules everywhere.
-// The privacy rules (P1 to P7) are in check-privacy.ts, for group and public trips only.
+// The privacy rules (P1 to P8) come in the next pull request.
 
 import { FORMAT_MAJOR, FORMAT_VERSION, type Trip } from "./trip.ts";
 import checkShape from "./trip-shape.cjs";
 import { quote, shapeProblems } from "./shape-messages.ts";
 import { checkLinks, checkTexts } from "./check-safety.ts";
-import { checkPrivacy, type PrivateDetails } from "./check-privacy.ts";
 import { unknownFields } from "./known-fields.ts";
 import iconSet from "../../icons/icons.json" with { type: "json" };
 
@@ -36,8 +35,8 @@ export type CheckResult = { trip: Trip | null; problems: Problem[] };
  * What the trip is checked for (DESIGN.md section 10.2, "Contexts"), so each rule applies only where
  * it is right: "own", a trip kept on this phone only; "group", a group trip, or a change to one sent by
  * another member; "public", a trip for the Trips repository, checked on GitHub when it is published or
- * changed, and on the phone before a request to publish it is sent. Rules I10 and I11 are for public
- * trips only, so a group trip may keep its apartment; the privacy rules P1 to P7 never run on "own".
+ * changed, and on the phone before a request to publish it is sent. Today only rules I10 and I11
+ * depend on it: public only, so a group trip may keep its apartment.
  */
 export type CheckContext = "own" | "group" | "public";
 
@@ -227,9 +226,8 @@ function checkUnused(trip: Trip, problems: Problem[]): void {
  *
  * @param text  The file's whole text.
  * @param context  What the trip is checked for: "own", "group", or "public".
- * @param details  What the user typed before sharing or sending (rules P1, P2, P6); none by default.
  */
-export function checkTrip(text: string, context: CheckContext, details: PrivateDetails = {}): CheckResult {
+export function checkTrip(text: string, context: CheckContext): CheckResult {
   const problems: Problem[] = []; // every check adds its problems to the one list it is given
   const data = readJson(text, problems);
   // prettier-ignore
@@ -244,7 +242,6 @@ export function checkTrip(text: string, context: CheckContext, details: PrivateD
   checkIcons(data, problems);
   if (context === "public") checkPublic(data, problems); // I10, I11: never on an own or group trip
   checkLinks(data, problems);
-  if (context !== "own") checkPrivacy(data, context, details, problems); // P1 to P7: shared trips only
   checkUnused(data, problems);
   unknownFields(data, problems);
   const hasError = problems.some((problem) => problem.level === "error");

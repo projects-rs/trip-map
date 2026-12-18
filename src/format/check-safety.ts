@@ -118,11 +118,8 @@ export function checkLinks(trip: Trip, problems: Problem[]): void {
   }
 }
 
-/**
- * One text of the file, and where it is, such as "/sites/3/desc"; a field name has the path of the group
- * it is in, and isKey true. Shared with the privacy rules (check-privacy.ts), which read the same texts.
- */
-export type FoundText = { path: string; text: string; isKey: boolean };
+/** One text of the file, and where it is, such as "/sites/3/desc". */
+type FoundText = { path: string; text: string };
 
 /**
  * How deep a file may nest groups { } and lists [ ] (DESIGN.md section 10, limits). A trip nests
@@ -159,21 +156,21 @@ function stopFor(value: unknown, path: string, depth: number): Stop | null {
  *
  * @returns  The texts, and where the walk first stopped (null when it never did).
  */
-export function allTexts(data: unknown): { texts: FoundText[]; stop: Stop | null } {
+function allTexts(data: unknown): { texts: FoundText[]; stop: Stop | null } {
   const texts: FoundText[] = [];
   let stop: Stop | null = null;
   const toVisit: { path: string; value: unknown; depth: number }[] = [{ path: "", value: data, depth: 0 }];
   let next = toVisit.pop();
   while (next !== undefined) {
     const { path, value, depth } = next;
-    if (typeof value === "string") texts.push({ path, text: value, isKey: false });
+    if (typeof value === "string") texts.push({ path, text: value });
     const stopHere = stopFor(value, path, depth);
     stop ??= stopHere;
     // prettier-ignore
     const canOpen = (typeof value === "object") && (value !== null) && (stopHere === null);
     if (canOpen) {
       for (const [key, child] of Object.entries(value)) {
-        texts.push({ path, text: key, isKey: true });
+        texts.push({ path, text: key });
         toVisit.push({ path: `${path}/${pointerPart(key)}`, value: child, depth: depth + 1 });
       }
     }
