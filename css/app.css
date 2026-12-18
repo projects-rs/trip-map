@@ -399,7 +399,8 @@ body[data-tray="full"] #message {
 .trip-report li[data-level="ask"] strong {
   color: #e8590c;
 }
-#trip-report-open {
+/* "Remove the link" is the recommended choice for a link in question (DESIGN.md section 14.3.2, part 4). */
+#trip-report-remove {
   border-color: var(--active);
   background: var(--active);
   color: #ffffff;
