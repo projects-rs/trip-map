@@ -375,6 +375,21 @@ body[data-tray="full"] #message {
 .choice:disabled {
   opacity: 0.45;
 }
+/* Paste trip (docs/GUI.md, screen 3): a box as wide as the view; 16 px text, so the iPhone does not zoom in. */
+#paste-trip-box {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ced4da;
+  border-radius: 10px;
+  font:
+    16px/1.4 ui-monospace,
+    monospace;
+  resize: vertical;
+}
+.view .wide:disabled {
+  opacity: 0.45;
+}
 .view ul {
   margin: 0 0 8px;
   padding: 0;

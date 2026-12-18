@@ -137,6 +137,8 @@ Every way to get a trip (DESIGN.md section 3.1, "Ways to get a trip"; section 3.
 - **"Add local trip"** opens the phone's file picker; the chosen trip is checked (screen 5). *(flow 7, UI-51, step 2)*
 - **"Start a new trip"** opens a form for its name and place. *(flow 12, UI-52, step 6)*
 - **"Paste trip"** opens a box to paste a trip's text from anywhere: a message, a note, or an AI chat; the trip is then checked (screen 5). *(flow 13, UI-53, step 2, plan PR 35)*
+  - **The box** takes the text with the phone's own Paste (a long press in the box); the app never reads the clipboard itself (DESIGN.md section 14.3.1, L5). *(flow 13, UI-63, step 2, plan PR 35)*
+  - **"Open the trip"** checks the text from its first `{` to its last `}`, so the words an AI chat writes around a trip are left out. It is grey while the box is empty, and sits above the box, so the tray at half height never hides it. A problem's Close comes back to an empty box. *(flow 13, UI-64, step 2, plan PR 35)*
 
 ### Screen 4. The trip list: continent, country, city, trip
 
@@ -285,7 +287,7 @@ Every flow that needs the screen, in one list, with the screen where it starts, 
 | 10 | The checker's report, and its questions | 5 | Step 2 | ✅ Done |
 | 11 | The same trip already on the phone | 5 | Step 5 | Not yet |
 | 12 | Start a new trip | 3 | Step 6 | Not yet |
-| 13 | Paste a trip | 3, 12 | Step 2 (plan PR 35) | Not yet |
+| 13 | Paste a trip | 3, 12 | Step 2 (plan PR 35) | ✅ Done |
 | 14 | AI-aided trip generation: not designed yet (DESIGN.md section 8.6) | — | Release E | Not yet |
 | | **Viewing a trip** | | | |
 | 15 | See the trip on the map | 1 | Step 2 | ✅ Done, simple pins |
@@ -340,7 +342,7 @@ Plan PR 33 (GUI basics) built the tray of section 2. It replaced plan PR 28's fi
 
 What each step adds to the frame, and which buttons work after it:
 
-- **Step 2 (plan PR 33):** the whole frame, in its final look; Trips with "Add trip" (Trip list, Add local trip) and the checker's report. Working: Trips.
+- **Step 2 (plan PR 33):** the whole frame, in its final look; Trips with "Add trip" (Trip list, Add local trip) and the checker's report; plan PR 35 adds "Paste trip". Working: Trips.
 - **Step 3:** the Legend view, and the chips in the closed tray. Working: Trips and Legend.
 - **Step 4:** the site card and Navigate, in the tray. Working: Trips and Legend.
 - **Step 5:** the Search and Add views, My trips as a full list, and the place card. Working: Trips, Legend, Search, and Add.
@@ -358,7 +360,7 @@ What each step adds to the frame, and which buttons work after it:
 - **Back on the map** leaves the app without asking: a web page cannot hold the phone's Back button when nothing of its own is open; the browser leaves the page, or closes the installed app, without asking it.
 - **OpenStreetMap's credit,** which its license requires on the map (DESIGN.md section 14.1), stays just above the tray at every height, like My location; at full height, the install card waits until the tray comes down, since the credit is then where the card is.
 - **The report** keeps its Close button (UI-62) and has no ‹: its heading is the checker's own sentence.
-- **Add trip** shows "Paste trip" grey, as screen 3 draws it, until plan PR 35 builds it: a trip's text from anywhere, a message, a note, or an AI chat. AI-aided trip generation (DESIGN.md section 8.6, flow 14) is not designed yet, so it has no place on the screens.
+- **Add trip** shows "Start a new trip" grey until step 6 builds it. AI-aided trip generation (DESIGN.md section 8.6, flow 14) is not designed yet, so it has no place on the screens.
 
 Open, for the owner:
 

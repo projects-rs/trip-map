@@ -70,9 +70,26 @@
         <button class="choice" type="button" disabled>
           <strong>Start a new trip</strong><span>An empty trip with a title and a place</span>
         </button>
-        <button class="choice" type="button" disabled>
-          <strong>Paste trip</strong><span>Text from an AI chat</span>
+        <button id="choice-paste-trip" class="choice" type="button">
+          <strong>Paste trip</strong><span>Text from a message, a note, or an AI chat</span>
         </button>
+      </section>
+
+      <!-- Paste trip (screen 3, UI-63 and UI-64): the user pastes with the phone's own Paste. The button is
+           above the box, so the tray at half height never hides it. -->
+      <section id="view-paste-trip" class="view" data-view="paste-trip" aria-labelledby="paste-trip-heading" hidden>
+        <h2 id="paste-trip-heading"><button class="back" type="button" aria-label="Back">‹</button>Paste trip</h2>
+        <button id="paste-trip-open" class="wide" type="button" disabled>Open the trip</button>
+        <textarea
+          id="paste-trip-box"
+          rows="6"
+          placeholder="Paste the trip's text here"
+          aria-label="The trip's text"
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+        ></textarea>
       </section>
       <input id="trip-file" type="file" accept=".json,application/json" hidden />
 

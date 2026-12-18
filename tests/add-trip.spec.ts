@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The Trip Map authors
 //
-// Phone tests of "Add local trip" and "Download a trip" (DESIGN.md sections 3.1, 10.2, and 12.1, plan
-// PR 28): picking a file, downloading one, the checker's report and its time limit, the simple pins,
-// and keeping the trip for the next time the app opens. Fake data only: made-up trips given to the
-// phone's file picker or answered by the test for trip-db's addresses, and blank map images.
+// Phone tests of "Add local trip", "Download a trip" (DESIGN.md sections 3.1, 10.2, and 12.1, plan PR 28), and
+// "Paste trip" (plan PR 35): picking a file, downloading one, pasting one, the checker's report and its time
+// limit, the simple pins, and keeping the trip for the next time the app opens. Fake data only: made-up trips
+// given to the phone's file picker, pasted, or answered by the test for trip-db's addresses, and blank map images.
 import { test, expect, type Page } from "playwright/test";
 
 /** A 1×1 grey PNG image, sent instead of every real map image. */
@@ -68,6 +68,15 @@ async function addTripFile(page: Page, content: unknown): Promise<void> {
   const chooser = await picker;
   const text = typeof content === "string" ? content : JSON.stringify(content);
   await chooser.setFiles({ name: "trip.json", mimeType: "application/json", buffer: Buffer.from(text) });
+}
+
+/** Chooses "Paste trip" (UI-53), types this text into the box (UI-63), and taps "Open the trip" (UI-64). */
+async function pasteTrip(page: Page, text: string): Promise<void> {
+  await openAddTrip(page);
+  await page.locator("#choice-paste-trip").tap();
+  await expect(page.locator("#view-paste-trip")).toBeVisible();
+  await page.locator("#paste-trip-box").fill(text);
+  await page.locator("#paste-trip-open").tap();
 }
 
 /**
@@ -263,9 +272,62 @@ test("a check that takes too long is stopped", async ({ page }) => {
 });
 
 /**
+ * What: A trip pasted with the words an AI chat adds around it opens, and is kept; "Open the trip" stays grey
+ *       while the box is empty or holds only spaces.
+ * How: Choose "Paste trip"; expect the button grey; type spaces; still grey. Paste the trip inside ```json
+ *      marks and a sentence; tap "Open the trip"; expect two pins, the name, and no report. Reload; two pins.
+ * Interface: UI-53 "Paste trip" → paste-trip.PasteTrip (tripTextIn) → add-trip.AddTrip.checkText → the checker
+ *            → pins.TripPins, trip-store
+ * Specifics: A made-up trip, typed into the box as a paste would put it there.
+ */
+test("a pasted trip opens and is kept", async ({ page }) => {
+  await openApp(page);
+  await openAddTrip(page);
+  await page.locator("#choice-paste-trip").tap();
+  const openButton = page.locator("#paste-trip-open");
+  await expect(openButton).toBeDisabled();
+  await page.locator("#paste-trip-box").fill("   ");
+  await expect(openButton).toBeDisabled();
+  const answer = `Here is your trip:\n\`\`\`json\n${JSON.stringify(GOOD_TRIP, null, 2)}\n\`\`\`\nEnjoy!`;
+  await page.locator("#paste-trip-box").fill(answer);
+  await openButton.tap();
+  await expect(page.locator(".site-pin")).toHaveCount(2);
+  await expect(page.locator("#trip-name")).toHaveText("Test trip");
+  await expect(page.locator("#trip-report")).toBeHidden();
+  await page.reload();
+  await expect(page.locator(".site-pin")).toHaveCount(2);
+});
+
+/**
+ * What: A pasted trip with a mistake, and a pasted text that is not a trip, are refused with a clear report;
+ *       the box is emptied, so the text does not stay on the screen.
+ * How: Paste a trip whose entry lists a site that does not exist; expect the report's message and no "Open
+ *      anyway"; Close; expect the paste step with an empty box. Paste half a trip; expect "not valid JSON".
+ * Interface: UI-64 "Open the trip" → paste-trip.PasteTrip → add-trip.AddTrip.checkText → the report
+ */
+test("a pasted trip with a mistake, or a cut-off one, shows a clear report", async ({ page }) => {
+  await openApp(page);
+  const broken = {
+    ...GOOD_TRIP,
+    legends: [{ id: "day", name: "Day", entries: [{ id: "d1", name: "Day 1", color: "#112233", sites: ["sagarda"] }] }],
+  };
+  await pasteTrip(page, JSON.stringify(broken));
+  const report = page.locator("#trip-report");
+  await expect(report).toContainText('Entry "Day 1" lists site "sagarda", which does not exist.');
+  await expect(page.locator("#trip-report-open")).toBeHidden();
+  await page.locator("#trip-report-close").tap();
+  await expect(page.locator("#view-paste-trip")).toBeVisible();
+  await expect(page.locator("#paste-trip-box")).toHaveValue("");
+  const text = JSON.stringify(GOOD_TRIP);
+  await page.locator("#paste-trip-box").fill(text.slice(0, text.length / 2));
+  await page.locator("#paste-trip-open").tap();
+  await expect(report).toContainText("This file is not a trip: it is not valid JSON.");
+});
+
+/**
  * What: With no trip on the phone, Trips opens by itself on "Add trip"; an added trip closes the tray, and
  *       its name shows at the top and in Trips.
- * How: Open the app with no trip; expect "Add trip", with "Start a new trip" and "Paste trip" grey. Add a
+ * How: Open the app with no trip; expect "Add trip", with only "Start a new trip" grey. Add a
  *      trip; expect the tray closed and the name set. Tap Trips; expect the trip's name in it.
  * Interface: main.start → tray.Tray (open, close) → trips-view.TripsView (openAddTrip, showTrip)
  */
@@ -273,7 +335,7 @@ test("Add trip opens by itself with no trip, and Trips shows the added one", asy
   await openApp(page);
   const view = page.locator("#view-add-trip");
   await expect(view).toBeVisible();
-  await expect(view.locator("button:disabled")).toHaveCount(2);
+  await expect(view.locator("button:disabled")).toHaveCount(1);
   await addTripFile(page, GOOD_TRIP);
   await expect(view).toBeHidden();
   await expect(page.locator("#tray-sheet")).toHaveAttribute("data-height", "small");

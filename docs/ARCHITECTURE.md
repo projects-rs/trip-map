@@ -22,8 +22,9 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `css/app.css` | The app's styles |
 | `src/main.ts` | The starting point: checks that every element the app needs is on the page (`requireElement`), creates the map, opens the kept trip (`openKept`: shown at once when trusted, otherwise `AddTrip.checkKept`), and connects the buttons |
 | `src/tray.ts` | class `Tray`: the frame of every screen (docs/GUI.md, section 2): the button row, grey buttons that say "Coming soon", the views as a stack of steps with ‹ and the phone's Back button, and the handle's three heights, which follows the finger once per frame; `nearestHeight` picks the height where the finger left the handle |
-| `src/trips-view.ts` | class `TripsView`: the trip's title at the top (UI-01, it only shows the name), the Trips view with the trip on the phone, and "+ Add trip" (UI-32) with its choices |
+| `src/trips-view.ts` | class `TripsView`: the trip's title at the top (UI-01, it only shows the name), the Trips view with the trip on the phone, and "+ Add trip" (UI-32) with its choices: "Add local trip", "Paste trip", and "Download a trip" |
 | `src/add-trip.ts` | class `AddTrip`: "Add local trip" (the phone's file picker), the checker's report with "Remove the link", "Open anyway", and "Copy for the AI", shown as a step of the tray; `checkText` also takes downloaded trips, and `checkKept` the kept trip at start-up |
+| `src/paste-trip.ts` | class `PasteTrip`: "Paste trip", a box where the user pastes a trip's text with the phone's own paste (the app never reads the clipboard itself, DESIGN.md 14.3.1, L5); "Open the trip" keeps the text from the first `{` to the last `}` (`tripTextIn`), so the words an AI chat adds around a trip are left out, and hands it to `AddTrip.checkText` |
 | `src/download-trip.ts` | class `DownloadTrip`: "Download a trip" from `trip-db`'s `registry.json`, its list shown as a step of the tray; shows only entries whose file is in `trip-db`'s `trips/` |
 | `src/check-in-background.ts` | `checkInBackground(text, context)`: runs the checker in a Web Worker, stopped after `CHECK_TIME_LIMIT_MS` (10 s, DESIGN.md 10.2) |
 | `src/check-worker.ts` | The worker itself, packed as `js/check-worker.js`: checks one text and sends the result back |
@@ -109,6 +110,7 @@ index.html
        ├─ tray.ts       new Tray(…)         → the button row, the views, the heights, Back
        ├─ trips-view.ts new TripsView(…)    → the title, Trips, "Add trip"
        ├─ add-trip.ts   new AddTrip(…)      → the file picker; the report
+       ├─ paste-trip.ts new PasteTrip(…)    → the paste box → AddTrip.checkText
        ├─ download-trip.ts new DownloadTrip(…) → fetch /trip-db/registry.json and a trip
        ├─ check-in-background.ts → js/check-worker.js (format/check-trip.ts), 10 s limit
        ├─ pins.ts       new TripPins(map)   → one pin per site

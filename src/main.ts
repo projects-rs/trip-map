@@ -10,6 +10,7 @@ import { InstallHelp, browserStorage } from "./install.ts";
 import { TripPins } from "./pins.ts";
 import { AddTrip, type KeptOutcome } from "./add-trip.ts";
 import { DownloadTrip } from "./download-trip.ts";
+import { PasteTrip } from "./paste-trip.ts";
 import { TripsView } from "./trips-view.ts";
 import { Tray } from "./tray.ts";
 import { checkInBackground } from "./check-in-background.ts";
@@ -83,6 +84,11 @@ const tripsParts = {
   addTripButton: requireElement("trips-add", HTMLButtonElement),
   tripListChoice: requireElement("choice-trip-list", HTMLButtonElement),
   localTripChoice: requireElement("choice-local-trip", HTMLButtonElement),
+  pasteTripChoice: requireElement("choice-paste-trip", HTMLButtonElement),
+};
+const pasteParts = {
+  box: requireElement("paste-trip-box", HTMLTextAreaElement),
+  openButton: requireElement("paste-trip-open", HTMLButtonElement),
 };
 const sheet = requireElement("tray-sheet", HTMLElement);
 const trayParts = {
@@ -166,11 +172,17 @@ function start(): void {
   });
   const listSteps = { list: tripList, openList: () => tray.show("trip-list"), closeList: tray.back };
   const download = new DownloadTrip({ ...listSteps, showMessage, onText: (text) => addTrip.checkText(text) });
+  const paste = new PasteTrip({
+    ...pasteParts,
+    showView: () => tray.show("paste-trip"),
+    checkText: (text) => addTrip.checkText(text),
+  });
   const trips = new TripsView({
     ...tripsParts,
     showView: tray.show,
     onTripList: download.open,
     onLocalTrip: addTrip.pickFile,
+    onPasteTrip: paste.open,
   });
 
   // With no trip on the phone, Trips opens by itself on "Add trip" (docs/GUI.md, screen 1).
