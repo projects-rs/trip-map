@@ -22,12 +22,15 @@ export type TripsViewParts = {
   addTripButton: HTMLButtonElement;
   tripListChoice: HTMLButtonElement;
   localTripChoice: HTMLButtonElement;
+  pasteTripChoice: HTMLButtonElement;
   /** Opens a view as the next step of the tray (src/tray.ts). */
   showView: (view: string) => void;
   /** "Trip list": shows trip-db's trips (src/download-trip.ts). */
   onTripList: () => void;
   /** "Add local trip": opens the phone's file picker (src/add-trip.ts). */
   onLocalTrip: () => void;
+  /** "Paste trip": opens the paste step (src/paste-trip.ts). */
+  onPasteTrip: () => void;
 };
 
 /** The title, the Trips view, and "Add trip". */
@@ -37,6 +40,7 @@ export class TripsView {
     parts.addTripButton.addEventListener("click", this.openAddTrip);
     parts.tripListChoice.addEventListener("click", parts.onTripList);
     parts.localTripChoice.addEventListener("click", parts.onLocalTrip);
+    parts.pasteTripChoice.addEventListener("click", parts.onPasteTrip);
   }
 
   /** Shows the open trip's title and subtitle at the top and in the Trips view, as plain text (DESIGN.md 14.3). */

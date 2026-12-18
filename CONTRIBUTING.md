@@ -77,6 +77,14 @@ npm run serve                            # http://localhost:8000/, Ctrl+C to sto
 
 In Chrome, press `F12` and the phone icon to see it at phone size. To watch the tests run: `npx playwright test --ui`; to see their screenshots: `npx playwright show-report`.
 
+**On your own Android phone, before the merge.** The test server answers this computer only, so the phone reaches it through a USB cable, never over Wi-Fi:
+
+1. On the phone, turn on Developer options (Settings → About phone → tap "Build number" seven times), then USB debugging in them; connect the cable and allow this computer.
+2. Run `npm run serve`. In Chrome on the computer, open `chrome://inspect`, choose **Port forwarding**, add port `8000` to `127.0.0.1:8000`, and tick "Enable port forwarding".
+3. In Chrome on the phone, open `localhost:8000`. After a new build, reload the page.
+
+This is also how to try what only a real phone does, such as pasting a trip from WhatsApp ("Paste trip").
+
 `node_modules/`, `site/`, and the test results are in `.gitignore`: they never go into a commit.
 
 ## 4. Make a change
