@@ -63,8 +63,9 @@ test("the user's own trip gets no privacy check", () => {
 /**
  * What: P1 finds the user's own phone in any form, asks about a number one digit away, and lets a
  *       place's number pass.
- * How: The typed phone is "+1 202-555-0143"; descriptions with the same number written as 2025550143
- *      and +12025550143, one digit different, one digit missing, and a museum's number.
+ * How: The typed phone is "+1 202-555-0143"; descriptions with the same number written as 2025550143,
+ *      +12025550143, and 001 202 555 0143; one digit different or missing; a museum's number; and a number in
+ *      another country (+44) with the same last 9 digits, which is not the user's.
  * Interface: check-privacy.checkPrivacy, rule P1
  */
 test("rule P1: the user's own phone", () => {
@@ -73,6 +74,9 @@ test("rule P1: the user's own phone", () => {
   expect(check("Call 202-555-0144")).toEqual(["P1 ask"]);
   expect(check("Call 202555014")).toEqual(["P1 ask"]);
   expect(check("Bookings: +34 900 123 456")).toEqual([]);
+  expect(check("Call 001 202 555 0143")).toEqual(["P1 error"]);
+  expect(check("Call +1 202-555-0144")).toEqual(["P1 ask"]);
+  expect(check("Call +44 202 555 0143")).toEqual([]); // another country: the same last 9 digits, another number
   const result = checkTrip(tripWith("Call 2025550143"), "group", MY_DETAILS);
   expect(result.trip).toBeNull(); // an error: the trip is not shared until it is fixed
   expect(result.problems[0]?.message).toBe('Site "Apartment" holds your phone number. Remove it.');

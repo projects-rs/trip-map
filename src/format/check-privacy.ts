@@ -26,7 +26,7 @@ export type PrivateDetails = {
 /** The contexts the privacy rules run in: never "own", whose trip stays on the phone. */
 export type SharedContext = "group" | "public";
 
-/** P1: a phone number is compared by its last 9 digits, so the country code and a leading 0 do not matter. */
+/** P1: a number written locally is compared by its last 9 digits, so a leading 0 does not matter. */
 const PHONE_DIGITS = 9;
 
 /** P1: a typed phone number with fewer digits is not a phone number, so P1 is skipped. */
@@ -100,6 +100,9 @@ const TRAVEL_DATE = new RegExp(
 /** P7: fields whose dates belong to the place or to the file, not to the trip: hours, closed days, edits. */
 const NOT_TRAVEL_DATES = /^\/(?:created|changed)$|^\/sites\/\d+\/(?:changed|hours)(?:\/|$)/;
 
+/** The user's phone, ready to compare: all its digits, its last 9, and whether it was typed with a country code. */
+type MyPhone = { digits: string; last: string; hasCountryCode: boolean };
+
 /** The user's e-mail address, ready to compare: in lower case, its name before the "@", and that name's pattern. */
 type MyEmail = { address: string; name: string; namePattern: RegExp | null };
 
@@ -107,44 +110,75 @@ type MyEmail = { address: string; name: string; namePattern: RegExp | null };
 type MyName = { name: string; pattern: RegExp };
 
 /** The user's details, ready to compare; a part too short or malformed to be real is left out (null). */
-type MyDetails = { phone: string | null; email: MyEmail | null; names: MyName[] };
+type MyDetails = { phone: MyPhone | null; email: MyEmail | null; names: MyName[] };
 
 /** The digits of a text only, such as "+1 202-555" → "1202555". */
 function digitsOf(text: string): string {
   return text.replace(/\D/g, "");
 }
 
-/** Whether two texts of the same length differ in exactly one place. */
-function differInOnePlace(a: string, b: string): boolean {
+/**
+ * A phone number's digits, and whether it starts with a country code: "+", or "00", which is left out,
+ * so "+972 54…" and "00972 54…" give the same digits.
+ */
+function phoneParts(written: string): { digits: string; hasCountryCode: boolean } {
+  const trimmed = written.trim();
+  const digits = digitsOf(trimmed);
+  if (trimmed.startsWith("+")) return { digits, hasCountryCode: true };
+  if (digits.startsWith("00")) return { digits: digits.slice(2), hasCountryCode: true };
+  return { digits, hasCountryCode: false };
+}
+
+/**
+ * P1: whether a number is one digit away from the phone: one digit different (the same length), or one
+ * digit missing (one shorter). It reads both once, side by side, and stops at the second difference.
+ */
+function oneDigitApart(number: string, phone: string): boolean {
+  const isOneShorter = number.length === phone.length - 1;
+  // prettier-ignore
+  if ((number.length !== phone.length) && !isOneShorter) return false;
+  let next = 0; // the place in the number to compare with the phone's next digit
   let differences = 0;
-  for (let i = 0; i < a.length; i++) {
-    if (a[i] !== b[i]) differences++;
+  for (const digit of phone) {
+    if (number[next] === digit) {
+      next++;
+      continue;
+    }
+    differences++;
+    if (differences > 1) return false;
+    if (!isOneShorter) next++; // a different digit: both move on; a missing one: only the phone moves on
   }
   return differences === 1;
 }
 
-/** Whether a text is the other with exactly one character left out. */
-function missesOneCharacter(shorter: string, longer: string): boolean {
-  for (let i = 0; i < longer.length; i++) {
-    if (longer.slice(0, i) + longer.slice(i + 1) === shorter) return true;
-  }
-  return false;
+/**
+ * P1: one number of a text against the user's phone. Two numbers that both start with a country code are
+ * compared whole, so +971 54… is not +972 54…; otherwise by the phone's last 9 digits, since a number
+ * written locally has no country code to compare (DESIGN.md section 10.2).
+ * @param lookForNear  false once a "near" number was found, since only "same" can still change the answer.
+ */
+function compareNumber(written: string, phone: MyPhone, lookForNear: boolean): "same" | "near" | null {
+  const number = phoneParts(written);
+  const isWhole = number.hasCountryCode && phone.hasCountryCode;
+  const mine = isWhole ? phone.digits : phone.last;
+  const tail = isWhole ? number.digits : number.digits.slice(-mine.length);
+  if (tail === mine) return "same";
+  if (!lookForNear) return null;
+  const shorterTail = number.digits.slice(-(mine.length - 1)); // a local number with one digit lost inside
+  const isNear = oneDigitApart(tail, mine) || (!isWhole && oneDigitApart(shorterTail, mine));
+  return isNear ? "near" : null;
 }
 
 /**
- * P1: compares every number in a text with the user's phone, by as many last digits as the phone has.
+ * P1: compares every number in a text with the user's phone.
  * @returns  "same", "near" (one digit different or missing), or null.
  */
-function phoneMatch(text: string, phone: string): "same" | "near" | null {
+function phoneMatch(text: string, phone: MyPhone): "same" | "near" | null {
   let found: "same" | "near" | null = null;
   for (const match of text.matchAll(PHONE_LIKE)) {
-    const digits = digitsOf(match[0]);
-    const tail = digits.slice(-phone.length);
-    if (tail === phone) return "same";
-    // prettier-ignore
-    const isOneDifferent = (tail.length === phone.length) && differInOnePlace(tail, phone);
-    const isOneMissing = missesOneCharacter(digits.slice(-(phone.length - 1)), phone);
-    if (isOneDifferent || isOneMissing) found = "near";
+    const result = compareNumber(match[0], phone, found === null);
+    if (result === "same") return "same";
+    if (result === "near") found = "near";
   }
   return found;
 }
@@ -282,8 +316,9 @@ function prepareEmail(typed: string): MyEmail | null {
 
 /** Prepares what the user typed once, before the texts are read: digits, lower case, and patterns. */
 function prepare(details: PrivateDetails): MyDetails {
-  const digits = digitsOf(details.phone ?? "");
-  const phone = digits.length >= MIN_PHONE_DIGITS ? digits.slice(-PHONE_DIGITS) : null;
+  const typedPhone = phoneParts(details.phone ?? "");
+  const hasPhone = typedPhone.digits.length >= MIN_PHONE_DIGITS;
+  const phone = hasPhone ? { ...typedPhone, last: typedPhone.digits.slice(-PHONE_DIGITS) } : null;
   const email = prepareEmail(details.email ?? "");
   const names: MyName[] = [];
   for (const typed of details.names ?? []) {
