@@ -29,8 +29,8 @@ Getting and changing trips:
 
 6. Let anyone find and download any trip from a list of public trips, by country and city, with nothing but the phone's browser. Advanced users can also take trips directly from GitHub.
 7. Let a user change a trip locally, on their phone only: add or remove sites, and add or remove legend entries.
-8. Let a user ask for their local changes to be added to the public trip, without knowing GitHub. Only the app owner approves. After approval, the trip's users are offered the update, and their copy changes only when they accept it.
-9. Let a user publish a trip they created to the Trips repository, from the app, with "Request to add this trip". Before anything is sent, the app checks the trip for personal data (names, phone numbers, email addresses, exact home addresses, booking codes) and shows what it found; the user must remove it first. The same checks run again on GitHub, and the app owner reviews and approves the trip before it appears in the trip list (section 14.2).
+8. Keep public trips simple: a public trip is a starting point the user makes their own, not a map kept up to date. Once downloaded, it changes only on the user's phone; for a newer version, the user downloads it again (section 3.1).
+9. Let only maintainers, the people the app owner invites, add or change public trips, by pull request to the Trips repository; users send nothing from the app (section 8.5). Every public trip is checked on GitHub, for personal data too once that check is built (section 10.2), and the app owner reviews and approves it before it appears in the trip list.
 10. Let an AI agent create a new trip from scratch, or update one, as a JSON file in the exact format the app accepts. The agent learns the format from the AI toolkit, public at one fixed address: a trip guide in plain words, a machine-readable schema, the icon list, and complete examples. The user just asks any AI to plan a trip for the app and answers its questions; the app's "Copy request for AI" gives one line with that address (section 8.6). One checker verifies every trip: in the app, on GitHub for anyone, and automatically on every pull request, where a trip that fails cannot be merged.
 11. Let a user move a trip file in and out of the app, to edit it with outside tools such as an AI agent or a JSON editor.
 
@@ -52,35 +52,31 @@ Platform and cost:
 | App | The program. One public address, the same for everyone. Installed on its own, with no trips inside (goal 13). |
 | App owner | The single person who owns the app and its repositories, approves every change to the app and to every trip, and publishes new versions (section 12). |
 | Trip | What people share: a JSON file with a trip's sites, legends, and legend entries, shown on a map. Every trip has a permanent identity, its `uid` (section 10). |
-| Trips repository | The one public place where all published trips are kept, on GitHub. Anyone can download any trip from it (goal 6). |
+| Trips repository | The one place where all published trips are kept, on GitHub: `trip-db`, a private repository whose trips are published for everyone (section 12.1). Anyone can download any trip from it (goal 6). |
 | Trip list | The list of published trips inside the app, by country and city. Built from the Trips repository; the user does not see GitHub. |
 | My trips | The trips on one phone: downloaded from the trip list, received from a group, opened from a file, or started on the phone. |
 | Local trip | A trip that exists only on one phone: opened from a file or started with "Start a new trip", and not (yet) in the Trips repository. |
 | Legend | One way of grouping a trip's sites, for example Category or Day (section 5.3). |
 | Legend entry | One item of a legend, with its color, for example "Architecture" in Category, or "Day 2" in Day. A site can be in several legend entries. |
-| Local change | A change a user made to a trip on their phone only: a site added, changed, or removed, or a legend entry added or removed. It stays on the phone until the user sends it (goals 7, 8). |
-| Update request | A user's local changes to a published trip, sent to the app owner with "Request to add my changes", to be added to that trip (section 8.5). Only the app owner approves. |
-| New trip request | A trip a user created, sent to the app owner with "Request to add this trip", to be added to the Trips repository after the personal-data check (goal 9, section 8.5). Only the app owner approves. |
-| Contributor | Someone who adds a new trip to the Trips repository, or updates one, by pull request on GitHub (an advanced user, section 2.1). The app owner approves every contribution. |
+| Local change | A change a user made to a trip on their phone only: a site added, changed, or removed, or a legend entry added or removed. It stays on the phone (goal 7). |
+| Maintainer | Someone the app owner invites to the Trips repository (`trip-db`) to add or change public trips, by pull request: an advanced user who knows GitHub and works with an AI agent and its skills (section 2.1), and later with the maintainer app (section 12.6). Not an ordinary app user. The app owner approves every change. |
 | Group | A small set of people, for example the four people on the same trip, who share one trip and their location with each other in the app. The shared trip is kept in Firebase and every member's app updates it by itself (section 9). Membership is having the group's key; the app keeps no member list, IDs, or names. |
 | Group trip | A trip that a group shares and works on together. What the members share inside the group, such as their apartment, stays inside the group and never reaches the published trip (section 9). |
 | User | Anyone who uses the app. Simple and advanced users are described in section 2.1. |
-
-Words that are no longer used: "map" for the shared file (now "trip"), "locked map", "public map" (every trip is public), "map owner" (the app owner approves everything), "proposal" (now "update request" for changes, "new trip request" for a whole new trip), "group" for an item of a legend (now "legend entry").
 
 ### 2.1 Two kinds of user
 
 | | Simple user | Advanced user |
 | --- | --- | --- |
-| Who | Anyone with a phone | Someone who uses GitHub: has an account, and knows how to make a commit and open a pull request |
+| Who | Anyone with a phone | Someone who uses GitHub: has an account, knows how to make a commit and open a pull request, and works with an AI agent and its skills |
 | Needs | Only the phone's browser. No account, no keys. | A GitHub account |
-| Downloads trips | From the trip list in the app | From the trip list, or directly from the Trips repository on GitHub |
+| Downloads trips | From the trip list in the app | From the trip list, or directly from the Trips repository's published files on GitHub Pages |
 | Makes local changes, shares in a group | Yes | Yes |
-| Sends changes back | As an update request from the app (section 8.5) | As an update request, or as a pull request to the Trips repository |
-| Adds a new trip to the Trips repository | Asks from the app, with "Request to add this trip", after the personal-data check (goal 9); the app owner does the rest | As a pull request (section 12.1) |
+| Sends changes back | No: changes stay on the phone. A trip or a fix can be sent to a maintainer outside the app (section 8.5) | Once invited as a maintainer, as a pull request to the Trips repository (section 12.1) |
+| Adds a new trip to the Trips repository | No (section 8.5) | Once invited as a maintainer, as a pull request with the skill `updating-trips` (section 12.1) |
 | Suggests app changes | Reports a problem from the app | As a pull request to the App repository |
 
-- Every update request and every pull request is approved by the app owner. Nothing reaches the published trips or the app without that approval.
+- Every pull request is approved by the app owner. Nothing reaches the published trips or the app without that approval.
 - Nothing in the app requires a simple user to know that GitHub exists (goal 13).
 - An advanced user's rights belong to their GitHub account, not to their phone.
 
@@ -94,7 +90,7 @@ Words that are no longer used: "map" for the shared file (now "trip"), "locked m
 | Walking routes | FOSSGIS OSRM public server, foot profile |
 | Code | TypeScript, compiled to plain JavaScript before publishing (section 13.7) |
 | Hosting | GitHub Pages, published by a GitHub workflow only after the app owner approves (section 12.2) |
-| Server of our own | None. Group trips use one hosted service, Firebase (section 9.5). Requests and feedback travel through the phone's share menu (section 8.5). |
+| Server of our own | None. Group trips use one hosted service, Firebase (section 9.5). Feedback and reports travel through the phone's share menu (section 13.5). |
 | Cost | Free |
 
 ### 3.1 Installation
@@ -115,8 +111,8 @@ The app and the trips arrive separately: first the app, then the trips, from ins
 | 2 | **Downloading a trip** | After the app is installed, from the trip list inside the app (by country and city). All trips in the list are public, so no link or key is needed. |
 | 3 | **Creating a new trip on the phone** | "Start a new trip", then "Add site". Sites are placed by searching for a place or an address, or by a long press on the map (section 8.2). The user does not need to be there: GPS and the current location are not needed. |
 | 4 | **Adding a trip made by an AI agent** | The AI agent writes the trip as a file (section 8.6). The user saves it on the phone, then uses "Add local trip" to add it to "My trips". The app checks the file first (section 10.2). |
-| 5 | **Asking to update a public trip** | "Request to add my changes": an update request to the app owner (section 8.5). |
-| 6 | **Asking to add a new trip to the public trips** | "Request to add this trip": a new trip request to the app owner, after the personal-data check (goal 9, section 8.5). |
+| 5 | **Getting a newer version of a public trip** | Download it again from the trip list. The app sees the same trip by its `uid`. If the user did not change their copy, it is replaced. If they did, the app asks "You changed this trip. Replace your copy (your changes are lost), keep both (yours becomes My copy), or cancel?" (section 3.4). A public trip is never updated by itself (goal 8). |
+| 6 | **Suggesting a trip or a fix for the public trips** | Outside the app: send it to a maintainer, for example "Save trip to phone", then WhatsApp; a maintainer adds it by pull request (section 8.5). |
 | 7 | **Sharing a trip with a group** | Members of a group trip share the trip automatically: every change reaches the others through Firebase by itself. New members join with an invite (section 9.3). |
 
 Every way a trip can arrive, leave, or change on the phone is listed in section 3.4.
@@ -214,10 +210,10 @@ A trip shared inside a group reaches a new member right after joining with an in
 
 1. The user opens the app from its home-screen icon.
 2. The app opens with the trip that was last used. Other trips are in "My trips".
-3. **Trip updates, asked first.** For each trip from the trip list, the app checks for a newer version. If the app owner approved changes, it shows "Update available for <trip>" with the list of what changed, and **Update** and **Not now**. The trip on the phone changes only after the user taps Update. The user's local changes are kept on top of the update.
-4. **Every trip update is checked before it is applied.** The app runs the checker on the new version (section 10.2). If it fails, the saved version stays, and the app shows "This update could not be checked; your current trip is unchanged."
+3. **No trip updates.** A trip from the trip list is the user's own once downloaded: the app never checks for, offers, or merges a newer version (goal 8). For a newer version, the user downloads the trip again from the trip list (section 3.4, row 2).
+4. **A trip downloaded again is checked like any new trip** (section 10.2). If it fails, the copy on the phone stays as it was.
 5. **App updates, asked first.** If a new version of the app is available, it shows "New version of Trip Map available" with what is new, and **Update** and **Not now** (section 3.2).
-6. The app, each trip, and each offline map are updated separately.
+6. The app and each offline map are updated separately; trips are not updated.
 
 #### When something goes wrong the first time
 
@@ -234,7 +230,7 @@ A trip shared inside a group reaches a new member right after joining with an in
 | --- | --- |
 | No internet connection | The trips on the phone open, with their offline maps if downloaded (section 7.4). A small "No connection" note is shown. |
 | A trip was removed from the trip list | The copy on the phone stays and keeps working, together with the user's local changes. The app shows "This trip is no longer in the trip list. You are viewing your copy from <date>." From then on it behaves as a local trip. |
-| A newer version of a trip needs a newer app | The copy on the phone opens. The app shows "An update of this trip needs a newer version of the app", with an Update button. |
+| A trip downloaded again needs a newer app | The copy on the phone stays and opens. The app shows "This version of the trip needs a newer version of the app", with an Update button. |
 | The app's data was wiped | The recovery screen of section 3.3. |
 
 ### 3.2 App updates
@@ -269,7 +265,6 @@ What is kept, and for how long. Rule: the app keeps only what a feature needs, f
 | Group key, write token, group ID; manager token (manager's phone only) | Stored | Leaving the group, renewing the key, or handing over |
 | Invite labels; the private names list (section 14.2) | Stored, on this phone only | The invite is used or expires; the group is left |
 | Latest backup | Stored, locked with the backup password | The next backup |
-| "My requests" | Title, date, and result only | The last 20 |
 | Copy kept during a format conversion (section 11.1) | Stored | 30 days after a successful conversion |
 | Own GPS position, members' shared locations, names typed when joining or asking to join, search words, routes, error details | **Memory only**; Firebase's offline copy of locations and invites also in memory only | The task ends or the app closes |
 
@@ -290,11 +285,15 @@ Protections:
 2. **Never in the cache.** Trips and changes are stored only in the database and the private folder, never in the browser's cache.
 3. **Restore link for the trips list.** Every published trip can be downloaded again by its `uid`. Settings offers "Save my restore link": a short link listing the user's trips, which the user can send to themselves, for example in WhatsApp. Tapping it re-downloads every trip on the list.
 4. **Copies inside the group.** A group trip is also kept in Firebase. After a wipe, a fresh invite from any member brings the whole trip back (section 9.6).
-5. **One-tap backup of local changes.** A phone browser does not let a web app save a file by itself, so backup is offered, not silent: when a trip has unsent local changes, the app reminds the user ("You have 6 unsaved changes on Barcelona. Save a backup?"), and one tap saves a backup file to the phone's files or the user's own cloud drive. "Open trip file" restores it. The backup is private: it is not sent to the app owner.
+5. **One-tap backup.** A web app on a phone cannot save a file by itself, so the app asks the user to save a backup:
+    - When a trip has changes that are not in a backup yet, the app reminds the user: "You changed Barcelona since your last backup. Save a backup?"
+    - One tap saves a backup file, to the phone's files or to the user's own cloud drive.
+    - "Open a backup file" brings the trip back from it.
+    - The backup stays with the user: it is never sent to the app owner.
     - **Locked with a backup password** (section 14.3, threat row 6). A backup can hold a group's key and the manager token, and backup files end up in Downloads, in chats, or on a computer. So every backup is locked (AES-GCM, with a key made from the password by PBKDF2 with many rounds). The user chooses the password once, in Settings, with "Write it down: without it the backup cannot be opened". The app remembers it on this phone and asks for it on restore. A forgotten password cannot be recovered.
-6. **Warnings.** "Remove from this phone" warns about unsent changes and offers a backup first. Each trip in "My trips" shows the number of its unsent changes.
+6. **Warnings.** "Remove from this phone" warns about local changes not in a backup and offers a backup first. The app knows whether the user changed each trip on this phone, for these warnings and for a trip downloaded again (section 3.4).
 7. **After a wipe.** If the app finds its data gone, it opens with "Your trips are not on this phone any more" and three ways back: "Open my restore link", "Open a backup file", and "Download from the trip list".
-8. **Permanent safety.** Changes sent as an update request and approved by the app owner are kept in the Trips repository, and can always be downloaded again.
+8. **Permanent safety.** Public trips are kept in the Trips repository, and can always be downloaded again.
 
 ### 3.4 How trips move: getting, saving, and sending
 
@@ -304,14 +303,14 @@ Every way a trip can arrive in the app, leave it, or change on the phone, in one
 
 | # | Way | From | How the user does it | Described in | iPhone difference |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Download from the trip list | The public Trips repository (`trip-db`) | "Add trip" → "Trip list" → country → city → trip → Download | 3.1 | – |
-| 2 | Update a downloaded trip | `trip-db` | "Update available" → "Update"; local changes are kept | 3.1, 8.3 | – |
+| 1 | Download from the trip list | The Trips repository (`trip-db`), its published trips | "Add trip" → "Trip list" → country → city → trip → Download | 3.1 | – |
+| 2 | A newer version of a downloaded trip | The trip list | Download it again: an unchanged copy is replaced; a changed one gets the question "Replace, keep both, or cancel?" (below) | 3.1 | – |
 | 3 | Add local trip | A trip file in the phone's storage: for example one an AI agent wrote, or one the user saved earlier (row 9) | "Add trip" → "Add local trip" → pick the file | 3.4 | The file must be in Files |
 | 4 | Paste trip | Text copied from anywhere: a message, a note, an AI chat | "Add trip" → "Paste trip" | 3.4 | – |
 | 5 | Start a new trip | The app itself, possibly empty | "Start a new trip" → name and place | 8.1 | – |
 | 6 | Join a group trip | Firebase, after an invite | Scan the QR code, or open the invite link and wait for approval | 9.3 | An invite link: Copy, then "Paste invite" in the app |
 | 7 | Restore from a backup | The user's backup file | "Restore" → pick the backup | 3.3 | – |
-| 8 | Advanced users: a file from GitHub | `trip-db` on GitHub | Download the file, then "Add local trip" | 3.1 | – |
+| 8 | Advanced users: a file from GitHub | `trip-db`'s published files on GitHub Pages | Download the file, then "Add local trip" | 3.1 | – |
 | 8a | Plan on a laptop, then use it on the phone | A laptop, as one more device | Start a group on the laptop, and join it from the phone | 4.3, 9.3 | – |
 
 **Out of the app**
@@ -319,11 +318,11 @@ Every way a trip can arrive in the app, leave it, or change on the phone, in one
 | # | Way | To | How | Described in | iPhone difference |
 | --- | --- | --- | --- | --- | --- |
 | 9 | Save trip to phone | A place the user chooses in the phone's own storage | "Save trip to phone" → the trip only, or with my local sites → warning → choose the place | Below, and 14.2 | Saved through "Save to Files" |
-| 10 | Update request | The trip owner, who may publish it to `trip-db` | "Request to add my changes". Not possible for a group trip | 8.5 | – |
-| 11 | New trip request | The trip owner, who may publish it to `trip-db` | "Request to add this trip". Not possible for a group trip | 8.5 | – |
+| 10 | Suggest a trip or a fix | A maintainer, who may add it to `trip-db` | Outside the app: "Save trip to phone", then send the file, for example by WhatsApp. Not for a group trip | 8.5 | – |
+| 11 | Report this trip | The app owner | "Report this trip": a message through the share menu | 13.5 | – |
 | 12 | Group trip sharing | The group's members, through Firebase | Automatic: every change | 9.4, 9.5 | – |
 | 13 | Backup file | The user's own keeping | "Make a backup" | 3.3 | – |
-| 14 | Advanced users: a pull request to `trip-db` | The trip owner, on GitHub | Outside the app; the same checks apply | 12.1 | – |
+| 14 | Maintainers: a pull request to `trip-db` | The app owner, who reviews and merges | Outside the app; the same checks apply | 12.1, 12.6 | – |
 | 15 | Give a trip to an AI chat or agent | Any AI the user chooses | Allowed. The AI's answer comes back as a new local trip (rows 3 and 4); the public trip itself never changes this way | 8.6 | – |
 
 **Within the phone**
@@ -342,8 +341,11 @@ Rules for trip files (rows 3, 9, and 13):
 - **A saved file** follows the format in section 10, so an AI tool or a JSON editor can work on it directly. The user chooses what to include: the trip only, or the trip together with their local sites. Before saving, the app shows the warning "This file holds the whole trip, including your own sites. Anyone who gets the file can read it." (section 14.2).
 - **A saved file never includes** the group's key, ID, write token, or manager token, even for a group trip.
 - **An added file is checked first** (section 10.2). A file with errors is not added, and the app lists what is wrong.
-- **A file whose `uid` is already in "My trips"**: the app asks "Replace your copy, keep both, or cancel?". "Keep both" adds it as a copy with a new `uid` (row 17).
-- **A trip added from a file is a local trip**: stored on that phone only, and separate from every other copy. It gets no updates, unless it is a trip from the trip list, recognized by its `uid`.
+- **Adding a trip the user already has.** The app knows a trip by its `uid`. When the user adds a trip that is already in "My trips", from the trip list or from a file:
+    - **Their copy was never changed** (section 3.3, protection 6): the new one replaces it, with no question.
+    - **Their copy was changed:** the app asks "You changed this trip. Replace your copy (your changes are lost), keep both (yours becomes My copy), or cancel?"
+    - **Keep both:** the new trip stays the public one, so a later version is recognized again. The user's copy becomes a trip of their own, with a new `uid`, a new `id` (such as `haifa-3-days-my-copy`), and "(my copy)" after its title.
+- **A trip from a file stays on this phone only.** It is separate from every other copy, and never changes by itself (goal 8).
 
 ## 4. Screen layout
 
@@ -357,7 +359,7 @@ What each part shows is described with the part itself: pins and legends in sect
 
 ### 4.1 Several trips: "My trips" and switching
 
-A phone can hold several trips (goal 5); the app shows one at a time. The app opens with the trip last used, wherever the user is. When the user taps "My location" and every site of the open trip is more than 75 km away, the map stays on the user, the trip stays open, and a note says so, with "Back to the trip" (GUI.md screen 14, flow 49). The app reads the position only on that tap, as always (section 13.8). "My trips", what each trip in it shows, and how it behaves (order, each trip's saved view, the same trip added twice, "Make a copy", removing) are in GUI.md, screen 2.
+A phone can hold several trips (goal 5); the app shows one at a time. The app opens with the trip last used, wherever the user is. When the user taps "My location" and every site of the open trip is more than 75 km away, the map stays on the user, the trip stays open, and a note says so, with "Back to the trip" (GUI.md screen 14, flow 46). The app reads the position only on that tap, as always (section 13.8). "My trips", what each trip in it shows, and how it behaves (order, each trip's saved view, the same trip added twice, "Make a copy", removing) are in GUI.md, screen 2.
 
 ### 4.2 Controls and what they do
 
@@ -435,7 +437,7 @@ Decision: users can also add legends and groups in the app, in the same way as t
 - A user can add a new group to one of the trip's legends, with a name and a color, for example "Famous buildings".
 - A user can add a new legend of their own, with its groups, for example "Who wants to go", with a group per person.
 - These are **local legends and groups**, like local sites (section 8.3). They stay on the user's phone and do not change the trip itself. The user can rename, recolor, or delete them.
-- They are included in "Save trip to phone" if the user chooses, and in update requests to the trip owner (section 8.5).
+- They are included in "Save trip to phone" if the user chooses.
 - In a group trip, they are shared with the other members like any other change. Each member decides whether to take a new legend or group (section 9).
 
 ### 5.4 Icon set (version 1.0: 31 icons, maximum 50)
@@ -591,7 +593,7 @@ What works without a connection:
 Offline regions:
 
 - The app owner keeps a catalog of **offline regions**, for example "Barcelona and surroundings". Each is one map file, built from OpenStreetMap data in the PMTiles format (one file holding the map of the region, with an index of where each part is stored, read directly by the app), and published next to the app.
-- A region is added when the app owner approves it. A user can ask for one from the app: "No offline map here yet – request it" reaches the app owner like an update request.
+- A region is added when the app owner approves it. A user can ask for one from the app: "No offline map here yet – request it" sends the app owner a message through the share menu.
 - Any trip can use a region that covers it, whether published, local, made on the phone, or received in a group.
 - OpenStreetMap data may be copied and used offline, with credit (section 14.1). The offline files do not use OpenStreetMap's tile servers, whose rules forbid bulk downloading.
 - GitHub Pages allows about 1 GB for the whole site, with files up to 100 MB each, so the catalog holds about 10 to 20 regions. If more are needed, region files can move to larger free storage later.
@@ -649,7 +651,7 @@ A user can start a trip from scratch, from anywhere: GPS is not needed, and the 
     - **Dates** (optional), shown as the subtitle.
     - **Starting legends** (optional, all suggested and editable): "Day", with one entry per day if a number of days was given ("Day 1", "Day 2", …; never dates, section 10), each with its own color; "Category", empty, with entries added as sites are added; or no legends at all.
 3. **Create.** The app makes a new trip with its own permanent `uid` (section 10), adds it to "My trips" as a local trip, and opens the map at the chosen place, with the hint "Long press on the map, or search, to add your first site".
-4. From there, the trip works like any other: add sites (section 8.2), add legend entries, share it with a group (section 9), download an offline area (section 7.4), and later "Request to add this trip" to the public trips (goal 9).
+4. From there, the trip works like any other: add sites (section 8.2), add legend entries, share it with a group (section 9), and download an offline area (section 7.4).
 
 ### 8.2 Add site
 
@@ -661,9 +663,8 @@ A user can start a trip from scratch, from anywhere: GPS is not needed, and the 
 
 - A site added in the app is stored on that phone only.
 - The map shows the shared sites and the user's local sites together.
-- The user can add, change, and remove any site on their phone, including the trip's own sites (goal 7). Changes stay on that phone only. A trip's own site that was changed or removed is marked, so that "Request to add my changes" can send it (section 8.5), and "Undo my change" restores the published version.
+- The user can add, change, and remove any site on their phone, including the trip's own sites (goal 7). Changes stay on that phone only. A trip's own site that was changed or removed is marked, and "Undo my change" restores the downloaded version.
 - Local sites survive closing the app and app updates.
-- **Local changes are kept when the trip is updated** (section 3.1). A local site that was approved into the trip is replaced by the published one, matched by its ID, so there are no duplicates. A local change to a site that the update also changed is shown as "changed on both sides", and the user picks which to keep.
 - Saving: local sites can be saved on the phone as a small JSON file, or together with the trip (section 3.4). This is the backup. Clearing the browser's data, or opening the app in another browser, removes local sites.
 
 ### 8.4 Search
@@ -715,74 +716,19 @@ If the place is not found, the user can still long press on the map or use the c
 - The words searched, and the area shown on the map, are sent to OpenStreetMap's search service. Nothing else is sent (section 14.2).
 - Searching the user's own trip sends nothing.
 
-### 8.5 Asking to add your changes or your trip to the public trips
+### 8.5 Public trips change only through maintainers
 
-Decided: for now, the app owner approves every change to a public trip and every new trip.
+The app sends nothing to the public trips (the owner's decision). A user's changes stay on the phone; there is no "Request to add my changes", no "Request to add this trip", and no "My requests". This keeps the app simple: no requests to send, track, or merge, and nothing for the app owner to answer from inside the app.
 
-There are two kinds of request:
-
-| Request | Button | What it carries |
-| --- | --- | --- |
-| **Update request** | "Request to add my changes", on a downloaded trip that has local changes (section 8.3) | The local changes: sites added, changed, or removed; legend entries added or removed; and notes on existing sites ("Report a problem with this site", for example "closed for renovation") |
-| **New trip request** | "Request to add this trip", on a local trip | The whole trip |
-
-**No requests from a group trip**. A trip that is, or has been, in a group cannot be sent in an update request or a new trip request, by any member: the two request buttons are not shown for it. What the group made together is never published, because the app cannot ask every member for approval (it keeps no member list). This also holds after a member leaves the group: the trip stays marked as a former group trip. To suggest a site to the public trip, a member downloads the public trip again from the trip list, as a separate trip, adds the site there, and sends the request from that copy.
-
-For the user:
-
-1. The user taps the button. The app runs the checker (section 10.2) and its privacy rules, and shows what it found, with the warning "This may become public" (section 14.2, "Before anything leaves the phone"). Errors and personal data must be removed first.
-2. The app removes what must never leave the phone: sites marked "Group only", and any group details. (Group trips cannot be sent at all; see above.)
-3. For a new trip request, the user chooses how to be named in the trip's `credits`, or "anonymous" (section 10).
-4. The app shows everything that will be sent. The user confirms.
-5. The phone's share menu opens with the request ready, addressed to the app's own email address for requests: a dedicated address for the app, not the app owner's personal email (section 13.5). The user can also choose WhatsApp or another app. A request too large for a link is sent as a small file.
-6. The user's local changes stay on the phone, marked "sent", until the app owner decides.
-
-#### 8.5.1 How a request finds the right trip
-
-Every trip carries a permanent identity, so a request always reaches the right trip and the right version, even if the trip was renamed or updated in the meantime.
-
-What the app remembers about each downloaded trip:
-
-| Item | Example | Used for |
-| --- | --- | --- |
-| The trip's `uid` (section 10) | `6f1c2a9e-…` | Recognizing the trip, wherever it came from |
-| The revision the user has | 7 | Knowing which version the user's changes are based on |
-| A fingerprint of that version | the first characters of its SHA-256 hash | Proving that the base version is exactly the published one, not an edited copy |
-
-An update request carries the trip's `uid`, the revision it was made on, that version's fingerprint, and the changes: new sites with their own new IDs, changed or removed sites by their existing IDs, and notes on existing sites. It carries no group details.
-
-What the app owner's app does with it:
-
-1. Finds the trip by its `uid`. A request for a trip that is not in the Trips repository is shown as "unknown trip" and cannot be approved.
-2. Checks the fingerprint. If it does not match the published revision, the app warns that the request was made on an edited copy.
-3. If the request was made on an older revision, the app compares site by site: a site the owner did not change since then is applied normally; a site both changed is marked "changed on both sides", and the owner picks one.
-4. On approval, the trip's revision goes up by one (section 11.2).
-
-A new trip request has a `uid` that the Trips repository does not have yet. The app owner's app checks that no published trip already uses it.
-
-#### What happens next
-
-The trip's owner decides whether to accept the request. Today that is the app owner, for every trip in `trip-db` (section 12.1). Once an accepted change is published, every user of the trip is offered the update the next time their app checks (section 3.1, "What happens on later visits").
-
-**Telling the user the result**. Without a server, the result is published in `trip-db`, and the app reads it:
-
-1. Each request gets a random request number when it is sent, for example `r-7f3a9c`. It reveals nothing about the user. The app keeps it on the phone, with the request.
-2. When the trip owner decides, the result is written to a small public file in `trip-db`, `requests.json`: the request number; accepted, partly accepted, or not accepted; the date; and optionally a short reason, such as "already in the trip" or "closed permanently". It never holds names, email addresses, or other personal data.
-3. The app checks `requests.json` whenever it checks for trip updates (section 3.1), and shows the result:
-
-| # | Result | The app shows | The local changes |
-| --- | --- | --- | --- |
-| 1 | Accepted | "Your changes to *Barcelona* were accepted. Update available." | Replaced by the published ones when the user updates, so there are no duplicates (section 8.3) |
-| 2 | Partly accepted | The same, and which sites were not accepted, with the reason | The accepted ones are replaced; the others stay local |
-| 3 | Not accepted | "Your changes to *Barcelona* were not accepted", with the reason | Stay on the phone, marked "not accepted". The user can keep them or undo them |
-| 4 | New trip accepted | "Your trip *Lisbon* is now in the trip list." | The local trip becomes the published one, matched by its `uid` |
-
-- **"My requests"**, under More, lists every request sent from this phone, with its status: waiting, accepted, partly accepted, or not accepted.
-- Since requests arrive by email, the trip owner can also reply directly, but the app does not depend on it.
+- **Only maintainers change public trips**: the people the app owner invites to the Trips repository, by pull request, with the automatic checks, and the app owner's review and merge (section 12.1; the maintainer app, section 12.6).
+- **A user with a trip or a fix to suggest** sends it to a maintainer outside the app, for example "Save trip to phone", then WhatsApp or e-mail. The maintainer decides, and adds it by pull request.
+- **A public trip is a starting point** (goal 8): once downloaded it is the user's own, and it is never updated by itself. For a newer version, the user downloads it again (section 3.1).
+- **A problem in a public trip**, such as a closed restaurant, is sent to the app owner with "Report this trip", a message through the share menu (section 13.5).
+- **What the group makes stays in the group** (section 9): the app has no way to send a group trip to the public trips, and a member should not send one to a maintainer without the group's agreement (section 15, question 2).
 
 ### 8.6 AI-aided trip generation
 
-**Not designed yet** (the owner's decision). Goal: any AI tool or chat can plan a trip for the app with the user, with no technical knowledge, and the trip opens in the app. The trip reaches the app the usual ways, "Add local trip" or "Paste trip" (section 3.1). Everything about it, the trip guide, the trip-author skill, and the example trips included, is designed here from scratch, then built in one step, near the end of the plan: release E, step 17 (section 13.3; open question 4).
+**Not designed yet** (the owner's decision). Goal: any AI tool or chat can plan a trip for the app with the user, with no technical knowledge, and the trip opens in the app. The trip reaches the app the usual ways, "Add local trip" or "Paste trip" (section 3.1). Everything about it, the trip guide, the trip-author skill, and the example trips included, is designed here from scratch, then built in one step, near the end of the plan: release E, step 15 (section 13.3; open question 4).
 
 The notes below are the earlier ideas, kept only as a temporary placeholder until the design is written. They are not a design, and nothing is built from them. The schema, the rule that positions come from OpenStreetMap, and the coordinates check are not part of it: they are in section 10.1.
 
@@ -892,8 +838,6 @@ The app finds the trip in what was pasted, checks it, adds its `uid`, and adds i
 
 The plain request works only if the AI can search the web and the search finds the toolkit. "Trip Map" is a common name, so until the app has a distinctive name (open question 1), the "Copy request for AI" line with the address is the reliable way.
 
-**Ask for a trip** (for users who do not use AI; not approved, open question 15, so it is not in `docs/GUI.md`): "Add trip" → **"Ask for a trip"**, a short form with the place, the dates, and interests. It is sent to the app owner like a new trip request (section 8.5), and the user is told when the trip is ready in the trip list. Users can also start a trip by hand (section 8.1).
-
 Checking what the AI made:
 
 - An AI can get locations, addresses, and opening hours wrong. Every site made by AI is marked "not yet verified" on its card.
@@ -928,7 +872,7 @@ A group trip is **one trip that a few people travelling together share on their 
 - **Users never see Firebase.** It is set up once by the app's maker (section 9.5). Group creators and members just tap Start, Invite, and Join: no accounts, no sign-in, no settings.
 - **No WhatsApp group is needed.** An invite link for someone who is not there in person can be sent any way, because it holds no key; the inviter approves each join (section 9.3).
 - **Membership is simply having the group key**. Only apps that hold the key can read the group's data. The app keeps **no member list, no member IDs, and no names**.
-- **What the group makes stays in the group**: for now, a group trip cannot update the public trips. It can never be sent in an update request or a new trip request, by any member, also after leaving the group (section 8.5). How a group could publish its trip later is an open question (section 15, question 2).
+- **What the group makes stays in the group**: the app has no way to send any trip to the public trips (section 8.5), also after leaving the group. How a group could offer its trip to a maintainer later is an open question (section 15, question 2).
 - **Simple for everyone:** joining is scanning a QR code on another member's phone, or opening an invite link, and tapping Join.
 - **A member's device can be a phone or a laptop**. To plan alone on a laptop and use the trip on the phone, start a group on the laptop and join it from the phone: a group of one person on two devices (section 4.3).
 
@@ -952,8 +896,8 @@ Not stored anywhere: members, member IDs, names, phone numbers, email addresses,
 The internal database:
 
 - It is the app's own storage on the phone, separate from trip files.
-- "Save trip to phone", update requests, new trip requests, and feedback never read the group key, the write token, or the group's ID from it.
-- A group trip is never included in a request (section 8.5).
+- "Save trip to phone" and feedback never read the group key, the write token, or the group's ID from it.
+- The app sends no trip to the public trips, so a group trip never reaches them through the app (section 8.5).
 
 ### 9.2 Starting a group trip
 
@@ -1086,7 +1030,7 @@ Merging rules:
 - **New sites added on a phone** get an ID from OpenStreetMap when found by search, so that two members adding the same place get the same ID, or otherwise an ID made from the name and a short random part (section 10).
 - **Only the server's clock counts**, so a phone whose clock is wrong cannot make an older change win.
 - A new or changed legend entry is offered to each member, who takes it or skips it. If a member skips it, its sites appear under that legend's "Other" chip.
-- **What is shared in the group stays in the group.** A group trip can never be sent in an update request or a new trip request (section 8.5). The "Group only" mark (`groupOnly`, section 10), for a site such as the group's apartment, stays as an extra safeguard: such a site is never sent in a request even from a trip that is not a group trip.
+- **What is shared in the group stays in the group.** The app sends no trip to the public trips (section 8.5). The "Group only" mark (`groupOnly`, section 10), for a site such as the group's apartment, stays as an extra safeguard: the checker refuses such a site in a public trip.
 
 #### What happens when several members change things
 
@@ -1123,7 +1067,7 @@ How it fits sections 14.2 and 14.3:
 
 - It only happens when the user taps it and confirms. It is never automatic and never repeated.
 - It is a single position at one moment, not live tracking.
-- The position is never stored in a trip file, in local changes, in "Save trip to phone", in update requests, or in feedback. A member who receives it can choose "Add as site".
+- The position is never stored in a trip file, in local changes, in "Save trip to phone", or in feedback. A member who receives it can choose "Add as site".
 - The real risk is sharing from a private place, such as home: the group sees where it is. The confirmation screen shows the spot before sending, with the warning in section 14.2 ("Before anything leaves the phone"), and notices when the position is near a "Group only" site such as the apartment.
 
 ### 9.5 How group trips work with Firebase
@@ -1221,7 +1165,7 @@ Most tests run against Firebase's free emulator on a laptop, without touching th
 
 ### 9.6 Leaving, a new phone, and after the trip
 
-- **Leaving:** a member taps "Leave group". The group, its key, and its ID are removed from that phone; the trip stays as a local trip, marked as a former group trip, so it still cannot be sent in a request (section 8.5).
+- **Leaving:** a member taps "Leave group". The group, its key, and its ID are removed from that phone; the trip stays as a local trip, marked as a former group trip (section 8.5).
 - **"Renew the group key"** (section 14.3, threat row 5; release C, step 13). Leaving relies on the person's own phone, so someone who left, kept an old backup, or lost an unlocked phone may still hold the key, and could go on reading the trip and every shared location without anyone noticing. The manager taps "Renew the group key" after someone leaves or a phone is lost. Each member's app that is still in the group answers with a one-time public key; the manager's app makes a new key, write token, and ID, locks the new key separately for each of those apps, sends it through Firebase, and re-locks the trip under the new ID. The old ID and its data are deleted, and the old key opens nothing new. A member whose app was not open gets a fresh invite.
 - **A new phone:** the member gets a fresh invite from any member; the app reads the trip from Firebase.
 - **After the trip:** the group's manager taps **"Delete the group"** and confirms, with the warning "This removes the group and all its content for everyone. Each member keeps the trip on their own phone." The app deletes the group's sites, locations, and pending invites from Firebase. The other members' apps notice and show "The group was deleted by its manager. Your copy of the trip is kept."; the trip stays on each phone as a local trip, marked as a former group trip.
@@ -1256,7 +1200,7 @@ Earlier decisions, and how they changed:
 13. ~~WhatsApp group~~: replaced. No WhatsApp group is needed. Invite links can be sent any way; "Share my location" goes only through Firebase.
 14. ~~What a change carries~~: decided, one locked site at a time, merged by each site's ID and last-changed time.
 15. ~~One way of sharing~~: decided, Firebase only. The two-stage plan (WhatsApp first, then a hybrid) and the shared Google Sheet were discarded.
-16. ~~Requests from a group trip~~: decided, none. A trip that is or has been in a group cannot be sent in an update request or a new trip request, by any member (section 8.5).
+16. ~~Requests from a group trip~~: decided, none: the app sends no trip to the public trips at all (section 8.5).
 17. ~~Starting a group~~: decided, always with a trip, chosen or brought in as the first step, and checked.
 
 ## 10. Trip file format
@@ -1334,8 +1278,8 @@ For format 3.0, the schema enforces rules 4, 5, and 6, and that every site, lege
 Rules:
 
 - `formatVersion`, `iconSetVersion`, and `revision` follow section 11. The format is **3.0** (plan PR 6); its exact rules, kept forever, are the schema `schema/trip-3.0.json`, and the app's types are in `src/format/trip.ts`.
-- `uid` is the trip's permanent identity: a random code (a UUID) made once, when the trip is first created, and never changed, even when the trip is renamed, moved, or published (section 8.5.1). Two trips never share a `uid`.
-- `id` values are unique, lowercase, with no spaces. The trip's own `id` is a readable short name; it is not used to recognize the trip, because two people can choose the same name.
+- `uid` is the trip's permanent identity: a random code (a UUID) made once, when the trip is first created, and never changed, even when the trip is renamed, moved, or published. Two trips never share a `uid`; in the Trips repository the maintainer's tool makes it, and the check refuses one already published or one that changed (section 12.1).
+- `id` values are unique, lowercase, with no spaces. The trip's own `id` is a readable short name; it is not used to recognize the trip, because two people can choose the same name, and two public trips in different folders may share it (section 12.1).
 - `icon` must be an icon ID from the icon set version named in `iconSetVersion` (section 5.4).
 - A legend is a list of **entries** ("Day 1", "Architecture"); each entry has a `color` and the IDs of its sites. Sites have no color of their own.
 - Every site listed in a legend entry must exist in `sites`.
@@ -1350,9 +1294,9 @@ Rules:
 - **Copyright, license, and credits**. They are kept inside the trip file, because a JSON file cannot carry a comment line like the notice at the top of a code file (section 14.1).
     - `copyright` is the notice exactly as it is shown, for example `"© 2026 The Trip Map authors"`. For trips in the Trips repository today it is always "The Trip Map authors".
     - `license` is the license's standard short code (SPDX). Today it is always `"CC-BY-4.0"`. A trip built mostly from OpenStreetMap data may need `"ODbL-1.0"` (section 14.1).
-    - `credits` lists who made the trip, including people whose update requests were approved, if they chose to be named. Anyone can stay anonymous.
+    - `credits` lists who made the trip, including people whose suggestions a maintainer added, if they chose to be named. Anyone can stay anonymous.
     - All three are optional in a local trip. The checker refuses a trip for the Trips repository without `copyright` and `license`.
-    - "Request to add this trip" fills them in; the user chooses how to be named, or "anonymous". An AI agent that writes a trip fills them in too (section 8.6).
+    - A maintainer fills them in for a public trip, with each person named as they chose, or "anonymous". An AI agent that writes a trip fills them in too (section 8.6).
     - The app shows them on the trip's info screen.
 - `verified` is optional. `false` marks a site whose details were made by AI and not yet checked; the card shows "not yet verified" (section 8.6). Left out, the site counts as checked.
 - `source` is optional. `"osm"` marks a site whose details came from OpenStreetMap; the card shows the OpenStreetMap credit (sections 8.4, 14.1).
@@ -1360,7 +1304,7 @@ Rules:
 - **Fields for group trips** (section 9.4). All are optional, and none of them names a person:
     - `changed` on a site: when the site was last added or changed, in UTC, for example `"2026-12-11T14:05:00Z"`. Used to keep the newest version when copies are merged.
     - A **removed site** is simply gone from `sites`: in a group trip, the group's server handles removals (section 9.4), and a file never keeps notes of what was removed.
-    - `groupOnly: true` on a site: seen only by the group, such as the apartment. It is never included in an update request or a new trip request (section 8.5), and the checker refuses it in a trip for the Trips repository.
+    - `groupOnly: true` on a site: seen only by the group, such as the apartment. The checker refuses it in a trip for the Trips repository.
     - `offlineArea` on the trip: the group's offline area, as a rectangle, `{ "south": 41.37, "west": 2.14, "north": 41.42, "east": 2.20 }` (section 7.4).
     - **Site IDs for sites added on a phone or by an AI agent**: a site found through OpenStreetMap's search gets an ID built from its OpenStreetMap number, for example `osm-n123456789`, so that two members who add the same place get the same ID and a merge keeps one site. Any other new site gets an ID made from its name and a short random part, for example `cafe-jansen-7k2m`, so that two different places with the same name never share an ID. An AI agent uses the OpenStreetMap number when it knows it.
 
@@ -1372,7 +1316,7 @@ A trip file can be written outside the app, by a person or an AI tool. What help
 - **The icon set** as a file, with each icon's ID, name, and the version it was added in (section 5.4).
 - **An entry point for AI coding tools** in each repository, stating what the repository is, where things are, and the working rules: changes arrive only as change requests, the checks must pass, and only the owner merges and publishes (sections 12.2, 12.3).
 - **A description of how the app is built,** for anyone changing it. This document says what the app does. That one says how.
-- **Positions looked up, never from memory.** An agent never writes a site's latitude and longitude from memory: it looks each one up in OpenStreetMap, writes it with 5 decimals (about one meter), and lists for the owner the sites it could not confirm, to be checked on the ground. `tools/check-coordinates.ts` looks up every site of a trip in OpenStreetMap's search service, at most one request a second as its rules ask (section 8.4), and reports each site more than about 40 meters from what it finds, or not found at all; the skill tells the agent to run it together with the checker. The tool identifies itself to the service, keeps the answers it already got so a place is not asked twice, and runs only when an agent or a person starts it, never in the checks on GitHub. A trip whose positions come from OpenStreetMap carries its credit, "© OpenStreetMap contributors", in `credits` (section 10); when a trip is built mostly from OpenStreetMap's data, its `license` is settled by section 14.1. Built in plan PR 9. Reason: the AI-written Haifa test trip had sites 100 to 200 meters off, written from memory, and the checker sees only a position's form, not whether it is true (section 10.2, rule I4).
+- **Positions looked up, never from memory.** An agent never writes a site's latitude and longitude from memory: it looks each one up in OpenStreetMap, writes it with at least 5 decimals (about 1 m, so a pin shows no drift on the map; more are fine; the owner's decision), and lists for the owner the sites it could not confirm, to be checked on the ground. Two kinds of site are found differently (the owner's decision): a **lasting place** (a museum, a landmark, a church, a monument, a station, a park) is found by its name and kind, and its position may also come from Wikidata, whose data is free of conditions (CC0), when it has at least 5 decimals and lies within 50 meters of the same place in OpenStreetMap; for a large place, an entrance is taken, so navigation leads to a door. A **changing place** (a restaurant, a bar, a café, a shop, a club) opens, closes, and moves, and is often missing from OpenStreetMap: it is found only in OpenStreetMap, by its name or its street address, and left out when neither gives the place itself. `tools/check-coordinates.ts` looks up every site of a trip in OpenStreetMap's search service, at most one request a second as its rules ask (section 8.4), by its name in the trip's city; when that is not found or too far and the site has an address, by its address too, taking only the exact building, with its house number, never a street alone (the owner's decision); it reports each site more than 50 meters from what it finds (the owner's decision), not found at all, or written with fewer than 5 decimals; the skill tells the agent to run it together with the checker. The tool identifies itself to the service, keeps the answers it already got so a place is not asked twice, and runs when an agent or a person starts it, and in `trip-db`'s check on a pull request, only for the trips the pull request adds or changes, as notes for the owner that never fail the check (section 12.1). A trip whose positions come from OpenStreetMap carries its credit, "© OpenStreetMap contributors", in `credits` (section 10); when a trip is built mostly from OpenStreetMap's data, its `license` is settled by section 14.1. Reason: the AI-written Haifa test trip had sites 100 to 200 meters off, written from memory, and the checker sees only a position's form, not whether it is true (section 10.2, rule I4). Built in plan PR 31.
 
 ### 10.2 Checking a trip file
 
@@ -1408,7 +1352,7 @@ Some levels depend on what the trip is for: "public" is a trip for the Trips rep
 | --- | --- | --- |
 | `own` | A trip kept on this phone only ("Add local trip", "Paste trip", a trip from the trip list) | — |
 | `group` | A group trip, and every change to it that another member sends (release C) | The privacy rules except P6 (a group trip may keep group-only sites, such as the apartment) |
-| `public` | A trip for the Trips repository: checked on GitHub when it is published or a change to it is approved; on the phone, the privacy rules run before a request to publish it is sent (release D) | I10, I11, the privacy rules |
+| `public` | A trip for the Trips repository: checked on GitHub, on every pull request and when it is published (section 12.1) | I10, I11, the privacy rules |
 
 The user's own trip stays on the phone, so the privacy rules never run for `own`. In the code the context is `CheckContext` in `src/format/check-trip.ts`. The messages name the site or entry and say how to fix it.
 
@@ -1443,7 +1387,7 @@ Principle: no trip that others see holds private information. Private informatio
 - **the dates of a trip:** when someone travels tells others when their home is empty. The format has no dates of travel (section 10);
 - links that carry personal tokens, such as a link to a personal booking page.
 
-**When they run.** Only for `group` and `public` trips, never for the user's own trip, which stays on the phone. On the phone, before a trip is shared with the group (release C) and before a request to the public trip list is sent (release D), together with the review of section 14.2. On GitHub, `trip-db`'s automatic check and `tools/trip-index.ts` (plan PR 31) run them for every public trip, so a request sent outside the app, or from an older version, is stopped too; GitHub runs P3 to P7 only, because the user's phone, e-mail, and names list never leave the phone.
+**When they run.** Only for `group` and `public` trips, never for the user's own trip, which stays on the phone. On the phone, before a trip is shared with the group (release C), together with the review of section 14.2. On GitHub, `trip-db`'s check on a pull request (`tools/trip-db-tools.ts`, plan PR 31) runs them, once they are built, for the trips the pull request adds or changes; GitHub runs P3 to P7 only, because the user's phone, e-mail, and names list never leave the phone.
 
 The privacy and security rules read **every text in the file**, in every field, including fields the format does not know (from the security review of plan PR 6). Unknown fields stay allowed, so a trip in a newer format (3.1) still opens (section 11.1, rule I12), but nothing hides in them: `"doorCode": "4321"` is asked about like a door code written in a description.
 
@@ -1483,7 +1427,7 @@ The checker is one file, `src/format/check-trip.ts`, with a few helper files nex
 - **When it stops early.** A file that is not JSON, is in a format version the app cannot read, is nested deeper than 12 levels, or holds a list longer than 500 items, is never a trip: it gets that one problem, and nothing else is checked. The list's limit is read from the schema by the build, and checked before the schema runs, so the schema never walks a list far over its limit.
 - **On the phone, in a background thread** (built in plan PR 28). The checker runs in a Web Worker, a second thread of the app given by the phone's browser, so the screen never freezes while it works; the screen shows "Checking the trip…". If no answer comes within **10 seconds**, the app ends the worker, adds nothing, and says: "This file could not be checked: it may be broken. Try another file." The slowest honest trip takes about a tenth of a second on a phone, so 10 seconds stops only a broken or crafted file. It covers every check on the phone: "Add local trip", "Paste trip", the kept trip checked again when the app opens, and later downloads and group changes. In Node (the tests, `trip-db`'s check) the checker runs directly. The security policy already allows a worker from the app's own site.
 - **One source for the format.** The format's version is written only once, as `FORMAT_VERSION` in `src/format/trip.ts`. The build picks the schema file by that version, and reads from the same schema the list of known fields for rule I12, so the two never drift apart.
-- **What comes later.** The privacy rules (P1 to P7) are a draft, not built: postponed until navigation works, then rethought and built in release C, step 11 (plan PR 8), before sharing (release C) and requests (release D), with the user's phone and e-mail from the review of section 14.2. The app's "Add local trip" and "Download a trip", which use the checker, came in plan PR 28.
+- **What comes later.** The privacy rules (P1 to P7) are a draft, not built: postponed until navigation works, then rethought and built in release C, step 11 (plan PR 8), before sharing (release C), with the user's phone and e-mail from the review of section 14.2. The app's "Add local trip" and "Download a trip", which use the checker, came in plan PR 28.
 
 Where the check runs (no server is needed, and no trip file is ever uploaded or stored):
 
@@ -1619,29 +1563,70 @@ The checking tool (section 10.2) checks a trip's icons against the icon set vers
 
 ### 12.1 Repositories
 
-Decision: two public repositories and one private test repository in the `projects-rs` organization on GitHub. Locked maps and the separate Public maps repository were dropped (section 9).
+Decision: three repositories in the `projects-rs` organization on GitHub: the App repository, public; `trip-db`, private, with its trips published for everyone; and a private test repository. Locked maps and the separate Public maps repository were dropped (section 9).
 
 | # | Repository | Name | Contains | Who approves changes |
 | --- | --- | --- | --- | --- |
 | 1 | App | `trip-map` | The app, the icon set, the checker page, the AI toolkit (section 8.6), this document | The app owner only |
-| 2 | Trips | `trip-db` | All public trips, one file per trip, and the registry for the trip list (below). Content under CC BY 4.0 (section 14.1). | The app owner only |
+| 2 | Trips | `trip-db`, **private**, its trips published | All public trips, one file per trip, and the trip list the app reads, written from them each time `trip-db` is published (below). Content under CC BY 4.0 (section 14.1). | The app owner only |
 | 3 | Test | `trip-map-test`, **private**, never published | Test trips and test data for the automated tests | The app owner; Claude |
 
-- All three use the same settings: squash merging and merge commits both allowed, so that the merger can keep a large pull request's separate commits (section 13.6), and a ruleset on the main branch that requires a pull request and lets only the app owner merge (section 12.5). `trip-db` is also left out of GitHub's long-term archive ("Preserve this repository" off), so that a trip removed for privacy reasons is not kept in an archived copy (section 14.2).
-- The app owner's access key, used by the app owner's app to open pull requests with approved trips, is limited to `trip-db`. It gives no access to the app.
+- **Settings.** All three use the same settings:
+    - Both squash merging and merge commits are allowed, so whoever merges can keep a large pull request's separate commits (section 13.6).
+    - A rule on the main branch requires a pull request and lets only the app owner merge (section 12.5).
+    - `trip-db` is left out of GitHub's long-term archive ("Preserve this repository" off), so a trip removed for privacy is not kept in an archived copy (section 14.2).
 - Claude's GitHub app is installed on these three repositories only.
-- **Only the App repository and `trip-db` are published**. A browser keeps data per website, and every repository published by an organization shares its website (`projects-rs.github.io`), so:
-    - Nothing else in `projects-rs` turns on GitHub Pages; the test repository is private and never published (section 13.2).
-    - **`trip-db` checks every link** before publishing and every week (section 14.3.2, layers 1 and 2). The keys for the harmful-site services are GitHub secrets set by the app owner.
-    - **`trip-db` holds only trip files**, as it was designed: its automatic check accepts only `.json` files in `trips/`, the registry, and `requests.json`, and refuses any other file.
+- **`trip-db` is private** (the owner's decision). Only the app owner and the people the owner invites can see it and propose trips, so a stranger's pull request never reaches its check. Its trips and trip list stay public on its website (GitHub Pages; the organization's paid GitHub Team plan allows this for a private repository), so anyone can still download any trip. Other people add trips only as maintainers, invited by the owner (section 12.6).
+- **Only the App repository and `trip-db` are published.** A browser keeps data per website, and every repository an organization publishes shares one website (`projects-rs.github.io`). So:
+    - Nothing else in `projects-rs` turns on GitHub Pages. The test repository is private and never published (section 13.2).
+    - **`trip-db` will check every link** before publishing and every week, from release E (section 14.3.2, layers 1 and 2). The keys for the harmful-site services are GitHub secrets set by the app owner.
+    - **`trip-db` holds only trips.** Its check refuses any file other than trip files (`.json`) in `trips/`, its `README.md`, and its two workflows (the programs GitHub runs to check and to publish). A pull request that changes a workflow checks every trip, and both workflows must use the same version of the tools. Only the trips and the trip list go on the website.
 
 How `trip-db` is organized:
 
-- Each trip is stored as one file named by its `id`, a short readable name, in folders for its continent, its country, and its city, each by its full English name, never a code: `trips/asia/israel/haifa/haifa-3-days.json`, `trips/europe/spain/barcelona/barcelona.json`, `trips/america/united-states/…`. A short code such as `il` can mislead a reader; a full name cannot (the owner's decision). The names are never typed freely, since one country can have several names (Turkey and Türkiye, Czech Republic and Czechia): the continent and country folders come from one fixed list, keyed by the trip's `place.country` code, with ISO 3166's English short name in lowercase, words joined by `-` (`IL` → `israel`, `US` → `united-states`); the city folder is the trip's `place.city` written the same way. Inside the trip file, `place.country` stays the ISO 3166 code (section 10). Test trips are in `trips/test-trips/`. An `id` is unique across all folders. The `id` never changes, even if the trip's title does, so the file keeps its name and its history. The `uid` inside the file stays the trip's permanent identity for the app (section 3.1).
-- **A file with the same name as an existing one is accepted only as an update to that trip:** its `uid` must be the same as the existing file's, and its revision must go up by one. A new trip whose name is already taken is refused, and the contributor chooses another name.
-- The registry, `registry.json` at the top of `trip-db`, lists each trip's `id`, `uid`, title, country, city, its file's path, and when it was created and last changed (never dates of travel, section 10). The trip list in the app is built from it (section 3.1). It grows in three stages: written by hand with the test trips (plan PR 28); printed by `tools/trip-index.ts`, which checks every trip as public and that its folders match its country and city, then saved and committed by the owner (plan PR 31); and later updated by the automatic checks on every merge.
-- `requests.json` lists the result of each request by its random request number: accepted, partly accepted, or not accepted, the date, and an optional short reason. No personal data (section 8.5).
-- The repository is published with GitHub Pages at `https://projects-rs.github.io/trip-db/`, where the app downloads trips from.
+- **Folders by place.** Each trip is one file, in a folder for its region and a folder for its country, for example `trips/asia/israel/haifa-3-days.json` or `trips/europe/spain/barcelona-6-days.json`. There is no city folder, because a trip may cover an area rather than one city; the city is written inside the trip (the owner's decision).
+- **Country names from one list** (the owner's decisions):
+    - Folders use the country's full English name, never a short code such as `il`, which is easy to misread.
+    - One country can have several names, such as Turkey and Türkiye, so names are never typed by hand. They come from one fixed list, `tools/countries.ts`, copied from the United Nations' list of world regions.
+    - The list gives each country its English name and one of five regions: Africa, Americas, Asia, Europe, Oceania. Antarctica, in none of them, is a region of its own.
+    - A folder name is that name in lowercase, without accents, with every other sign turned into a dash: `asia/israel`, `americas/united-states-of-america`, `asia/turkiye`.
+    - Taiwan (Asia) and Kosovo (Europe, as `XK`, the code in common use, since ISO has none) are missing from the UN's list, so they are added by hand. Any other missing country is added by hand with its first trip.
+    - Inside the trip file, the country stays its two-letter code, such as `IL` (section 10).
+- **One country per trip** (the owner's decision). A journey across several countries is split into one trip per country. A territory with its own code in the UN's list, such as Puerto Rico (`PR`), Hong Kong (`HK`), or Greenland (`GL`), uses that code, so its trips have their own folder.
+- **English, for now.** A public trip's text is written in English (the owner's decision; section 15, question 16).
+- **File names.** A trip's file is named by its `id`, a short readable name such as `haifa-3-days`. The `id` never changes, even when the title does, so the file keeps its name and its history. Two trips in different folders may share an `id` (the owner's decision); in one folder two files cannot share a name anyway.
+- **The `uid` identifies a trip.** It is a long random number inside the file that never changes; the app recognizes a trip by it (section 3.1). A changed trip keeps its `uid`, and the check confirms it against the published trip list (the owner's decision). Its revision goes up by one, which the owner checks at review.
+- **Test trips** are in `trips/test-trips/`. They appear in the app's trip list under "Test trips", at least until there are real trips (the owner's decision). Trips broken on purpose are not kept in `trip-db`: they test the checker, so they are in its unit tests (`tests/check-trip.node.spec.ts`), each expecting exactly the problem of its rule (the owner's decision). To try one on the phone, paste its text with "Paste trip".
+- **The trip list** (`registry.json`) is the file the app reads to show its list of public trips. For each trip it holds the title, region, country (name and code), city, the file's location, its `id` and `uid`, and when it was created and last changed, never the dates of a journey (section 10). A test trip's region is "Test trips" (section 3.1). Nobody edits this list. It replaces the list kept by hand since plan PR 28. Each time `trip-db` is published after a merge, `tools/trip-db-tools.ts` (plan PR 31) updates it in three steps (the owner's decision):
+    1. It takes the list now on the website.
+    2. It reads only the trips the merge added or changed, and adds or replaces their lines.
+    3. It removes the line of a trip whose file is gone, deleted or moved.
+
+  The other trips are not read again. The list is built from all the trips only when there is no list yet (the first publish), when publishing is started by hand, when a workflow changed (it may bring a newer version of the tools), or when the list on the website cannot be read. So no trip is ever missing, and publishing never stops.
+- **Publishing does not check the trips again** (the owner's decision). Every trip was already checked and approved in its pull request, and that is enough. So publishing reads each trip as it is, only to write its line in the list. A badly named file cannot be merged, because the check on its pull request fails, as long as that check is required (the owner's setting).
+- **The check on every pull request.** Before the owner can merge new or changed trips, a check runs. It reads and judges only the trips the pull request adds or changes; the others were checked when they were merged (the owner's decision). It checks:
+    - the app's own rules for public trips (the privacy rules join once they are built);
+    - that each trip is in the right folder and has the right file name;
+    - that each trip has a `uid`, that no other trip uses it, and that a changed trip keeps its `uid` (the owner's decisions). For the other trips it reads their `uid`s from the trip list on `trip-db`'s website; before the first publish there is none, so only the pull request's trips are compared with each other.
+
+  Any of these problems stops the merge. The check also shows, without ever stopping the merge:
+    - each site whose position differs from OpenStreetMap (`tools/check-coordinates.ts`);
+    - the checker's notes (level Note, such as a misspelled field), apart from the problems (the owner's decision);
+    - the trip list as it will look after the merge.
+- **Which version of the tools.** The check uses `trip-map`'s tools at one fixed version, named by its full commit ID, never by a branch, which could change under it. Moving to a newer version takes a `trip-db` pull request, which checks every trip again, so a new rule is tried on all of them first.
+- **Safety of the check.**
+    - The check can only read. Only the publish job, after a merge, can publish, so only it can change the website and its trip list.
+    - The trip list it downloads is treated as outside data: read with a size limit, and each entry's shape checked.
+    - It keeps OpenStreetMap's answers between runs, so a place is not asked twice.
+    - It refuses a pull request that holds a link anywhere in `trip-db`, so a link cannot bring a file from GitHub's machine onto the site (security review of plan PR 31).
+    - A file name is checked through the trip's `id`, whose form the checker fixes: lowercase letters and digits joined by single hyphens. The folders are built by the skill `updating-trips` from the country list (the owner's decision).
+- **Maintainers use the skill** (the owner's decisions). A maintainer (glossary) adds or changes a trip with an AI agent following the skill `updating-trips`. The agent:
+    1. checks the trip's place: its city is in its country (found in OpenStreetMap), its time zone belongs to that country, a site far from the city is a note for the owner, and a disputed place is the owner's to decide;
+    2. puts the file in its folder, creating the folder if needed;
+    3. runs the same checks as the pull request, which then runs them again.
+
+  Tools that do the place checks and the placing the same way every time come with the maintainer app, in release E (section 12.6).
+- The trips are published with GitHub Pages at `https://projects-rs.github.io/trip-db/`, where the app downloads them from.
 
 ### 12.2 Who can change the app
 
@@ -1654,7 +1639,7 @@ Decision: the app has a single owner, who alone publishes a new version and cont
 | --- | --- | --- |
 | Owner | The app's owner | Approve and merge changes, publish a new version, choose the approved members |
 | Approved member | People the owner lists in `CODEOWNERS`, per repository | Review, approve and merge changes. Cannot publish or change settings |
-| Anyone else | Any person, including advanced users and trip contributors | Propose a change as a change request. Cannot merge. |
+| Anyone else | Any person, including advanced users and trip maintainers | Propose a change as a change request: to the app, anyone; to `trip-db`, only people the owner invites (section 12.1). Cannot merge. |
 | AI agent (Claude) | Works for the owner | Prepares a change and opens a change request. Does not merge (section 12.4). |
 
 Rules for the app's repository:
@@ -1672,10 +1657,10 @@ Access is controlled in two places: GitHub's own settings on each repository, an
 
 | Who | App repository | Trips repository (`trip-db`) |
 | --- | --- | --- |
-| App owner | Approve, merge, publish | Merges: approves update requests and new trip requests (section 8.5), and hides or removes a trip that breaks the rules |
-| Approved member (listed in `CODEOWNERS`) | Approve and merge; cannot publish | Approve and merge update requests and new trip requests |
-| Contributor (advanced user) | Propose (pull request) | Propose (pull request); the automatic checks must pass |
-| Simple user | Report a problem from the app | Download trips; send update requests and new trip requests from the app (section 8.5); "Report this trip" |
+| App owner | Approve, merge, publish | Merges maintainers' pull requests, and hides or removes a trip that breaks the rules |
+| Approved member (listed in `CODEOWNERS`) | Approve and merge; cannot publish | Approve and merge maintainers' pull requests |
+| Maintainer (advanced user) | Propose (pull request) | Propose (pull request), once the owner invites them; the automatic checks must pass |
+| Simple user | Report a problem from the app | Download trips; "Report this trip" (section 8.5) |
 | Claude | Prepare changes and propose (pull request). Review. | Run the checks, prepare example trips, and propose |
 
 Settings on GitHub:
@@ -1686,7 +1671,7 @@ Settings on GitHub:
     - Others may get Write access: they push their own branches and open pull requests, but nothing is merged without the approval of the app owner or an approved member.
     - **The app owner's own pull requests**, including Claude's, which GitHub shows under the app owner's account because Claude works through the app owner's GitHub connection: GitHub does not let anyone approve their own pull request, so the app owner is on the ruleset's bypass list, "For pull requests only", and merges them with "bypass rules" after reviewing them the same way.
 - **Test repository:** private; deletions and force-pushes are blocked. Nothing in it is ever published. Like the other two, it has a `CODEOWNERS` file and the same `Protect-main` approval rules, so its changes are approved by the owner or an approved member.
-- **Trips repository:** the same approval rules. Contributors send pull requests from their own copy. The automatic checks must pass: the trip checker, the personal-data check, an unchanged `uid`, and a revision that goes up by one. The owner then reviews and merges every pull request; nothing is merged automatically.
+- **Trips repository:** private (section 12.1), with the same approval rules. Only the people the owner invites send pull requests. The automatic checks must pass: the trip checker today; the personal-data check once it is built (section 10.2); and a `uid` for every trip, which a changed trip keeps (section 12.1); the owner checks that the revision goes up by one. The owner then reviews and merges every pull request; nothing is merged automatically.
 - **Access keys and tokens** are limited to the one repository they are for, and to the permissions they need.
 - **The owner's GitHub account** uses two-step sign-in, with recovery codes kept safe.
 
@@ -1710,9 +1695,19 @@ The setup steps, with every setting and its reason, are in the separate "Trip Ma
 | App repository | `projects-rs/trip-map`, public, MIT. Ruleset `Protect main` (section 12.3). Squash merging and merge commits allowed (Settings → General → Pull Requests → "Allow merge commits"). Published at `https://projects-rs.github.io/trip-map/`. Set by the owner: Settings → Pages → Source: "GitHub Actions"; Settings → Environments → `github-pages` → "Deployment branches": `main` only, and no "Required reviewers" (publishing follows the merge); ruleset `Protect-main` → "Require status checks to pass": "Type check, build, and phone tests" (section 13.7). |
 | Test repository | `projects-rs/trip-map-test`. Ruleset `Protect test`. **To change**: made private, and GitHub Pages turned off for it, so the test address is no longer published. |
 | Claude | Claude GitHub App on `projects-rs`, only the selected repositories (`trip-map`, `trip-map-test`, and `trip-db`). Claude never gets access to the Firebase project. |
-| Trips repository | `projects-rs/trip-db`, public, CC BY 4.0 (section 12.1): created by the owner with the same settings as `trip-map`, "Preserve this repository" off, and added to the Claude GitHub App. |
+| Trips repository | `projects-rs/trip-db`, private, its trips published for everyone, CC BY 4.0 (section 12.1): created by the owner with the same settings as `trip-map`, "Preserve this repository" off, and added to the Claude GitHub App. |
 | Not yet created | The app's Firebase project, for group trips (build step 11): with the app's own Google account, two-step sign-in, on the free plan; the steps are in section 9.5, "One-time setup by the app owner". |
 | Optional later | "Require signed commits" on `trip-map`, kept only if squash merging still works with it. "Require status checks" once the Check workflow exists (build step 2). |
+
+### 12.6 The maintainer app (to be designed in release E)
+
+Maintainers are the people the owner invites to the private `trip-db` (section 12.1); they add and change public trips, and only through a pull request the owner merges. The maintainer app is their tool for it. It is not designed yet: its design is written in release E, with AI-aided trip generation (section 13.3, step 15; section 15, question 17). What it must do is known:
+
+1. **Check a trip** before its pull request: the app's checker, its place (its city in its country, its time zone), and its positions against OpenStreetMap (`tools/check-coordinates.ts`).
+2. **Give a new trip its `uid`**, a random code from the computer's secure random source, never typed by a person; a changed trip keeps its `uid`.
+3. **Put the file in its folder**, named by its `id` (section 12.1).
+
+Until then, test trips are made as today: an AI agent following the skill `updating-trips`, and the two existing checks (`tools/check-coordinates.ts`, `tools/trip-db-tools.ts`).
 
 ## 13. Implementation plan
 
@@ -1771,9 +1766,9 @@ Enough to use on the trip: the Barcelona trip added from a trip file saved on th
 | Step | Build | Try on the phone | Pull requests |
 | --- | --- | --- | --- |
 | 0. Setup | • A GitHub account with two-step sign-in, the organization, and the App and test repositories (section 12.5)<br>• The Trips repository, `trip-db` (section 12.1)<br>• Before step 1: the test repository made private, and its GitHub Pages turned off (section 12.5)<br>• Claude connected to the App and test repositories, and to `trip-db`<br>• The notices file (section 14.1), added with the first code | • The test repository is private and not published | — (done) |
-| 0b. Test trips | • Two test trips in `trip-db`, made before any app code, so that every step is tried on the same known trips:<br>&nbsp;&nbsp;– `trips/test-trips/haifa-3-days.json`: 3 days, 28 sites; legends Day and Kind (Museums, Nature, Fun, Restaurants, Transportation)<br>&nbsp;&nbsp;– `trips/test-trips/caesarea-2-days.json`: 2 days, 8 sites; legends Day and Kind (Historical, Natural, Sports, Industrial)<br>• Places the app owner visits, so walks and opening hours can be tried for real<br>• They include split pins, overlapping pins, and sites with no Day<br>• All sites are marked "not yet verified" until checked on the ground<br>• The automated tests use copies kept in the test repository (section 13.4) | • Each step from step 1 on is tried with both trips on the phone | — (done) |
+| 0b. Test trips | • Two test trips in `trip-db`, made before any app code, so that every step is tried on the same known trips:<br>&nbsp;&nbsp;– `trips/test-trips/haifa-3-days.json`: 3 days, 28 sites; legends Day and Kind (Museums, Nature, Fun, Restaurants, Transportation)<br>&nbsp;&nbsp;– `trips/test-trips/caesarea-2-days.json`: 2 days, 8 sites; legends Day and Kind (Historical, Natural, Sports, Industrial)<br>• Places the app owner visits, so walks and opening hours can be tried for real<br>• They include split pins, overlapping pins, and sites with no Day<br>• All sites are marked "not yet verified" until checked on the ground<br>• The automated tests use copies kept in the test repository (section 13.4)<br>• Trips broken on purpose are not in `trip-db`: they are in the checker's unit tests, and are tried on the phone by pasting their text (section 12.1) | • Each step from step 1 on is tried with both trips on the phone | — (done) |
 | 1. App, map, and updates | • A full-screen map with street names<br>• "My location"<br>• The app's icon and name for the home screen<br>• The browser security policy (section 14.3), from the start, so that every later step reaches the phones safely<br>• App updates: moved to part A3 (note 1) | • The map loads and moves smoothly<br>• The blue dot appears after allowing location<br>• The app can be added to the home screen | 1. Foundation files, and the map with "My location"<br>2. The home-screen icon and the security policy<br>3. Safer pull requests and reviews (note 2)<br>4. App updates: moved to part A3 (note 1)<br>5. Install help on Android (note 3) |
-| 2. Trip files and the checker | • The trip format 3.0 and its schema (section 10)<br>• The trip checker (section 10.2)<br>• "Add local trip": open a trip file, see the checker's report, simple pins, the trip kept on the phone<br>• "Download a trip" from `trip-db`, such as the Haifa and Caesarea test trips (note 4)<br>• "Paste trip": a trip's text pasted from anywhere, checked and opened like a file<br>• `tools/check-coordinates.ts`, which checks every site's position against OpenStreetMap (section 10.1) | • "Add local trip" opens a test trip<br>• A file with a deliberate mistake shows a clear report | 6. The trip format 3.0 and its schema<br>7. The checker and its tests<br>28. "Add local trip" and "Download a trip" from `trip-db`: the report, simple pins, keeping the trip (notes 4, 5)<br>32. GUI design: every screen, its flows, and its controls, documents and drawings only, in `docs/GUI.md` (note 6)<br>33. GUI basics: the tray, the shared frame every later feature uses (note 6)<br>34. The report's choices for a question (level Ask): "Remove the link" next to "Open anyway", and the kept trip checked again after each app update through the same report, so a new rule's question is never skipped (security review of plan PR 28, finding 2)<br>35. "Paste trip": a box on "Add trip" for a trip's text from anywhere, a message, a note, or an AI chat, checked and opened like a file (GUI.md flow 13)<br>31. `trip-db`'s folders by continent, country, and city, by full name; `tools/trip-index.ts`, which prints the registry (section 12.1); and `tools/check-coordinates.ts`, which checks a trip's positions against OpenStreetMap (section 10.1). Last in the step (the owner's decision) |
+| 2. Trip files and the checker | • The trip format 3.0 and its schema (section 10)<br>• The trip checker (section 10.2)<br>• "Add local trip": open a trip file, see the checker's report, simple pins, the trip kept on the phone<br>• "Download a trip" from `trip-db`, such as the Haifa and Caesarea test trips (note 4)<br>• "Paste trip": a trip's text pasted from anywhere, checked and opened like a file<br>• `tools/check-coordinates.ts`, which checks every site's position against OpenStreetMap (section 10.1) | • "Add local trip" opens a test trip<br>• A file with a deliberate mistake shows a clear report | 6. The trip format 3.0 and its schema<br>7. The checker and its tests<br>28. "Add local trip" and "Download a trip" from `trip-db`: the report, simple pins, keeping the trip (notes 4, 5)<br>32. GUI design: every screen, its flows, and its controls, documents and drawings only, in `docs/GUI.md` (note 6)<br>33. GUI basics: the tray, the shared frame every later feature uses (note 6)<br>34. The report's choices for a question (level Ask): "Remove the link" next to "Open anyway", and the kept trip checked again after each app update through the same report, so a new rule's question is never skipped (security review of plan PR 28, finding 2)<br>35. "Paste trip": a box on "Add trip" for a trip's text from anywhere, a message, a note, or an AI chat, checked and opened like a file (GUI.md flow 13)<br>31. Tools for `trip-db`, in `trip-map`: `tools/trip-db-tools.ts`, which checks trips and writes the registry; `tools/check-coordinates.ts`, which checks positions against OpenStreetMap; the country table; the skill `updating-trips` (sections 10.1 and 12.1)<br>36. `trip-db`: its check on pull requests and its publish job, which writes the registry; the trips moved to region and country folders; bad test trips; Tel Aviv in 4 days and Madrid in 5 days, at least 50 sites each, every position from OpenStreetMap (section 12.1)<br>25. The trip list by place, region → country → trips, or all trips in one list (GUI.md screen 4); moved here from step 6 (the owner's decision). Last in the step |
 | 3. Pins and legends | • The icon set file<br>• Pin colors from the legend entry<br>• Pie-chart pins, for a site in several entries<br>• The "Other" chip<br>• The Legend view: the legend switch, each entry on or off, Show all and Hide all (UI-02, UI-18, UI-13; GUI.md, screen 6)<br>• Filtering by chips | • Switching legends recolors the pins<br>• A site in two legend entries shows a split pin<br>• Turning a chip off hides its sites | 10. The icon set, pin colors, and split pins<br>11. The Legend view, chips, and "Other" |
 | 4. Site card and opening hours | • The site card: text shown only as plain text, links limited to https, and a public place's phone and e-mail with Call and E-mail buttons<br>• Opening hours, with open, closing-soon, and closed marks<br>• Copying, with the phone's own copy menu<br>• The navigation panel, with "In another app" (Google Maps, Apple Maps); the "In this app" choice comes in release B | • The status text and pin marks are right at different times of day<br>• Copying works<br>• Navigation opens in Google Maps or Apple Maps | 12. The site card and opening hours<br>13. Copying and the navigation panel |
 
@@ -1792,7 +1787,7 @@ Notes to part A1:
 | Step | Build | Try on the phone | Pull requests |
 | --- | --- | --- | --- |
 | 5a. Offline maps | • The offline region catalog, with a Barcelona region built by the automatic check<br>• Choosing the area, shown in km² and MB; at most 2 areas on the phone<br>• "Download map for offline use", and the offline map display<br>• Settings → Offline maps<br>• The direction and distance to a site without a connection (section 7.4) | • In airplane mode, the Barcelona trip shows streets and street names everywhere in its area, all pins and cards, and the blue dot | 14. The region catalog, and choosing the area<br>15. Download and offline display; Settings → Offline maps<br>16. Direction and distance offline (shared with step 7) |
-| 5. My trips and local sites | • Several trips, switching between them, and each trip's saved view<br>• Protecting the user's data (section 3.3): persistent storage, a restore link, a one-tap backup locked with the backup password, and recovery after the phone is wiped<br>• "Add site", with search (section 8.4)<br>• Local sites, and local legends and legend entries<br>• "Save trip to phone", with its warning (section 14.2)<br>• "Make a copy"<br>• "Add local trip" for a trip already on the phone: "Replace, keep both, or cancel?" (section 3.4)<br>• The harmful-site check on the phone (note 1)<br>• "Far from the trip": a note when "My location" finds every site of the open trip more than 75 km away (section 4.1) | • Searching "Sagrada Família" in Add site fills in its name, address, and location<br>• Searching the user's own trip finds its sites | 17. Several trips and saved views<br>18. Data protections and the backup<br>19. Add site and search<br>20. Local sites and legends<br>21. "Save trip to phone", "Make a copy", and the "Add local trip" choices<br>30. The harmful-site check on the phone (note 1) |
+| 5. My trips and local sites | • Several trips, switching between them, and each trip's saved view<br>• Protecting the user's data (section 3.3): persistent storage, a restore link, a one-tap backup locked with the backup password, and recovery after the phone is wiped<br>• "Add site", with search (section 8.4)<br>• Local sites, and local legends and legend entries<br>• "Save trip to phone", with its warning (section 14.2)<br>• "Make a copy"<br>• A trip already on the phone, from the trip list or a file: replaced when unchanged, otherwise "Replace, keep both, or cancel?", where "keep both" makes the user's copy their own (section 3.4)<br>• The harmful-site check on the phone (note 1)<br>• "Far from the trip": a note when "My location" finds every site of the open trip more than 75 km away (section 4.1) | • Searching "Sagrada Família" in Add site fills in its name, address, and location<br>• Searching the user's own trip finds its sites | 17. Several trips and saved views<br>18. Data protections and the backup<br>19. Add site and search<br>20. Local sites and legends<br>21. "Save trip to phone", "Make a copy", and the "Add local trip" choices<br>30. The harmful-site check on the phone (note 1) |
 | 7. Feedback and field test | • Settings → About, with the notices list and the privacy notice (section 14.2)<br>• "Send feedback", first form: a prepared message through the phone's share menu, with its warning (sections 13.5, 14.2)<br>• A walk-through of the whole app<br>• Install help on iPhone (note 2) | • "Send feedback" reaches the app owner<br>• The app owner walks a route in their own city with the app, on both phone types | 16. Settings → About, and "Send feedback" (shared with step 5a)<br>27. Install help on iPhone: the picture guide, and "Open in Safari" in in-app browsers (sections 3.1.2, 3.1.3; note 2) |
 
 Notes to part A2:
@@ -1800,7 +1795,7 @@ Notes to part A2:
 1. Layer 3 of section 14.3.2, which checks every link a user adds against Google Safe Browsing; built before release C, after open question 9 (section 15) is settled.
 2. Install help on iPhone, plan PR 27, moved from step 2 (the owner's decision): it is built when an iPhone user can help test it, and before the March 2027 trip, since people on it may use iPhones. Its frame, the app's notes (GUI.md, screen 14), is already built. Until then an iPhone user installs the app by themselves, with Safari's Share → "Add to Home Screen".
 
-Not in release A: in-app turn-by-turn navigation (release B), update and new trip requests, error reports, contributed public trips, AI-aided trip generation, and group trips.
+Not in release A: in-app turn-by-turn navigation (release B), error reports, AI-aided trip generation and the maintainer app, and group trips.
 
 Fallback: part A1 is the minimum for the trip; part A2 and release B are additions. If release B is not field-tested a week before the trip, the trip uses navigation through "In another app" (Google Maps, Apple Maps), and release B continues after the trip. If part A2 is not ready, local sites and offline maps wait until after the trip. If part A1 is not field-tested a week before the trip, the trip uses version 1 and the trip already published for it.
 
@@ -1822,7 +1817,7 @@ Not needed for the March 2027 trip, which is added from a file saved on the phon
 
 | Step | Build | Try on the phone | Pull requests |
 | --- | --- | --- | --- |
-| 6. The trip list | • The registry, and the trip list built from `trip-db`, by country and city<br>• Download<br>• Updates offered and accepted (section 3.1)<br>• "Start a new trip", empty<br>• App updates (note 1) | • Each tester downloads the Barcelona trip from the trip list, also in the home-screen app on iPhone<br>• It then opens without a connection | 4. App updates, "Try new versions first", and the backup before updating (note 1)<br>25. The registry and trip list, by country and city, growing from plan PR 28's simple "Download a trip"<br>26. Updates offered; "Start a new trip" |
+| 6. The trip list | • Download<br>• "Start a new trip", empty<br>• App updates (note 1) | • Each tester downloads the Barcelona trip from the trip list, also in the home-screen app on iPhone<br>• It then opens without a connection | 4. App updates, "Try new versions first", and the backup before updating (note 1)<br>26. "Start a new trip" |
 
 Notes to part A3:
 
@@ -1830,7 +1825,7 @@ Notes to part A3:
 
 #### Release C: group trips
 
-Decision, confirmed by the app owner: group trips (section 9) are built right after releases A and B, as release C. Requests, reports, and contributed trips (release D), AI-aided trip generation (release E), and the big-screen layout (release F) come after them. Release C starts only after releases A and B are published.
+Decision, confirmed by the app owner: group trips (section 9) are built right after releases A and B, as release C. Reports (release D), AI-aided trip generation with the maintainer app (release E), and the big-screen layout (release F) come after them. Requests from the app are not planned: public trips change only through maintainers (section 8.5; the owner's decision). Release C starts only after releases A and B are published.
 
 Checks before release C starts: Claude checks by web search, and the app owner confirms, (1) Firebase's current free-plan limits and what happens when they are reached (section 9.5), and (2) Firebase's terms of service and data-processing terms, including where the data is stored. The results are written into section 9.5.
 
@@ -1840,19 +1835,17 @@ Checks before release C starts: Claude checks by web search, and the app owner c
 | 12. Sharing in the group | • Every change shared automatically through Firebase<br>• Transactions, live updates, and offline queueing<br>• Merging, and "Looks like the same place?"<br>• Taking or skipping new legend entries<br>• "Share my location", for 15 minutes<br>• The privacy checks | • Four phones, two of them offline for a while, end with the same trip<br>• Two phones changing the same site at once keep the newer version<br>• A location appears on the others' open apps within seconds, and is gone after 15 minutes | Planned when the release starts |
 | 13. Leaving and after the trip | • "Leave group"<br>• "Renew the group key"<br>• A new phone, with a fresh invite<br>• "Delete the group", by the manager only<br>• "Hand over manager", by QR code; the manager token in the backup<br>• Automatic deletion<br>• Each phone keeps its full copy when Firebase cannot be reached | • A member who leaves keeps the trip as a local trip, which cannot be sent in a request<br>• After deletion, nothing of the group is left in Firebase<br>• After the manager hands over, only the new manager can delete the group<br>• After "Renew the group key", a phone with the old key can read and write nothing new | Planned when the release starts |
 
-#### Release D: requests, reports, and contributed trips
+#### Release D: reports
 
 | Step | Build | Try on the phone | Pull requests |
 | --- | --- | --- | --- |
-| 14. Update and new trip requests | • "Request to add my changes" and "Request to add this trip" (not shown for group trips)<br>• The privacy rules (section 10.2), and the "may become public" warning (section 14.2)<br>• Sending through the share menu, to the app's e-mail address<br>• `requests.json`, and "My requests" (section 8.5) | • A tester sends a request<br>• The app owner accepts and publishes it; the tester's app shows "accepted" and offers the update | Planned when the release starts |
-| 15. Reports | • Error reports, with consent, sent through the share menu (section 13.5) | • An error report reaches the app owner | Planned when the release starts |
-| 16. Contributed trips | • Pull requests to `trip-db`, with the automatic checks<br>• "Report this trip" | • A second person contributes a trip by pull request; after merging, it appears in the trip list<br>• A report of a trip reaches the app owner | Planned when the release starts |
+| 14. Reports | • Error reports, with consent, sent through the share menu (section 13.5)<br>• "Report this trip", a message to the app owner through the share menu (section 8.5) | • An error report reaches the app owner<br>• A report of a trip reaches the app owner | Planned when the release starts |
 
 #### Release E: AI-aided trip generation
 
 | Step | Build | Check | Pull requests |
 | --- | --- | --- | --- |
-| 17. AI-aided trip generation | • First its design, from scratch (section 8.6)<br>• Then all of it in this one step: the trip guide, the trip-author skill, and the example trips (plan PR 9), and whatever the design adds<br>• The format converter (section 11) | • Decided with the design | Planned when the design is written |
+| 15. AI-aided trip generation | • First its design, from scratch (section 8.6)<br>• Then all of it in this one step: the trip guide, the trip-author skill, and the example trips (plan PR 9), and whatever the design adds<br>• The maintainer app (section 12.6), designed with it, with the place checks as tools (the city in the trip's country, the time zone one of the country's, a site far from the city as a note, the file placed in its folder) that `trip-db`'s check also runs (moved from step 2, plan PR 37)<br>• The format converter (section 11) | • Decided with the design | Planned when the design is written |
 
 #### Release F: big screens
 
@@ -1860,7 +1853,7 @@ Decided: built only after the phone versions of the earlier releases work and ar
 
 | Step | Build | Try it | Pull requests |
 | --- | --- | --- | --- |
-| 18. Big screens | • The two-pane layout for wide windows<br>• Mouse and keyboard<br>• Dragging files into the window<br>• Hiding navigation, location, and offline maps<br>• Installing on a laptop | • On a laptop, plan a trip, start a group, and join it from a phone: every change appears on both<br>• On the phone, nothing has changed | Planned when the release starts |
+| 16. Big screens | • The two-pane layout for wide windows<br>• Mouse and keyboard<br>• Dragging files into the window<br>• Hiding navigation, location, and offline maps<br>• Installing on a laptop | • On a laptop, plan a trip, start a group, and join it from a phone: every change appears on both<br>• On the phone, nothing has changed | Planned when the release starts |
 
 Rough effort for releases C to F together: about four to five weeks, mostly set by testing on real phones, plus the app owner's one-time Firebase setup before release C. These are planning estimates, not promises.
 
@@ -1951,13 +1944,13 @@ Usability:
     - Advanced users can also report a problem directly as an issue in the App repository.
 - **Error reports, with consent.** When something fails, the app records the error on the phone and offers to send it, through the same share menu. Without a server, sending is never fully automatic: the user sees the report and taps Send.
 - **Privacy.** Feedback and error reports never include the user's location, their local sites, or the content of their trips.
-- **Trip problems are not app problems.** A report such as "this restaurant has closed" is sent to the trip owner as an update request (section 8.5). The feedback screen points users to the right place.
+- **Trip problems are not app problems.** A report such as "this restaurant has closed" is sent with "Report this trip" (section 8.5). The feedback screen points users to the right place.
 
 #### 13.5.1 Testing these channels
 
 Feedback and error reports are the only channels where the app itself prepares something that leaves the phone, so both are tested before first use and security-tested.
 
-**Before first use (part A2, step 7, and release D, step 15):**
+**Before first use (part A2, step 7, and release D, step 14):**
 
 - **Arrives intact:** on both phone types, feedback is sent by WhatsApp and by email, and reaches the app's address with the text unchanged, including Hebrew, emoji, and a very long message.
 - **Shown = sent:** the text the user sees before sending is exactly what arrives, nothing more.
@@ -2065,7 +2058,7 @@ This list is kept up to date in the dependencies document. An item marked "to be
 | Library | Firebase's JavaScript library | Talking to Firebase for group trips (section 9.5) | Free | Apache 2.0 |
 | Library | A QR code maker, for example *qrcode-generator* | Showing invite QR codes (section 9.3) | Free | MIT |
 | Library | A QR code reader, for example *jsQR* | Scanning invite QR codes on iPhone (section 9.3) | Free | Apache 2.0 |
-| Other apps | WhatsApp, or another messaging app | Sending invite links; requests and feedback (sections 8.5, 9) | Free | Used through the phone's share menu. The app never sends anything by itself. |
+| Other apps | WhatsApp, or another messaging app | Sending invite links; feedback and reports (sections 9, 13.5) | Free | Used through the phone's share menu. The app never sends anything by itself. |
 | Group trips | Firebase (Google), on its free plan | Keeping each group trip and passing changes between members' phones (section 9.5) | Free, within the free plan's limits | Set up once by the app's maker; users never see it. Everything stored is locked with each group's key. |
 | Other apps | Google Maps, Apple Maps, and other navigation apps | "Navigate in another app" (section 7.1) | Free | Opened by a link only. No data is copied from them. |
 | Browser features | Location, speech, keeping the screen on, encryption, offline storage, the share menu | GPS position, spoken directions, navigation, group trips, saved trips, sending messages | Built in | Standard web features of the phone's browser |
@@ -2090,6 +2083,7 @@ Rules:
 - **A bundler: esbuild**. esbuild, a tool like a linker, follows the app's imports from `src/main.ts` and writes one JavaScript file and one CSS file into `site/js/`, with Leaflet, its styles, and its images inside, and a source map that leads back to our original files. Our own code is not minified, so the published file stays readable. It replaces copying each library's files and checking its version by our own code (`tools/libraries.ts`, removed), which grew with every library; with esbuild, a new library is `npm install` and an `import`. The phone downloads the same amount (about 49 KB compressed, against 46 KB before); after an app update it downloads Leaflet again with it, about 42 KB, accepted rather than a second build entry. The skill `adding-libraries` gives the steps; `NOTICES.md` lists them.
 - **Versions: one source, and updates by pull request**. A library's version is written only in `package.json`, and `package-lock.json` holds the exact files with their checksums; `npm ci` installs exactly those, and stops if one differs. Nothing else repeats a version, so a Dependabot update changes these two files only. The version is the latest stable release: Leaflet 1.9.4 (May 2023); Leaflet 2.0 is still in beta (2.0.0-beta.5, November 2026). GitHub's Dependabot proposes newer stable versions of the packages and of the GitHub actions once a week, as pull requests that go through the tests and the owner's review; it never proposes betas or versions younger than 14 days, and never merges. **No automatic update changes an API**: Dependabot never proposes a major version of any package, and for a library the phone runs (Leaflet and `@types/leaflet`) only patches, the bug and security fixes. A minor adds to a library's API and a major breaks it, so either comes only as a planned pull request with its own design, such as the move to Leaflet 2.0. Because such versions are never proposed automatically, the agent looks for them (`npm outdated`) whenever it works with a library, and offers one to the owner when it may be worth its API changes: better performance or battery use, or a security fix. The offer says what the version brings, what it breaks and which of our files would change, and recommends move, plan, or wait; the owner decides (skill `adding-libraries`). A version the owner refused or postponed is noted, with the date, in the pull request description, and offered again no sooner than one week later, unless a security fix makes it urgent. The tools never reach the phone, and a break in one only fails the build, so their minor updates are still proposed.
 - **One source of truth for every shared value** (from the review of plan PR 7). A value used in more than one place, such as a version, an error code, a limit, a fixed message, or a list of allowed values, is defined once and imported everywhere else; a message that names it is built from it. A value that must also live outside the code (a schema, a JSON list) is read from there, or passed on by a build step. So the trip format's version is written only in `src/format/trip.ts` (`FORMAT_VERSION`): the build picks the schema file by it and writes the known fields with the compiled schema (section 13.9.5). Tests may write expected values themselves. The rule is in `AGENTS.md`, "Structure".
+- **Function size is a balance** (the owner). Aim for roughly 20 to 30 lines, depending on the job: a function that does two clear jobs is split, and a function of only a few lines, used once, stays in its caller, so the reader does not jump to follow one path. The hard limit stays 50 lines (section 13.7). It is judged in review, not by the build. The rule is in `AGENTS.md`, "Structure".
 - **Publishing on merge (option A).** A GitHub workflow (`.github/workflows/publish.yml`) runs after each merge into main. Its `build` job builds the site and runs the phone tests on that exact build; its `publish` job, the only part of the pipeline that can publish, deploys it to GitHub Pages; its `release` job, the only part that can write to the repository, marks the release. There is no extra approval: the merge itself required passing checks and a CODEOWNERS approval (section 12.2), and phones get the new version only through "Try new versions first" until the owner marks it ready (section 13.2). Chosen over committing the compiled files into the repository (option B): the repository holds only what people write.
 - **Releases**. Each publish of a new app version is marked by a Git tag `v<version>` and a GitHub Release, with the release notes taken from the merged pull request and the built `site/` attached as a zip: a permanent copy of exactly what the phones received, since GitHub Pages keeps only the latest. Going back to an earlier release means publishing that tag again (the publish workflow's "Run workflow" button, choosing the tag). A merge that does not change the app (documents only) publishes nothing new and makes no release.
 - **Code style, checked by the build**. `npm run build` runs, before the compiler (section 13.9.2), ESLint (`eslint.config.js`: typescript-eslint's recommended checks plus size, naming, type, and safety rules), Prettier's check (lines at most 120 characters), and `tools/check-headers.ts` (the license notice in every file we write, section 14.1), and stops on any break, on a laptop and on every pull request. The rules and their limits are listed in `AGENTS.md`, "Code style"; a rule is broken only with the owner's approval, marked in the code. Chosen as the JavaScript counterpart of Python's PEP 8 with `black` and `flake8`: written rules, an automatic formatter, and a checker.
@@ -2106,6 +2100,7 @@ The phone has two budgets: time and battery. The app's code runs in short steps 
 - **No heavy logging** in handlers that run often.
 - **Every optimization is a design decision:** a new optimization, or a rule that trades speed or battery for something else, is written here with its reason, and as a rule in `AGENTS.md`, in the same pull request.
 - **Readable code, unless speed or memory need otherwise**. Code is written plainly: one step per line, plain loops instead of chains of `filter`, `map`, and `flatMap` (a loop's condition may join a few short, simple tests), and a condition with several parts split into named values or separate `if`s. A short, well-known shortcut that does one thing is fine; several packed into one line are not. Regular expressions stay compact, with one comment saying what they find. Where the plain form would be slower or use more memory, the faster form is kept, with a short comment saying what it does and why. Reason: the code is reviewed line by line by people who are not JavaScript experts, and most of it runs rarely, so plain code costs nothing measurable; where it would cost, the phone's budgets above come first. Two lessons of plan PR 3's review: collect first, then print and decide once; and stop at the first matching rule when that answers the question, collecting every match only when a later one adds information. The rules are in `AGENTS.md`, "How the code is written", "Readable code".
+- **Split only when it helps the reader** (the owner). A piece of code becomes its own function only when it is used in more than one place, or when its function would break a size limit (section 13.7); a step used once stays in place, with a one-line comment. A file is split only when its parts are used by different files, or when it would pass 500 lines, and a function that only hands its work to another one is merged into it. It applies to new code; existing code follows it only when the owner asks (the owner). Reason: many short functions across many files make a reader jump to follow one path, which is harder to review and to debug than a longer function read top to bottom. The first case: the checker's security rules moved from `check-safety.ts` into a section of `check-trip.ts`, the only file that used them. The rule is in `AGENTS.md`, "Structure".
 
 ### 13.9 The site build
 
@@ -2249,7 +2244,7 @@ Data in trips:
 - **Never copy from Google Maps.** Its place data, descriptions, reviews, opening hours, and photos may not be copied into trips.
 - **OpenStreetMap data.** Facts such as addresses and opening hours may be taken from OpenStreetMap. A trip that does so must credit "© OpenStreetMap contributors", and a public trip built substantially from OpenStreetMap data may have to be shared under the ODbL. The trip guide explains this.
 - **No photos** are part of the trip format, so no image rights arise.
-- **Public trip content.** When publishing, the contributor confirms that they have the right to share the trip's content, and that it is published under the **CC BY 4.0** license: anyone may reuse it, with credit to the contributor. The notice is kept in the trip file itself, in its `copyright`, `license`, and `credits` fields (section 10).
+- **Public trip content.** When publishing, the maintainer confirms that they have the right to share the trip's content, and that it is published under the **CC BY 4.0** license: anyone may reuse it, with credit to its makers. The notice is kept in the trip file itself, in its `copyright`, `license`, and `credits` fields (section 10).
 
 ### 14.2 Privacy: keeping private information safe
 
@@ -2263,18 +2258,15 @@ Rule: before the app sends, shares, or saves anything outside its own storage, i
 | 2 | **Start a group** with a trip (section 9.2) | Everyone the user invites | Their own added sites and notes, such as their home or a booking | "Everything in this trip will be shared with the group, including the sites you added", with the personal-data check's findings |
 | 3 | **Send an invite link** (section 9.3) | Whoever receives the link | Nothing secret, but the wrong person could ask to join | "Send it only to the person you're inviting. You'll approve them before they can join." |
 | 4 | **Approve a join request** (section 9.3) | The new member | The whole trip, from now on | "**Tamar Levi** will see the whole trip and future changes. Approve only if you know them." |
-| 5 | **Request to add my changes** (section 8.5) | **The public**, after the trip owner approves | Personal places or details in the changes | "These changes may become **public**", with the personal-data check's findings |
-| 6 | **Request to add this trip** (section 8.5) | **The public** | The same, for the whole trip | "This trip may become **public**", with the findings, and the choice of how to be named in `credits` |
-| 7 | **Save trip to phone**, as a file (section 3.4) | Anyone who later gets the file | Everything in the trip | "This file holds the whole trip, including your own sites. Anyone who gets the file can read it." |
-| 8 | **Send feedback** (section 13.5) | The app's maker | Whatever the user writes or attaches | "Your message goes to the app's maker. Don't include personal details." |
+| 5 | **Save trip to phone**, as a file (section 3.4) | Anyone who later gets the file | Everything in the trip | "This file holds the whole trip, including your own sites. Anyone who gets the file can read it." |
+| 6 | **Send feedback** (section 13.5) | The app's maker | Whatever the user writes or attaches | "Your message goes to the app's maker. Don't include personal details." |
 
 How the screen looks:
 
-- **A title that says who will see it:** "Your group will see…", "This may become public…", "Anyone with this file…".
+- **A title that says who will see it:** "Your group will see…", "Anyone with this file…".
 - **What exactly**: all of the trip's text, with the privacy rules' findings highlighted (section 10.2).
-- **Your phone and e-mail** (rows 2, 5, and 6): two optional fields, which the phone may fill in itself, so the checker can find the user's own number and address in the trip (rules P1 and P2). Used for this check only, never kept, never sent.
+- **Your phone and e-mail** (row 2): two optional fields, which the phone may fill in itself, so the checker can find the user's own number and address in the trip (rules P1 and P2). Used for this check only, never kept, never sent.
 - **"Confirm" and "Cancel"**, with Cancel as the default.
-- **"Public" warnings** (rows 5 and 6) are the strongest, because they cannot be taken back once published.
 - **Near a private place:** for "Share my location", if the position is within about 100 m of a site marked "Group only" (such as the apartment) or named "home", the warning adds "You seem to be near *Apartment*." The app cannot know where anyone lives, but it can notice this.
 
 #### What the app keeps on the phone
@@ -2298,7 +2290,7 @@ No single measure can guarantee this, because descriptions are free text. The ap
 | 4. Review before sharing or publishing | Before a trip is shared with the group or sent in a request, the app shows all of its text and the checker's findings, and the person confirms: it catches what no rule can, such as someone's own home or a name. |
 | 5. Proposals | Sites proposed by other users pass the same checks before they reach the trip owner, and again before approval. |
 | 6. The AI toolkit | The trip guide tells AI tools never to include private information, and to run the checker before handing a trip back. |
-| 7. Public trip oversight | The app owner reviews a new contributor's first trip (section 12.1). Anyone can tap "Report this trip". The app owner can hide a trip at once. |
+| 7. Public trip oversight | The app owner reviews every maintainer's pull request (section 12.1). Anyone can tap "Report this trip". The app owner can hide a trip at once. |
 | 8. Reports and feedback | Feedback and error reports never include the user's location, local sites, or trip content (section 13.5). |
 
 Location and other data sent to outside services:
@@ -2308,7 +2300,7 @@ Location and other data sent to outside services:
     - **Map images** are requested from the map image server (today OpenStreetMap's tile server, section 14.1) for the area being viewed. Each request carries the area and the phone's IP address, so the server can tell roughly where the user is looking; after "My location", that is the area around the user. Every online map works this way. A trip's offline map (section 7.4) is drawn from a file on the phone and sends no such requests.
     - **Searching OpenStreetMap** sends the search words and the area shown on the map to OpenStreetMap's search service (section 8.4).
     - **"Navigate in another app"** hands the destination, and the app's own location access, to Google Maps, Apple Maps, or the chosen app, under that company's privacy terms.
-- Nothing else about the user, their trips, or their group is sent anywhere, except what the user chooses to send themselves through a messaging app: an invite, a request, or feedback (sections 9, 8.5, 13.5). Group trips go through Firebase, locked (section 9.5).
+- Nothing else about the user, their trips, or their group is sent anywhere, except what the user chooses to send themselves through a messaging app: an invite, feedback, or a report (sections 9, 13.5). Group trips go through Firebase, locked (section 9.5).
 
 Limits of removal:
 
@@ -2433,7 +2425,7 @@ Terms: Google Safe Browsing and VirusTotal's free service are for non-commercial
 #### Part 3: the four layers
 
 **Layer 1. GitHub, before publishing.**
-- When: every update request and new trip request to `trip-db`.
+- When: every pull request to `trip-db`.
 - What: rules R1 to R6, Google Safe Browsing, VirusTotal, and URLhaus.
 - Result: a harmful link fails the check, so the request cannot be merged until it is fixed.
 
@@ -2462,7 +2454,7 @@ Terms: Google Safe Browsing and VirusTotal's free service are for non-commercial
 | Rules R1 to R6 | the checker, on the phone and on GitHub | **plan PR 7** (done) | `tests/check-trip.node.spec.ts`: one broken link per rule, with its exact message; a lookalike asked, not refused |
 | Layer 4 | the browser's own warning | nothing to build | — |
 | Layer 3 | the phone asks Google Safe Browsing about every new or changed link, through the privacy relay | **plan PR 30**, before release C; first settle open question 9 (section 15) | Google's official test addresses for Safe Browsing, answered by a fake server in the tests (no real address, section 13.4); offline, a link stays "not checked yet"; a harmful link is blocked and the choices of part 4 are offered |
-| Layers 1 and 2 | `trip-db`'s check on GitHub, with the three lists and dead links | release D, with `trip-db`'s check | each list's official test address; a dead link |
+| Layers 1 and 2 | `trip-db`'s check on GitHub, with the three lists and dead links | release E, with the maintainer app | each list's official test address; a dead link |
 
 Until plan PR 30, a link the user adds is checked against R1 to R6 only, and the browser's warning (layer 4) protects when it is opened.
 
@@ -2480,7 +2472,7 @@ When a link is on a harmful-site list, the link is **blocked at once**: it canno
 Then, depending on where the trip came from:
 
 - **A group trip:** removing the link or the site is shared with the group like any change, so the other members are protected too.
-- **A public trip:** the app offers **"Report to the trip owner"**, which sends a report with the link (section 8.5), so it is fixed in `trip-db` for everyone.
+- **A public trip:** the app offers **"Report this trip"**, which sends the app owner a report with the link (section 8.5), so a maintainer fixes it in `trip-db` for everyone.
 - **A file someone sent:** the app suggests telling the sender.
 
 Other marks: a link not checked yet has a small "not checked" mark, and before any link opens, its full address is shown (threat row 2).
@@ -2544,7 +2536,7 @@ For users (shown in the app's help):
 Only questions still open are listed here. Decided questions are recorded in the sections they concern, and in the version history (section 16).
 
 1. **A distinctive name:** "Trip Map" is a common name, so a web search for "Trip Map app" may not find our AI toolkit. Before the app is announced, choose a name that a search finds uniquely, and check it as in section 14.1. Then "Plan a trip for the <name> app" works by itself (section 8.6). Check the icon with the name: its blue and its map-with-pin look are close to Google Maps' (note N3 of plan PR 2's security review). **Decided: the app's name is ZiziTripo** (the owner's decision). A web search found no other app or product with that name; the nearest, Tripitizi, is a different travel planner. Left before the app is announced: the trademark check of section 14.1, and the icon. Renaming the app (its address, manifest, page title, and documents) is its own pull request.
-2. **Publishing from a group trip (for a later version):** for now, a group trip cannot update the public trips: no update request and no new trip request from it, by any member (section 8.5). Later, a way may be found for a group to agree to send its trip, or some of its sites, to the trip owner, for example with every member's approval. Without a member list or a server the app cannot tell when everyone has approved, so this needs its own design.
+2. **Publishing from a group trip (for a later version):** the app sends no trip to the public trips (section 8.5), and a member should not send a group trip to a maintainer alone. Later, a way may be found for a group to agree to offer its trip, or some of its sites, to a maintainer, for example with every member's approval. Without a member list or a server the app cannot tell when everyone has approved, so this needs its own design.
 3. **Keeping a user's data when the phone loses it**. A web app's data is not part of the phone's own backup (iCloud, Google), so a new or reset phone, or the browser's own cleanup where persistent storage was not granted, loses every trip on it. Public trips and group trips can be fetched again (section 3.3, protections 3, 4, and 8), but a trip made on the phone and unsent local changes survive only in a backup file the user remembered to save (protection 5). And if every member of a group loses the group key, the group's copy in Firebase can no longer be read by anyone (section 9.6). Proposed, not decided: an opt-in, automatic backup to Firebase, like a group of one: locked on the phone with a key made from the backup password, so the server holds only unreadable data; found again through the restore link; refreshed while the app is in use, and deleted after long disuse or by "Delete my backup"; and holding the keys of the user's groups too, so any one member can bring a group back. To weigh: users' data stored on a server, even locked (section 14); a forgotten password loses the backup for good; Firebase's cost and access rules; and whether a store app wrapping the same web app would serve better.
 4. **AI-aided trip generation: design it from scratch** before release E (section 8.6). The earlier ideas there are only notes. Questions it must answer, from them: how a newcomer first hears of it, how the AI learns the trip format, and whether the app should guide the user step by step.
 5. **The owner's bypass of the `main` ruleset** (risk medium). While the owner is the only approver, GitHub does not let an author approve their own pull request, so the owner merges with the ruleset's bypass, which skips the checks and the approval (section 12.2); PR #12 was merged that way with its checks still running. Whoever controls the owner's account, or a harmful tool running on the owner's laptop with its stored git login, could then put code into `main`, and so onto every phone, with no review. **The fix:** add at least one approved member to `CODEOWNERS`; then every pull request gets a real approval and the bypass is removed (section 12.2). **Until then:** the bypass is set to "For pull requests only" (Settings → Rules → Rulesets → Protect-main → Bypass list), so even the owner's account cannot push to `main` directly, only merge a visible pull request; checks are waited for before merging; and the owner's account has two-step sign-in with a passkey. Owner settings, so only the owner can make them.
@@ -2553,11 +2545,13 @@ Only questions still open are listed here. Decided questions are recorded in the
 8. **Framing ("clickjacking") is not blocked: fix in release C** (raised by plan PR 2's security review, finding L3; risk low now). Another website can show the app inside an invisible frame and make the user tap its buttons without knowing. The standard protection, the rule `frame-ancestors 'none'`, works only as a header sent by the server: GitHub Pages sends none, and the browser ignores it in the page's `<meta>` policy (section 14.3). Little harm today, with no button a hidden tap could misuse; from release C the app has "Leave group", invites, and sharing. **To fix in release C:** the app's own domain (question 6), whose server sends `frame-ancestors 'none'`; until then, if needed sooner, a check in `src/main.ts` that shows only "Open Trip Map" when the app finds itself inside another website's frame.
 9. **Google's privacy relay for Safe Browsing: settle before plan PR 30** (from the review of plan PR 7). Section 14.3.2, layer 3, has the phone ask Google Safe Browsing through Google's privacy relay (Oblivious HTTP), so neither Google nor the relay learns which link a user checks, or who asks. Before building it: check that Google offers this relay to an app like ours, on what terms and at what cost, what our security policy must allow for it (section 14.3), and what to do if it is not available (for example, layer 4 alone, or checking only links of trips that came from outside).
 10. **A test that keeps the checker's rules and the design in agreement** (from the review of plan PR 7). Today nothing compares the rule names in DESIGN.md (sections 10.2 and 14.3.2: I…, S…, P…, R…) with the code and its tests: removing a rule's code and its test would leave the design promising a check that no longer exists, and a new rule in the code would be unknown to the design. Proposed: a test, run on every build, that reads the rule names from the design's tables, from the checker's code (`rule: "I7"`), and from `tests/check-trip.node.spec.ts`, and fails, naming the rule, when they disagree; rules not built yet (P1 to P7, harmful-site lists, dead links) are marked in the design with the plan PR that builds them, and accepted. About 40 lines. To decide: when to build it (its own pull request, or with plan PR 8, which adds the next rules).
-11. **Checking trips for bad language** (moved here at the owner's request). An idea, not decided: when other people's trips become public (release D), the trip checker could ask about bad language in a trip's texts (level Ask), in English, Hebrew, Spanish, Portuguese, French, and German. It would need word lists made by others, each with its license and credit (section 14.1). To decide before release D: whether to do it, which languages, and which lists.
+11. **Checking trips for bad language** (moved here at the owner's request). An idea, not decided: when maintainers other than the owner add trips (release E), the trip checker could ask about bad language in a trip's texts (level Ask), in English, Hebrew, Spanish, Portuguese, French, and German. It would need word lists made by others, each with its license and credit (section 14.1). To decide before release E: whether to do it, which languages, and which lists.
 12. **Menus and buttons: define them in detail before step 3** (from the review of plan PR 28). Answered by `docs/GUI.md` (plan PR 32): every screen, what opens and closes it, the Back button, and the rules that keep the screens coherent and the pins in sight. Decided (GUI.md, section 5): a trip added while another is open replaces it without asking, until "My trips" (plan PR 17), while the phone holds one trip; and the trip's title only shows the name, a tap on it does nothing.
-13. **A long trip list: read the registry in parts** (from the review of plan PR 28). The app downloads the whole `registry.json` each time the trip list opens (section 12.1), about 300 bytes per trip: fine for a thousand trips, slow at ten thousand, too large at a hundred thousand. `trip-db` is plain files on GitHub Pages, with no server to ask for "only Israel" or "the next 200", so reading in parts means splitting the registry into files the app downloads only when needed, for example a small top file with the countries and one file per country with its cities and trips. The list also shows at most 200 trips (`MAX_TRIPS` in `src/download-trip.ts`, a guard against a huge or harmful registry) and leaves out the rest without saying so; the limit should apply to one country's or one city's list, not to the whole registry. To decide when the list is split by country and city: `tools/trip-index.ts` writes the registry (plan PR 31), and the trip list shows it by country and city (plan PR 25, step 6).
+13. **A long trip list: read the registry in parts** (from the review of plan PR 28). The app downloads the whole `registry.json` each time the trip list opens (section 12.1), about 300 bytes per trip: fine for a thousand trips, slow at ten thousand, too large at a hundred thousand. `trip-db` is plain files on GitHub Pages, with no server to ask for "only Israel" or "the next 200", so reading in parts means splitting the registry into files the app downloads only when needed, for example a small top file with the countries and one file per country with its cities and trips. The list also shows at most 200 trips (`MAX_TRIPS` in `src/download-trip.ts`, a guard against a huge or harmful registry) and leaves out the rest without saying so; the limit should apply to one country's or one city's list, not to the whole registry. To decide when the list is split by region and country: `tools/trip-db-tools.ts` writes the registry (plan PR 31), and the trip list shows it by region and country (plan PR 25, step 2). Ideas for many trips (the owner): a small list per country; each country's trips packed into one `.json.gz` when `trip-db` is published (GitHub Pages compresses each file it sends, but publishes at most 1 GB, about 20,000 trips of today's size); and, at a large scale (many thousands of trips, or of downloads a day), moving public trips from git to a database, such as Firebase, with its own screen for approving changes.
 14. **Checking that a trip's coordinates match its country and city** (from the review of plan PR 28, the owner's idea). A new checker rule (section 10.2), level Ask: a site far outside its trip's country or city is probably a mistake, such as Haifa's museum placed in Spain. For the country, a small table with one box per country (its lowest and highest latitude and longitude) is enough to catch such mistakes; exact borders would weigh several megabytes, too much for a phone. For the city, the city's center and a radius, for example 30 km. The table is keyed by the `place.country` code, the same list that names `trip-db`'s folders (section 12.1). It needs outside data, so its source, license, and credit are settled first (section 14.1). To decide when, and from which source.
-15. **"Ask for a trip"** (from the review of plan PR 33). The notes in section 8.6 describe a form on "Add trip" for users who do not use AI: the place, the dates, and interests, sent to the app owner, who makes the trip. Not approved: every request would fall on the owner to make by hand. Until decided, it stays out of `docs/GUI.md` and of the build steps.
+15. **More sources for the positions of restaurants, bars, cafés, and shops** (from the review of plan PR 31). The owner's decision: they are used once their licenses are checked and fit. OpenStreetMap often lacks such places, and AI-made trips (question 4) will need them most. Two sources allow keeping and publishing their positions: Overture Maps (CDLA-Permissive-2.0) and Foursquare Open Places (Apache-2.0), both with credit; Google, Apple, Bing, and HERE do not. Their positions are sometimes guessed from the address, so they would be a second source only, for changing places only (section 10.1), and a position is taken only when it passes three checks: two independent sources agree within about 30 meters; the source's address is the site's, and OpenStreetMap finds that exact building close by; and the source's own confidence is high and the place is not marked closed. A site that fails is left out, as today. Open: a tool that reads their data, which comes as large files by area rather than a search service; whether their licenses fit the trip's license (section 14.1) and how they are credited; and the exact distances.
+16. **The language of public trips** (from the review of plan PR 31). For now a public trip is written in English only (the owner's decision, section 12.1). To decide: trips in other languages, such as the place's own language or the user's, how a trip in several languages would be stored (section 10: a name in another language comes as a new, separate field), and how the trip list shows a trip's language.
+17. **The maintainer app** (from the review of plan PR 31). The tool maintainers use to add and change public trips (section 12.6): one command, or an app with screens, and everything it does beyond checking a trip, giving it its `uid`, and placing its file. The owner's decision: designed in release E.
 
 ## 16. Version history
 
@@ -2733,7 +2727,7 @@ Only questions still open are listed here. Decided questions are recorded in the
 | 2 (design) | 2026-12-02 | Section 13.3: plan PR 4 (app updates, "Try new versions first", backup before updating) moved from step 1 to part A3, after the Barcelona group trip: until then nobody else uses the app, and during it only four known users; section 13.9.9 asks for careful merging during the trip. The numbers stay, so nothing else is renumbered. |
 | 2 (design) | 2026-12-02 | Section 13.3: plan PR 5 added to step 1, "Install help": the iPhone picture guide and the "Open in Chrome" or "Open in Safari" note for WhatsApp's browser, moved out of plan PR 2 to keep it small (sections 3.1.2, 3.1.3); plan PRs from step 2 on move up by two (step 2 starts at plan PR 6). |
 | 2 (design) | 2026-12-04 | Section 13.3: plan PR 29, "Download a trip" from `trip-db`, joins plan PR 28, "Add local trip" (the owner's decision): both put a trip on the phone through the same checker, report, and pins, about 480 lines together. |
-| 2 (design) | 2026-12-04 | Section 12.1: `trip-db`'s trips in folders by continent and country code, test trips in `trips/test-trips/`; the registry is `registry.json`, written by hand in plan PR 28 and printed by `tools/trip-index.ts` from plan PR 31, added to section 13.3's step 2 (the owner's decision). |
+| 2 (design) | 2026-12-04 | Section 12.1: `trip-db`'s trips in folders by continent and country code, test trips in `trips/test-trips/`; the registry is `registry.json`, written by hand in plan PR 28 and printed by `tools/trip-db-tools.ts` from plan PR 31, added to section 13.3's step 2 (the owner's decision). |
 | 2 (design) | 2026-12-04 | Section 13.3, note 5: plan PR 28's screen follows the mockups (the title, the menu with "Add trip", the "Add trip" card) instead of floating buttons; section 15, question 12: menus and buttons to be defined in detail before step 3 (the owner's decision). |
 | 2 (design) | 2026-12-05 | Section 13.3: plan PRs 32 (GUI design: every screen and control, with drawings and screenshots, documents only) and 33 (GUI basics: the shared frame) added before step 3, from the review of plan PR 28 (the owner's decision); section 15, question 12 is answered in plan PR 32; a card slides up and takes at most half the screen, its drag in plan PR 33 (the owner's decision). Sections 8.2 and 10.2: the whole trip is checked whenever a site is added, changed, or removed, and the kept trip whenever the app starts (from the review of plan PR 28, the owner's decision). Section 14.2: the open trip kept in local storage, and its shared exposure (security review of plan PR 28, finding 1). Section 15, question 13: a long trip list, the registry read in parts, decided when the list is split by country and city (the owner's decision). Section 12.1: `trip-db`'s folders by continent, country, and city, each by its full English name from one fixed list, never a code; the trip file keeps the country code (the owner's decision). Section 15, question 14: checking that a trip's coordinates match its country and city. Section 13.3: plan PR 34 added to step 2, the report's "Remove the link" and the kept trip checked through the same report; until then the kept trip opens even with a question, accepted while the app is tested (the owner's decision). Section 14.1: Ajv's helper code and fast-deep-equal, which the phone now runs inside the checker (security review of plan PR 28, finding 3). |
 | 2 (design) | 2026-12-07 | Plan PR 32, GUI design: the screens move to a new document, `docs/GUI.md`, built from the list of every flow that needs the screen (48 flows): one tray at the bottom, with a fixed row of five buttons (Trips, Legend, Search, Add, More) and a view above it at three heights; 14 screens, each with its drawing, flows, and controls; the app's own notes as cards over the map. Section 4 keeps a summary and section 4.3; its first-version layout, menu, and mockups (`docs/images/ui-*.svg`) are replaced, and its 4.1 and 4.2 move to GUI.md. New control IDs UI-14 to UI-19, UI-29, UI-35 to UI-39, UI-43, UI-44, UI-46 to UI-62; UI-10 becomes More, UI-12 the tray's handle. Section 15, question 12, answered: a trip added replaces the open one without asking until plan PR 17, and a tap on the trip's title does nothing. |
@@ -2754,3 +2748,4 @@ Only questions still open are listed here. Decided questions are recorded in the
 | 2 (design) | 2026-12-19 | Section 3, row 15: the user may give a trip to any AI chat or agent, however they choose; its answer comes back as a new local trip, and a public trip never changes this way (the owner). |
 | 2 (design) | 2026-12-19 | The privacy checks (section 10.2, plan PR 8) are postponed (the owner's decision): the rules stay in the design as a draft, to be rethought after navigation works (release B), and built in release C, step 11, before any trip is shared. Step 2 no longer holds them. |
 | 2 (design) | 2026-12-19 | GUI.md is written in plain sentences (the owner): each action is one sentence, its flow, control ID, and step in brackets at the end; nothing in the design changes. The lone row for flow 11 on screen 5 is back in its place. |
+| 2 (design) | 2026-12-19 | Plan PR 31, `trip-db`'s tools (the owner's decisions): folders by region and country only, with the UN's five regions and English names (`tools/countries.ts`); test trips in the trip list until there are real trips; the registry is no longer kept in `trip-db` but written by its publish job, and its check on pull requests judges only the trips they add or change (section 12.1); positions with at least 5 decimals and within 50 m (section 10.1); sending a trip from the app moves to release E, through a pull request opened by a small service (section 8.5); plan PR 36 (`trip-db`) and plan PR 25 (the trip list by place, moved from step 6) join step 2 (section 13.3); ideas for many trips in section 15, question 13; AGENTS.md allows `trip-db`'s publish job. In review (the owner's decisions): positions need at least 5 decimals, enough that a pin shows no drift; publishing `trip-db` only warns about a problem, since each trip was checked and approved at its pull request, and leaves out a trip the app could not open; `check-coordinates.ts` also searches a site's address when its name fails, accepting only the exact building; more sources for the positions of restaurants and shops became section 15, question 16; `trip-db` is private, its trips still published for everyone, and how others contribute is decided in release D (section 12.1). A trip has one country; a journey across several is split into one trip per country, and a territory with its own UN code uses it (section 12.1). A public trip is written in English, for now; its language became section 15, question 17. The automatic check of an update (same `uid`, revision up by one) comes with updates from the app, in release D; until then the owner checks it. A file's name is checked through its trip's `id`, and publishing never stops; the checker's notes are shown, never dropped. Plan PR 37 joins step 2: the skill's place checks as tools that `trip-db`'s check runs (section 13.3). Contributors are advanced users who know GitHub and work with an AI agent and the skill `updating-trips` (glossary, section 12.1). Checking every trip on each pull request was wasted work: the check now reads only the trips a pull request adds or changes, and compares their `id` and `uid` with the registry published on `trip-db`'s website (section 12.1). Taiwan and Kosovo, missing from the UN's list, are added to the country table by hand (section 12.1). Trips broken on purpose leave `trip-db`: they test the checker, so they belong in its unit tests, and are tried on the phone by pasting (section 12.1). Section 10.1: lasting places (museums, landmarks, stations) may take their position from Wikidata too, checked against OpenStreetMap; changing places (restaurants, bars, shops) only from OpenStreetMap, by name or street address (the owner). Section 13.8: split only when it helps the reader: a new function only for reuse or a size limit, a new file only for use by different files or past 500 lines, and a function that only hands over is merged, for new code, and for existing code when the owner asks (the owner); the checker's security rules (links R2 to R6, texts S1 and S2) move from `check-safety.ts` into their own section of `check-trip.ts`, unchanged. The maintainer app, the maintainers' tool for public trips, gets its own section, to be designed in release E (section 12.6; section 15, question 18). Only the `uid` identifies a trip: every public trip has one, a changed trip keeps it, and two trips in different folders may share an `id` (section 12.1). Public trips stay on GitHub; Firebase serves only group trips. Only maintainers change public trips; the app sends nothing to them: goals 8 and 9 rewritten, section 8.5 rewritten, update and new trip requests, `requests.json`, "My requests", and trip updates removed; a public trip is a starting point, and a newer version is downloaded again (sections 3.1, 3.4). "Contributor" of trips becomes "maintainer". Release D keeps only the reports (step 14); plan PR 37 moves to release E with the maintainer app; releases E and F become steps 15 and 16 (section 13.3). Publishing updates the published registry with only the trips the merge added or changed, instead of reading every trip again; a published registry that cannot be read is replaced by one built from every trip; publishing no longer checks the trips again (section 12.1). |

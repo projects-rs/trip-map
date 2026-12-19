@@ -98,6 +98,8 @@ The limits the build checks automatically are in "Code style" below; this sectio
 
   If another form seems clearer or safer, ask the owner first.
 - Short functions with clear names; the exact limits are in "Code style", "Size".
+- **Split only when it helps the reader** (DESIGN.md section 13.8). A piece of code becomes its own function only when it is used in more than one place, or when the function it is in would break a limit of "Code style" (50 lines, complexity 10, nesting 4). A step used once stays in its function, with a one-line comment saying what it does. A file is split only when its parts are used by different files, or when it would pass 500 lines. A function that only hands its work to another one is merged into it. The rule applies to new code; existing code is changed to follow it only when the owner asks.
+- **Function size is a balance** (judged in review, not by the build). Aim for roughly 20 to 30 lines, depending on the job. Too long: a function that does two clear jobs is split. Too short: a function of only a few lines, used once, stays in its caller, so the reader does not jump to follow one path. The hard limit stays 50 lines.
 - **One source of truth.** A value used in more than one place (a version, an error code, a limit, a fixed message, a list of allowed values such as an enum) is defined once, in one file, and every other place imports it. A message that names such a value is built from it (`` `needs format ${FORMAT_VERSION}` ``), never written out again. When the value must also live outside the code (a schema file, a JSON list), the code reads it from there, or a build step reads it and passes it on, as `tools/compile-schema.ts` does. Example: `FORMAT_VERSION` in `src/format/trip.ts` (DESIGN.md section 13.7). A test may write an expected value itself, because checking it is the test's purpose.
 - Every element of the page the app needs is found once, at start-up in `src/main.ts`, with `requireElement(id, kind)`. It checks that the element exists and is the right kind (`HTMLButtonElement`, …), so a missing or wrong element stops the start-up with a clear error instead of failing later in use. A group of elements found by class (the tray's views, ‹ buttons, and main buttons) is found with `findAll`, which does not stop the start-up; instead the phone tests open every view and tap every button, so a broken link fails in CI, never on the phone.
 
@@ -150,10 +152,14 @@ The phone's budgets are time (one screen frame, about 16 ms) and battery (DESIGN
 - **Bad inputs:** every function, class, or object that receives outside data is also tested with wrong, unusual, and forbidden inputs, by calling it directly, or, for a build script that runs as soon as it is loaded, by running it on fake files in a temporary folder; each pull request adds these tests for the code it adds (DESIGN.md section 13.4; the kinds of input are in the skill `writing-tests`).
 - Run `npm test` (it builds, then tests) before opening a pull request. The same type check, build, and tests run on GitHub in a simulated Android phone and iPhone.
 
+## Trips
+
+- Before writing or changing a trip for `trip-db`, load the skill [`updating-trips`](.claude/skills/updating-trips/SKILL.md). It is a short set of instructions for adding a trip: how to check the trip's country, city, and time zone, where the trip's file goes, how to find each site's position, and which two checks to run before proposing it. Every position comes from OpenStreetMap, never from memory, with at least 5 decimals (DESIGN.md section 10.1).
+
 ## Never
 
 - Never put a password, key, or token in the repository.
 - Never write to `trip-db` or any real trip from code or tests.
 - Never load code from another website at run time.
 - Never change any organization, project, or repository setting: only the project owner can.
-- Never give a workflow permission to publish or write, except the `publish` and `release` jobs in `.github/workflows/publish.yml`, which run only after a merge into `main`.
+- Never give a workflow permission to publish or write, except the `publish` and `release` jobs in `.github/workflows/publish.yml`, which run only after a merge into `main`, and `trip-db`'s publish job, which only puts its trips and the registry it writes on GitHub Pages after a merge into its `main` (DESIGN.md section 12.1).

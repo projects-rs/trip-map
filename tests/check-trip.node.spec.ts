@@ -268,7 +268,7 @@ test("rule I12: notes do not stop the trip", () => {
  * What: Link rules R1 to R5 (DESIGN.md section 14.3.2): links must be https, and must not hide where they go.
  * How: http://, a bare address, a shortener, a hidden user name, an unusual port; expect each refused, with its
  *      own rule and message. (A javascript: link is also code-like text, rule S1: tested below.)
- * Interface: check-trip.checkTrip → trip-shape (R1) and check-safety.checkLinks (R2 to R5)
+ * Interface: check-trip.checkTrip → trip-shape (R1) and check-trip.checkLinks (R2 to R5)
  * Threat: a link that opens a different site than it seems to (phishing), or runs code (javascript:).
  * Hazard: the user opens a harmful page from a trip they trust.
  */
@@ -307,7 +307,7 @@ test("link rules R1 to R5", () => {
  * What: Link rule R6 (DESIGN.md section 14.3.2): a lookalike address is asked about, in its real form; the
  *       trip opens if the user agrees.
  * How: A link to "bookіng.com" with a Cyrillic "і"; expect one R6 question naming xn--…, and a trip.
- * Interface: check-trip.checkTrip → check-safety.checkLinks
+ * Interface: check-trip.checkTrip → check-trip.checkLinks
  * Threat: a lookalike (homograph) address.
  * Hazard: the user trusts a page that only looks like a known site.
  */
@@ -324,7 +324,7 @@ test("link rule R6: lookalike addresses are asked about", () => {
  * What: Rules S1 and S2: no markup or hidden characters, in any text, also in unknown fields and field names.
  * How: An <img onerror> name, <script> in an unknown field, javascript: as a field name, a zero-width space,
  *      and a right-to-left override; expect each refused, with the S rule first.
- * Interface: check-trip.checkTrip → check-safety.checkTexts
+ * Interface: check-trip.checkTrip → check-trip.checkTexts
  * Threat: script injection (XSS) through a trip's text; a name that reads differently than it is.
  * Hazard: code from a trip running in the app, or a misleading name; plain text is the second wall (section 14.3).
  */
@@ -350,7 +350,7 @@ test("rules S1 and S2: harmful text anywhere", () => {
  * What: Ordinary text in any language is not mistaken for harmful text.
  * How: A Hebrew name with a right-to-left mark, an emoji family (zero-width joiners), a description with
  *      new lines and "<3", Arabic, and Chinese; expect no problem.
- * Interface: check-trip.checkTrip → check-safety.checkTexts
+ * Interface: check-trip.checkTrip → check-trip.checkTexts
  */
 test("ordinary text in any language passes", () => {
   const trip = goodTrip();
@@ -399,7 +399,7 @@ test("unusual shapes are refused, never a crash", () => {
  *       which could freeze the phone (security review of plan PR 7, finding M1).
  * How: One entry listing 40,000 site IDs, a file under the size limit; expect one problem only, rule I5, naming
  *      the entry and its list, no trip, and an answer in well under a second (it took 3.6 s before the fix).
- * Interface: check-trip.checkTrip → check-safety.checkTexts
+ * Interface: check-trip.checkTrip → check-trip.checkTexts
  * Threat: a crafted file whose check takes far longer than its size suggests (a denial of service).
  * Hazard: the app freezes for many seconds on a phone.
  */
@@ -427,7 +427,7 @@ test("a list far too long is refused at once", () => {
  *       does not mistake another site whose name merely ends the same way (security review of plan PR 7, S1).
  * How: Links to bit.ly. (trailing dot), m.tiny.cc, and www.bit.ly; expect R3 each. A link to notbit.ly; expect
  *      no problem.
- * Interface: check-trip.checkTrip → check-safety.checkLinks
+ * Interface: check-trip.checkTrip → check-trip.checkLinks
  * Threat: a shortener hidden by an equivalent form of its address.
  * Hazard: a link that hides where it really goes, such as a fake booking page.
  */
@@ -447,7 +447,7 @@ test("link rule R3: shorteners in every form", () => {
  *       hidden instructions for an AI that reads the trip; and still allows an emoji's colour form, as in ❤️
  *       (security review of plan PR 7, finding S2).
  * How: A description with each character in turn; expect S2 each. A description with "I ❤️ tapas"; expect none.
- * Interface: check-trip.checkTrip → check-safety.checkTexts
+ * Interface: check-trip.checkTrip → check-trip.checkTexts
  * Threat: text that reads differently than it is, or hidden instructions for an AI (prompt injection).
  * Hazard: a misleading name, or an AI tool that reads the trip and follows instructions the user never saw.
  */

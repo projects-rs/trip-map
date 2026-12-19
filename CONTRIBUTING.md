@@ -87,6 +87,13 @@ This is also how to try what only a real phone does, such as pasting a trip from
 
 `node_modules/`, `site/`, and the test results are in `.gitignore`: they never go into a commit.
 
+**Tools for `trip-db`.** With `trip-db` beside `trip-map`, after a build, an agent or a person can check a trip before its pull request (skill `updating-trips`; DESIGN.md section 12.1). `trip-db`'s check runs the same on every pull request, so nobody has to:
+
+```sh
+node tools/check-coordinates.ts ../trip-db/trips/asia/israel/haifa-3-days.json   # positions against OpenStreetMap
+node tools/trip-db-tools.ts ../trip-db check -                                          # every trip, and the trip list
+```
+
 ## 4. Make a change
 
 ```mermaid

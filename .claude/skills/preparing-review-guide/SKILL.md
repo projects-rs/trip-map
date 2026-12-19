@@ -34,7 +34,7 @@ Use this order. Leave out a part marked "when" if it does not apply; keep every 
 | # | Part | Contents | |
 | --- | --- | --- | --- |
 | 1 | Header | The hazard alert first, when the PR is sensitive, and the state of its independent review (see below); PR number and link, plan step (DESIGN.md 13.3), design sections followed, size in lines of code, check status | Always |
-| 2 | Summary | What the PR does and why, in 3 to 5 lines | Always |
+| 2 | Summary | Why the PR is needed, what it adds, what changes in the documents, and what changed during the review, written for a person (see below) | Always |
 | 3 | Open decisions and owner's settings | Two short checkbox lists at the top, where the reviewer sees them first (see below) | Always (settings: when the PR needs any) |
 | 4 | Change index | Tables of every changed file and every new, changed, or removed function, class, type, or constant, with a **Reviewed** box per row and links to the parts of the guide that explain it (see below). It is also the reviewer's progress list | Always |
 | 5 | Background links | The `background.md` sections for the topics this PR touches (section 1) | When any |
@@ -47,6 +47,15 @@ Use this order. Leave out a part marked "when" if it does not apply; keep every 
 | 12 | Tests | What the tests cover, what they do not, and the link to the run and its screenshots | Always |
 | 13 | Review questions | Where to look hardest: failure paths, event order, cleanup, security, privacy, performance | Always |
 | 14 | Try it | Steps on the phone, or in Chrome's phone simulation with a fake GPS position | When the user sees a change |
+
+**The summary (part 2)** is the first thing the reviewer reads, so it is written for a person, not as notes: full, plain sentences, and few code names, each explained where it first appears. It has four parts, each under its own small heading:
+
+- **Why this pull request:** the problems it solves, each in a sentence or two, with a real example where there is one ("the Haifa test trip had sites 100 to 200 meters off").
+- **What it adds:** a short paragraph for each feature, named in words first and by its file in brackets, saying what it does for the user or the owner.
+- **What changes in the documents:** one plain line for each document.
+- **What you changed during this review:** added once the review changes something, one line per change, until it is pushed.
+
+The PR description's summary follows the same form.
 
 **The hazard alert (part 1).** When the PR matches a row of the sensitive table in DESIGN.md section 13.6, the guide starts with a ⚠️ alert, before anything else, with one line per hazard: **security**, **privacy**, or **rights** (copyright and licenses); what in the change raises it (a path, a new library and its license, code that reads the location, copied text); why; and **how and when it is handled**, so no point looks dropped:
 

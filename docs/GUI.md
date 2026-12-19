@@ -113,8 +113,6 @@ Each trip in the list shows:
 - **Its title and subtitle,** such as "Barcelona, 6 days".
 - **Where it came from:** "Trip list", "Local", or "Group: Barcelona". Every trip in the trip list is public; a local trip is not (or not yet) in the trip list; a group trip also shows its group.
 - **When it was published,** such as "Published 2026-11-21", for a trip from the trip list: the date of its last approved change in the Trips repository, or of its first publication if it never changed. Not shown for a local trip.
-- **The user's last change,** such as "Your changes: 2026-12-11, 6 not sent": the date of the last change on this phone, and how many changes are not yet sent. Not shown when there are none.
-- **"Update available",** when a newer approved version is in the trip list (DESIGN.md section 3.1).
 - **Its offline map,** such as "Offline map: 38 MB", once it is downloaded (DESIGN.md section 7.4).
 
 How the list behaves:
@@ -122,7 +120,7 @@ How the list behaves:
 - The list is ordered by last use, the most recent first, and the app opens with the trip used last.
 - Each trip remembers its own view: the active legend, which entries are switched on, and the map position. Returning to a trip shows it as the user left it.
 - Local changes belong to the trip they were made on; they do not appear on other trips.
-- Adding a trip already on the phone, recognized by its `uid` (DESIGN.md section 10): from the trip list, the app switches to it, and it is not added twice; from a file, the app asks "Replace your copy, keep both, or cancel?" (screen 5).
+- Adding a trip already on the phone, recognized by its `uid` (DESIGN.md section 10), from the trip list or from a file: if the user did not change their copy, the new one replaces it; if they did, the app asks "You changed this trip. Replace your copy (your changes are lost), keep both (yours becomes My copy), or cancel?" (screen 5). With "keep both", the user's copy gets a new `uid` and `id` and " (my copy)" after its title (DESIGN.md section 3.4).
 - **"Make a copy"** adds a new local trip with the same content and a new `uid`, independent of the original, for example to have one's own version, or to use for a group (DESIGN.md section 9.2). The copy gets no updates from the trip list.
 
 **With no trip on the phone:** the list is empty and says so, above "+ Add trip".
@@ -133,20 +131,23 @@ How the list behaves:
 
 Every way to get a trip (DESIGN.md section 3.1, "Ways to get a trip"; section 3.4). Reached from Trips ("+ Add trip") or from Add. A choice whose step is not built yet is shown grey.
 
-- **"Trip list"** opens the list of public trips (screen 4). *(flows 8 and 9, UI-50: step 2 as a flat list, step 6 by place)*
+- **"Trip list"** opens the list of public trips (screen 4). *(flows 8 and 9, UI-50, step 2: a flat list, then by place, plan PR 25)*
 - **"Add local trip"** opens the phone's file picker; the chosen trip is checked (screen 5). *(flow 7, UI-51, step 2)*
 - **"Start a new trip"** opens a form for its name and place. *(flow 12, UI-52, step 6)*
 - **"Paste trip"** opens a box to paste a trip's text from anywhere: a message, a note, or an AI chat; the trip is then checked (screen 5). *(flow 13, UI-53, step 2, plan PR 35)*
   - **The box** takes the text with the phone's own Paste (a long press in the box); the app never reads the clipboard itself (DESIGN.md section 14.3.1, L5). *(flow 13, UI-63, step 2, plan PR 35)*
   - **"Open the trip"** checks the text from its first `{` to its last `}`, so the words an AI chat writes around a trip are left out. It is grey while the box is empty, and sits above the box, so the tray at half height never hides it. A problem's Close comes back to an empty box. *(flow 13, UI-64, step 2, plan PR 35)*
 
-### Screen 4. The trip list: continent, country, city, trip
+### Screen 4. The trip list: by place, or all trips
 
 <img alt="The trip list" src="images/gui-04-trip-list.svg" width="300">
 
-- **Tapping a row** opens the next level: continent → country → city → trip. Tapping a trip downloads it, and it is checked (screen 5). *(flow 9, UI-54, step 6)*
+- **At the top,** two choices: **By place** and **All trips**. *(flows 8 and 9, UI-65, step 2, plan PR 25)*
+- **By place** shows a row for each region that has trips, then for each of its countries, then the trips. Tapping a row opens the next level, and ‹ goes one level up. A level with only one row is still shown, so the same taps always lead to the same place. *(flow 9, UI-54, step 2, plan PR 25)*
+- **All trips** shows every trip in one list, with its country and city. *(flow 8, UI-54, step 2)*
+- **Tapping a trip** downloads it, and it is checked (screen 5). *(flows 8 and 9, UI-54, step 2)*
 
-Each level shows how many trips it holds; the path at the top shows where the user is, and ‹ goes one level up. Until step 6, the list is flat: every trip, with its city (plan PR 28). A long list is DESIGN.md section 15, question 13.
+Each row of a region or a country shows how many trips it holds, and the path at the top shows where the user is. Only regions and countries that have trips appear, and the test trips are a group of their own, "Test trips" (the owner's decisions; DESIGN.md section 12.1). The names come from the registry. Until plan PR 25, the list is flat: every trip, with its city (plan PR 28). The drawing still shows the first plan, with a city level; plan PR 25 draws it again. A long list is DESIGN.md section 15, question 13.
 
 ### Screen 5. The checker's report
 
@@ -158,7 +159,7 @@ Every trip that arrives (a file, the trip list, a paste, a group) is checked fir
 - **A question, with no problem,** offers two choices:
   - **"Remove the link"** opens the trip without that link, and keeps it so. It is offered when every question is about a site's link. *(flow 10, UI-55, step 2, plan PR 34)*
   - **"Open anyway"** opens the trip as it is, with the link. *(flow 10, UI-56, step 2)*
-- **The same trip already on the phone:** the app asks **Replace**, **Keep both**, or **Cancel** (DESIGN.md section 3.4). *(flow 11, UI-57, step 5)*
+- **The same trip already on the phone, and the user changed their copy:** the app asks "You changed this trip. Replace your copy (your changes are lost), keep both (yours becomes My copy), or cancel?": **Replace**, **Keep both**, or **Cancel** (DESIGN.md section 3.4). An unchanged copy is replaced without asking. *(flow 11, UI-57, step 5)*
 
 **"Open anyway" never appears while a problem remains:** a problem always stops the trip, whatever questions it also has. The drawing shows the case of one question and no problem.
 
@@ -240,14 +241,13 @@ Until release B, "In this app" works only without a connection (screen 11); with
 
 <img alt="More" src="images/gui-13-more.svg" width="300">
 
-An item whose step is not built yet is not shown, and the request items are not shown for a group trip.
+An item whose step is not built yet is not shown.
 
 - **"Offline map"** shows an adjustable rectangle around the trip's sites, with its size, live ("12.4 km² · 38 MB", at most 150 MB), and "Best on Wi-Fi". **Download** fetches it, with a progress bar and **Cancel**; it goes on if the user returns to the map, and the trip then shows "Offline map ready". If 2 areas are already stored, the app first asks which one to delete. If no region covers the area, it offers to request one (DESIGN.md section 7.4). *(flow 34, UI-33, step 5a)*
 - **"Save trip to phone"** asks: the trip only, or with my local sites; shows the warning; then the phone's own save (DESIGN.md sections 3.3, 3.4). *(flow 33, UI-47, step 5)*
-- **"Group"** offers to start a group, invite, share my location, or leave (DESIGN.md section 9). *(flows 42–45, UI-48, release C)*
-- **"My requests"** lists the requests sent from this phone and their results, and offers to ask to add my changes or my trip (DESIGN.md section 8.5). *(flows 46 and 47, UI-49, release D)*
-- **"Send feedback"** works as in DESIGN.md section 13.5. *(flow 39, UI-38, step 5a)*
-- **"Settings and About"** holds the settings, the notices list, and the privacy notice (DESIGN.md sections 14.1, 14.2). *(flow 40, UI-39, step 5a)*
+- **"Group"** offers to start a group, invite, share my location, or leave (DESIGN.md section 9). *(flows 41–44, UI-48, release C)*
+- **"Send feedback"** works as in DESIGN.md section 13.5. *(flow 38, UI-38, step 5a)*
+- **"Settings and About"** holds the settings, the notices list, and the privacy notice (DESIGN.md sections 14.1, 14.2). *(flow 39, UI-39, step 5a)*
 - **Settings → "Offline maps"** shows the 2 slots, each with its trip, its size in km² and MB, and its date. Tapping one shows its area on the map. **Change area** reopens the offline map's rectangle for that trip (UI-33); **Delete** frees the slot after asking. An area with a newer version shows **Update**, asked first (DESIGN.md section 3.1). *(flow 35, UI-34, step 5a)*
 
 ### Screen 14. A note from the app
@@ -262,10 +262,9 @@ What the app starts by itself: a short card over the map, under the title, with 
 - **The first trip opened:** a welcome note: tap a pin for details, a chip to filter, the buttons for more. *(flow 4, steps 2–4)*
 - **Nothing found at start, as after the phone wiped the app's data:** the recovery screen, with Restore (DESIGN.md section 3.3). *(flow 5, step 5)*
 - **A download fails for lack of a connection:** a short message; the trips on the phone still open. *(flow 6, steps 2 and 5a)*
-- **A newer version of the open trip,** at start: what changed, with Update or Not now. *(flow 36, UI-60, step 6)*
-- **A new version of the app,** at start: what is new, with Update or Not now. *(flow 37, UI-60, plan PR 4)*
-- **Far from the trip:** "My location" is tapped and every site of the open trip is more than 75 km away. The note says "Your trip is far from here", with "Back to the trip"; the map stays on the user, and the trip stays open. *(flow 49, step 5)*
-- **A harmful link is tapped:** the link is not opened, and the note offers the choices of DESIGN.md section 14.3.2, part 4. *(flow 38, step 5)*
+- **A new version of the app,** at start: what is new, with Update or Not now. *(flow 36, UI-60, plan PR 4)*
+- **Far from the trip:** "My location" is tapped and every site of the open trip is more than 75 km away. The note says "Your trip is far from here", with "Back to the trip"; the map stays on the user, and the trip stays open. *(flow 46, step 5)*
+- **A harmful link is tapped:** the link is not opened, and the note offers the choices of DESIGN.md section 14.3.2, part 4. *(flow 37, step 5)*
 
 ## 4. Every flow, and its screen
 
@@ -283,7 +282,7 @@ Every flow that needs the screen, in one list, with the screen where it starts, 
 | | **Getting a trip** | | | |
 | 7 | Add local trip, from a file | 3 | Step 2 | ✅ Done |
 | 8 | Download from `trip-db` | 3, 4 | Step 2 | ✅ Done, as a flat list |
-| 9 | The trip list by continent, country, and city | 4 | Step 6 | Not yet |
+| 9 | The trip list by region and country | 4 | Step 2 (plan PR 25) | Not yet |
 | 10 | The checker's report, and its questions | 5 | Step 2 | ✅ Done |
 | 11 | The same trip already on the phone | 5 | Step 5 | Not yet |
 | 12 | Start a new trip | 3 | Step 6 | Not yet |
@@ -292,7 +291,7 @@ Every flow that needs the screen, in one list, with the screen where it starts, 
 | | **Viewing a trip** | | | |
 | 15 | See the trip on the map | 1 | Step 2 | ✅ Done, simple pins |
 | 16 | My location, follow me | 1 | Step 1 | ✅ Done |
-| 49 | Far from the trip: My location finds every site of the open trip more than 75 km away | 14 | Step 5 | Not yet |
+| 46 | Far from the trip: My location finds every site of the open trip more than 75 km away | 14 | Step 5 | Not yet |
 | 17 | Switch legend | 6 | Step 3 | Not yet |
 | 18 | Show or hide entries | 1, 6 | Step 3 | Not yet |
 | 19 | Every entry of a legend | 6 | Step 3 | Not yet |
@@ -315,20 +314,17 @@ Every flow that needs the screen, in one list, with the screen where it starts, 
 | 34 | Download an offline map | 13 | Step 5a | Not yet |
 | 35 | Manage offline maps | 13 | Step 5a | Not yet |
 | | **Updates, feedback, settings** | | | |
-| 36 | A trip update offered | 14 | Step 6 | Not yet |
-| 37 | An app update offered | 14 | Plan PR 4 | Not yet |
-| 38 | A harmful link blocked | 14 | Step 5 | Not yet |
-| 39 | Send feedback | 13 | Step 5a | Not yet |
-| 40 | Settings and About | 13 | Step 5a | Not yet |
-| 41 | The Back button | Every screen (section 2) | Steps 2–4 | Not yet |
-| | **Groups and requests (outline only)** | | | |
-| 42 | Start a group | 13, 2 | Release C | Not yet |
-| 43 | Invite and join | 13 | Release C | Not yet, not drawn |
-| 44 | Share my location | 13 | Release C | Not yet, not drawn |
-| 45 | Leave a group | 13 | Release C | Not yet |
-| 46 | Ask to add my changes, or my trip | 13 | Release D | Not yet |
-| 47 | My requests | 13 | Release D | Not yet |
-| 48 | The big-screen layout | DESIGN.md section 4.3 | Release F | Not yet, not drawn |
+| 36 | An app update offered | 14 | Plan PR 4 | Not yet |
+| 37 | A harmful link blocked | 14 | Step 5 | Not yet |
+| 38 | Send feedback | 13 | Step 5a | Not yet |
+| 39 | Settings and About | 13 | Step 5a | Not yet |
+| 40 | The Back button | Every screen (section 2) | Steps 2–4 | Not yet |
+| | **Groups (outline only)** | | | |
+| 41 | Start a group | 13, 2 | Release C | Not yet |
+| 42 | Invite and join | 13 | Release C | Not yet, not drawn |
+| 43 | Share my location | 13 | Release C | Not yet, not drawn |
+| 44 | Leave a group | 13 | Release C | Not yet |
+| 45 | The big-screen layout | DESIGN.md section 4.3 | Release F | Not yet, not drawn |
 
 Releases C to F are in outline only: they will change before they are built, and their screens are drawn when they start.
 
