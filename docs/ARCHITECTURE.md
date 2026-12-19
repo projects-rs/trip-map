@@ -76,11 +76,16 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `tests/document-links.node.spec.ts` | Every link and image in the committed `.md` files points to an existing file, and a link to a heading to an existing heading |
 | `tests/review-marks.node.spec.ts` | No committed document holds a review mark; marking then unmarking gives a document back exactly |
 | `tools/package-fields.ts` | Reads single fields of a `package.json` text for `check-version.ts`, refusing text that is not a JSON object; a module of its own so its bad-input tests can call it |
+| `tools/countries.ts` | Every country of the UN's list of world regions (M49): its code, English name, and region, for `trip-db`'s folders and registry; `folderName` writes a name as a folder name (DESIGN.md 12.1) |
+| `tools/trip-index.ts` | `trip-db`'s check and registry: `check` judges the trips a `trip-db` pull request adds or changes (the checker's public rules, the folders, the name, an id used twice, bad trips still bad) and prints the trip list; `write` checks every trip and writes `registry.json` when `trip-db` is published. Run by `trip-db`'s workflows from a fixed version of `trip-map` (DESIGN.md 12.1) |
+| `tools/check-coordinates.ts` | Looks up a trip's sites in OpenStreetMap (Nominatim, one request a second, answers kept in `.cache/`) and lists those more than 50 m off, not found, or not with 6 decimals (DESIGN.md 10.1) |
+| `tests/trip-index.node.spec.ts`, `tests/check-coordinates.node.spec.ts` | The two tools on fake trip-db folders, and with a fake search service on this computer; with wrong and harmful inputs |
 | `tests/trip-format.node.spec.ts` | The example trip of DESIGN.md 10 follows the schema, and broken trips are caught; the checking is done by Ajv, the standard JSON Schema checker (which the build also uses, `tools/compile-schema.ts`) |
 | `tests/install-help.spec.ts` | Phone tests of the install card: shown on Android's first open, closed for good, the button with and without Chrome's offer, in an app's own browser, in the installed app, with storage refused, and not yet on iPhone |
 | `tests/install-and-security.spec.ts` | Phone tests of the manifest, the icons, and the security policy, which must block a planted script and never block the app itself; and that nothing leaves the phone except to our site and the map server |
 | `tests/*.node.spec.ts` | Tests of the build tools, with no page: bad inputs called directly, or a tool run on fake files in a temporary folder; Playwright's "Node" project runs them once, not once per phone |
 | `.claude/skills/reviewing-security/` | The independent review of a sensitive pull request, for security, privacy, and rights, by a session that did not write it (DESIGN.md section 13.6) |
+| `.claude/skills/updating-trips/` | How an agent adds or changes a public trip in `trip-db`: where it goes, positions from OpenStreetMap, and the two tools before the pull request |
 | `.claude/skills/raising-version/` | The rules for choosing and raising the version (`npm run version:patch` or `version:minor`) |
 
 ## From source to phone

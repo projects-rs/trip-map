@@ -133,20 +133,23 @@ How the list behaves:
 
 Every way to get a trip (DESIGN.md section 3.1, "Ways to get a trip"; section 3.4). Reached from Trips ("+ Add trip") or from Add. A choice whose step is not built yet is shown grey.
 
-- **"Trip list"** opens the list of public trips (screen 4). *(flows 8 and 9, UI-50: step 2 as a flat list, step 6 by place)*
+- **"Trip list"** opens the list of public trips (screen 4). *(flows 8 and 9, UI-50, step 2: a flat list, then by place, plan PR 25)*
 - **"Add local trip"** opens the phone's file picker; the chosen trip is checked (screen 5). *(flow 7, UI-51, step 2)*
 - **"Start a new trip"** opens a form for its name and place. *(flow 12, UI-52, step 6)*
 - **"Paste trip"** opens a box to paste a trip's text from anywhere: a message, a note, or an AI chat; the trip is then checked (screen 5). *(flow 13, UI-53, step 2, plan PR 35)*
   - **The box** takes the text with the phone's own Paste (a long press in the box); the app never reads the clipboard itself (DESIGN.md section 14.3.1, L5). *(flow 13, UI-63, step 2, plan PR 35)*
   - **"Open the trip"** checks the text from its first `{` to its last `}`, so the words an AI chat writes around a trip are left out. It is grey while the box is empty, and sits above the box, so the tray at half height never hides it. A problem's Close comes back to an empty box. *(flow 13, UI-64, step 2, plan PR 35)*
 
-### Screen 4. The trip list: continent, country, city, trip
+### Screen 4. The trip list: by place, or all trips
 
 <img alt="The trip list" src="images/gui-04-trip-list.svg" width="300">
 
-- **Tapping a row** opens the next level: continent → country → city → trip. Tapping a trip downloads it, and it is checked (screen 5). *(flow 9, UI-54, step 6)*
+- **At the top,** two choices: **By place** and **All trips**. *(flows 8 and 9, UI-65, step 2, plan PR 25)*
+- **By place** shows a row for each region that has trips, then for each of its countries, then the trips. Tapping a row opens the next level, and ‹ goes one level up. A level with only one row is still shown, so the same taps always lead to the same place. *(flow 9, UI-54, step 2, plan PR 25)*
+- **All trips** shows every trip in one list, with its country and city. *(flow 8, UI-54, step 2)*
+- **Tapping a trip** downloads it, and it is checked (screen 5). *(flows 8 and 9, UI-54, step 2)*
 
-Each level shows how many trips it holds; the path at the top shows where the user is, and ‹ goes one level up. Until step 6, the list is flat: every trip, with its city (plan PR 28). A long list is DESIGN.md section 15, question 13.
+Each row of a region or a country shows how many trips it holds, and the path at the top shows where the user is. Only regions and countries that have trips appear, and the test trips are a group of their own, "Test trips" (the owner's decisions; DESIGN.md section 12.1). The names come from the registry. Until plan PR 25, the list is flat: every trip, with its city (plan PR 28). The drawing still shows the first plan, with a city level; plan PR 25 draws it again. A long list is DESIGN.md section 15, question 13.
 
 ### Screen 5. The checker's report
 
@@ -283,7 +286,7 @@ Every flow that needs the screen, in one list, with the screen where it starts, 
 | | **Getting a trip** | | | |
 | 7 | Add local trip, from a file | 3 | Step 2 | ✅ Done |
 | 8 | Download from `trip-db` | 3, 4 | Step 2 | ✅ Done, as a flat list |
-| 9 | The trip list by continent, country, and city | 4 | Step 6 | Not yet |
+| 9 | The trip list by region and country | 4 | Step 2 (plan PR 25) | Not yet |
 | 10 | The checker's report, and its questions | 5 | Step 2 | ✅ Done |
 | 11 | The same trip already on the phone | 5 | Step 5 | Not yet |
 | 12 | Start a new trip | 3 | Step 6 | Not yet |

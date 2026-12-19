@@ -14,6 +14,13 @@ Everything the app uses that it did not write itself, with its license and the c
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) data | The street map | — | Open Database License (ODbL) | "© OpenStreetMap contributors", shown on the map with a link |
 | OpenStreetMap tile server | Map images while online | — | [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/) | Light use only; no bulk or offline downloading |
 
+## Used by `trip-db`'s tools, not by the app
+
+| What | Used for | License | Credit and notes |
+| --- | --- | --- | --- |
+| [UN M49](https://unstats.un.org/unsd/methodology/m49/overview/), "Standard country or area codes for statistical use", United Nations Statistics Division | `tools/countries.ts`: each country's English name and region, copied once | No license written for the list itself; the UN's data site (UNdata) lets its data be copied and shared with the source credited (the owner's decision to use it so) | Source: United Nations Statistics Division, M49. The MIT notice at the top of `tools/countries.ts` covers our code in it, not the UN's data |
+| [Nominatim](https://nominatim.org), OpenStreetMap's search service | `tools/check-coordinates.ts`: finding each site's position | [Usage policy](https://operations.osmfoundation.org/policies/nominatim/); its data is OpenStreetMap's (ODbL) | One request a second, answers kept, the program named; a trip built from it credits "© OpenStreetMap contributors" |
+
 ## How libraries reach the app
 
 Libraries are not stored in this repository. The build (`npm run build`) packs each one, from its official npm package at the exact version in `package.json` and `package-lock.json`, into the app's own file, and publishes its license in `licenses/` (DESIGN.md sections 13.7 and 13.9.6). `package.json` is the one place a version is written; Dependabot proposes updates as pull requests. Build tools that are not published with the app (the TypeScript compiler, esbuild, Leaflet's type descriptions, ESLint, Playwright, Ajv) are listed in `package.json` only.
