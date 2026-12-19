@@ -399,6 +399,20 @@ body[data-tray="full"] #message {
   width: 100%;
   text-align: left;
 }
+/* The trip list's two modes (UI-65): two halves of one row; the pressed one is filled. */
+.list-modes {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.list-modes button {
+  flex: 1;
+}
+.list-modes button[aria-pressed="true"] {
+  border-color: var(--active);
+  background: var(--active);
+  color: #ffffff;
+}
 
 /* The checker's report (screen 5, DESIGN.md section 10.2). */
 .trip-report ul {

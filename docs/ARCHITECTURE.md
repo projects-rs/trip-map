@@ -25,7 +25,9 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `src/trips-view.ts` | class `TripsView`: the trip's title at the top (UI-01, it only shows the name), the Trips view with the trip on the phone, and "+ Add trip" (UI-32) with its choices: "Add local trip", "Paste trip", and "Download a trip" |
 | `src/add-trip.ts` | class `AddTrip`: "Add local trip" (the phone's file picker), the checker's report with "Remove the link", "Open anyway", and "Copy for the AI", shown as a step of the tray; `checkText` also takes downloaded trips, and `checkKept` the kept trip at start-up |
 | `src/paste-trip.ts` | class `PasteTrip`: "Paste trip", a box where the user pastes a trip's text with the phone's own paste (the app never reads the clipboard itself, DESIGN.md 14.3.1, L5); "Open the trip" keeps the text from the first `{` to the last `}` (`tripTextIn`), so the words an AI chat adds around a trip are left out, and hands it to `AddTrip.checkText` |
-| `src/download-trip.ts` | class `DownloadTrip`: "Download a trip" from `trip-db`'s `registry.json`, its list shown as a step of the tray; shows only entries whose file is in `trip-db`'s `trips/` |
+| `src/download-trip.ts` | class `DownloadTrip`: "Download a trip" from `trip-db`'s `registry.json`, with each trip's region and country; keeps only entries whose file is in `trip-db`'s `trips/`; closes the list's steps before a trip is downloaded |
+| `src/trip-list.ts` | class `TripList`: the trip list's three views, "By place" (regions, countries, trips, each a step of the tray) and "All trips" (UI-65) |
+| `src/trip-places.ts` | functions `groupTrips`, `groupLabel`, `tripLabel`: groups the list's trips by region or country, with their counts, the test trips last |
 | `src/check-in-background.ts` | `checkInBackground(text, context)`: runs the checker in a Web Worker, stopped after `CHECK_TIME_LIMIT_MS` (10 s, DESIGN.md 10.2) |
 | `src/check-worker.ts` | The worker itself, packed as `js/check-worker.js`: checks one text and sends the result back |
 | `src/pins.ts` | class `TripPins`: one simple pin per site, its name on tap, and the map moved to the trip |
@@ -46,6 +48,8 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `src/format/known-fields.ts` | Rule I12's notes on fields the format does not know; the known fields come with the compiled schema (`tools/compile-schema.ts`) |
 | `tools/compile-schema.ts` | Part of build stage 5: Ajv compiles the schema of `FORMAT_VERSION` into plain JavaScript, `src/format/trip-shape.cjs` (build output, never committed), with the fields the format knows and the longest list it allows, so the phone never needs Ajv's compiler and the trip's version is written only in `src/format/trip.ts` |
 | `src/format/trip-shape.d.cts` | Types only: what the compiled schema checker returns; a true tells the compiler the data is a `Trip` |
+| `tests/trip-list.spec.ts` | The trip list on the phone: regions, countries, trips, ‹ between them, "All trips", and a tapped trip opening |
+| `tests/trip-places.node.spec.ts` | The grouping by place: the order of the groups, their counts, and unusual names |
 | `tests/check-trip.node.spec.ts` | Each rule of the checker with a trip that breaks it, ordinary text in many languages, and harmful and unusual inputs |
 | `src/install.ts` | class `InstallHelp`: the install card on Android, its button (Chrome's install offer, or the menu's item), "Open in Chrome" in an app's own browser, and when the card was closed (hidden for 7 days); asks Chrome whether the app is installed, and checks again on coming back to the tab |
 | `tsconfig.json` | The compiler's settings: strict, every warning an error; it only checks (`noEmit`), and esbuild writes the JavaScript |
@@ -117,6 +121,7 @@ index.html
        ├─ add-trip.ts   new AddTrip(…)      → the file picker; the report
        ├─ paste-trip.ts new PasteTrip(…)    → the paste box → AddTrip.checkText
        ├─ download-trip.ts new DownloadTrip(…) → fetch /trip-db/registry.json and a trip
+       ├─ trip-list.ts  new TripList(…)     → By place / All trips → DownloadTrip.download
        ├─ check-in-background.ts → js/check-worker.js (format/check-trip.ts), 10 s limit
        ├─ pins.ts       new TripPins(map)   → one pin per site
        ├─ trip-store.ts the kept trip's text and its accepted version (localStorage) → app-version.ts

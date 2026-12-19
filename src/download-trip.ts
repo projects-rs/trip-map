@@ -4,9 +4,10 @@
 // "Download a trip" (DESIGN.md sections 3.1 and 12.1, plan PR 28): lists the trips in trip-db's
 // registry.json, and downloads the one the user taps, then hands its text to "Add local trip"'s
 // checker. trip-db is published at the app's own address, so the security policy allows it.
-// A simple first form of step 6's trip list.
+// The list itself, by place or all at once, is shown by src/trip-list.ts (plan PR 25).
 
 import { MAX_FILE_SIZE, TOO_LARGE } from "./format/check-trip.ts";
+import { type ListedTrip, OTHER_PLACES } from "./trip-places.ts";
 
 /** trip-db's address, on the app's own website (DESIGN.md section 12.1). */
 const TRIP_DB = "/trip-db/";
@@ -17,40 +18,55 @@ const TRIP_FILE = /^trips\/[a-z0-9-]+(?:\/[a-z0-9-]+)*\.json$/;
 /** The most trips the list shows, so a huge registry cannot fill the screen or the memory. */
 const MAX_TRIPS = 200;
 
-/** One trip of the registry, as the list shows it. */
-type RegistryTrip = { title: string; city: string; file: string };
-
 /** The page's elements "Download a trip" needs, and where its file goes; given by main.ts. */
 export type DownloadTripParts = {
-  list: HTMLUListElement;
-  /** Opens the trip list's view in the tray, and goes one step back from it (src/tray.ts). */
-  openList: () => void;
+  /** Shows the trips in the list's views (src/trip-list.ts). */
+  showList: (trips: ListedTrip[]) => void;
+  /** Goes one step back in the tray (src/tray.ts). */
   closeList: () => void;
   showMessage: (text: string) => void;
   /** Called with a downloaded trip's text, to be checked like a picked file. */
   onText: (text: string) => Promise<void>;
 };
 
-/** Reads one registry entry; null when it lacks a title, or its file is not a trip file in trip-db. */
-function readEntry(entry: unknown): RegistryTrip | null {
+/** A text field of a registry entry, or "" when it is missing or not text. */
+function textField(entry: object, name: string): string {
+  const value: unknown = Reflect.get(entry, name);
+  return typeof value === "string" ? value : "";
+}
+
+/**
+ * Reads one registry entry; null when it lacks a title, or its file is not a trip file in trip-db. A trip
+ * with no region is placed under "Other places"; one with no country name under its country code, or else
+ * under "Other places" too.
+ */
+function readEntry(entry: unknown): ListedTrip | null {
   // prettier-ignore
   if ((typeof entry !== "object") || (entry === null)) return null;
   const title: unknown = Reflect.get(entry, "title");
-  const city: unknown = Reflect.get(entry, "city");
   const file: unknown = Reflect.get(entry, "file");
   // prettier-ignore
   if ((typeof title !== "string") || (typeof file !== "string")) return null;
   if (!TRIP_FILE.test(file)) return null; // never a path that leaves trip-db's trips/
-  return { title, city: typeof city === "string" ? city : "", file };
+  const region = textField(entry, "region");
+  const countryName = textField(entry, "countryName");
+  const country = countryName === "" ? textField(entry, "country") : countryName;
+  return {
+    title,
+    city: textField(entry, "city"),
+    region: region === "" ? OTHER_PLACES : region,
+    country: country === "" ? OTHER_PLACES : country, // never an empty row (security review of plan PR 25)
+    file,
+  };
 }
 
 /** The registry's trips that can be shown; entries in a wrong form are left out. */
-function readRegistry(data: unknown): RegistryTrip[] {
+function readRegistry(data: unknown): ListedTrip[] {
   // prettier-ignore
   if ((typeof data !== "object") || (data === null)) return [];
   const entries: unknown = Reflect.get(data, "trips");
   if (!Array.isArray(entries)) return [];
-  const trips: RegistryTrip[] = [];
+  const trips: ListedTrip[] = [];
   for (const entry of entries.slice(0, MAX_TRIPS)) {
     const trip = readEntry(entry);
     if (trip !== null) trips.push(trip);
@@ -68,7 +84,7 @@ function isTooLarge(response: Response): boolean {
   return size > MAX_FILE_SIZE;
 }
 
-/** "Trip list" (opened from "Add trip", src/trips-view.ts) and the download of one trip. */
+/** "Trip list" (opened from "Add trip", src/trips-view.ts): the registry's download, and one trip's. */
 export class DownloadTrip {
   constructor(private readonly parts: DownloadTripParts) {}
 
@@ -84,32 +100,16 @@ export class DownloadTrip {
         this.parts.showMessage("There are no trips in the trip list yet.");
         return;
       }
-      this.showList(trips);
+      this.parts.showList(trips);
     } catch {
       // No connection, or a broken registry: the user can try again later.
       this.parts.showMessage("The trip list could not be downloaded. Check the connection and try again.");
     }
   };
 
-  /** Fills the list: each trip as a button with its title and city, as plain text (DESIGN.md section 14.3). */
-  private showList(trips: RegistryTrip[]): void {
-    const items: HTMLLIElement[] = [];
-    for (const trip of trips) {
-      const choice = document.createElement("button");
-      choice.type = "button";
-      choice.textContent = trip.city === "" ? trip.title : `${trip.title} (${trip.city})`;
-      choice.addEventListener("click", () => void this.download(trip.file));
-      const item = document.createElement("li");
-      item.append(choice);
-      items.push(item);
-    }
-    this.parts.list.replaceChildren(...items);
-    this.parts.openList();
-  }
-
-  /** Downloads one trip's file and hands it to the checker. */
-  private async download(file: string): Promise<void> {
-    this.parts.closeList();
+  /** Closes the list's open steps, then downloads one trip's file and hands it to the checker. */
+  download = async (file: string, steps: number): Promise<void> => {
+    for (let step = 0; step < steps; step++) this.parts.closeList();
     let text: string;
     try {
       const response = await fetch(`${TRIP_DB}${file}`, { cache: "no-cache" });
@@ -124,5 +124,5 @@ export class DownloadTrip {
       return;
     }
     await this.parts.onText(text);
-  }
+  };
 }

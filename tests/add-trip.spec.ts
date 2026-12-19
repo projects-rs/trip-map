@@ -169,8 +169,8 @@ async function fakeTripDb(page: Page, registry: unknown): Promise<void> {
  * What: "Trip list" lists trip-db's trips and opens the one tapped; entries whose file would leave
  *       trip-db's trips/ folder are never shown.
  * How: A made-up registry with one good entry, one pointing to another website, and one with "..";
- *      choose "Trip list"; expect one choice; tap ‹ and expect "Add trip" again; choose "Trip list" again;
- *      tap the choice; expect two pins.
+ *      choose "Trip list", then "All trips"; expect one choice; tap ‹ and expect "Add trip" again; choose
+ *      "Trip list" again; tap the choice; expect two pins.
  * Interface: UI "Add trip" → "Trip list" → download-trip.DownloadTrip → add-trip.AddTrip.checkText → pins.TripPins
  * Threat: a registry entry that points the download to another website or folder.
  * Hazard: the app fetching a file the owner never reviewed.
@@ -186,6 +186,7 @@ test("Download a trip lists trip-db's trips and opens one", async ({ page }) => 
   await openApp(page);
   await openAddTrip(page);
   await page.locator("#choice-trip-list").tap();
+  await page.locator("#trip-list-all").tap();
   const choices = page.locator("#trip-list-items button");
   await expect(choices).toHaveCount(1);
   await expect(choices).toHaveText("Test trip (Testville)");
@@ -228,7 +229,7 @@ test("an empty trip list says so", async ({ page }) => {
 
 /**
  * What: A trip file from trip-db over the size limit is refused before it is read, as a picked file is.
- * How: A made-up registry with one entry whose file is 600 KB; choose "Trip list"; tap it; expect the
+ * How: A made-up registry with one entry whose file is 600 KB; choose "Trip list", "All trips"; tap it; expect the
  *      "too large" message, no report, and no pins.
  * Interface: UI "Trip list" → download-trip.DownloadTrip (isTooLarge, MAX_FILE_SIZE) → the message line
  * Threat: a huge file in trip-db, by mistake or on purpose.
@@ -243,6 +244,7 @@ test("a downloaded trip that is too large is refused before it is read", async (
   await openApp(page);
   await openAddTrip(page);
   await page.locator("#choice-trip-list").tap();
+  await page.locator("#trip-list-all").tap();
   await page.locator("#trip-list-items button").tap();
   await expect(page.locator("#message")).toContainText("too large");
   await expect(page.locator("#trip-report")).toBeHidden();
