@@ -8,6 +8,7 @@ import { createMap } from "./map.ts";
 import { MyLocation } from "./location.ts";
 import { InstallHelp, browserStorage } from "./install.ts";
 import { TripPins } from "./pins.ts";
+import { LegendFilter } from "./legend.ts";
 import { AddTrip, type KeptOutcome } from "./add-trip.ts";
 import { DownloadTrip } from "./download-trip.ts";
 import { TripList } from "./trip-list.ts";
@@ -17,7 +18,7 @@ import { TripsView } from "./trips-view.ts";
 import { Tray } from "./tray.ts";
 import { checkInBackground } from "./check-in-background.ts";
 import { loadKeptTrip, saveTripText } from "./trip-store.ts";
-import type { Trip } from "./format/trip.ts";
+import type { Legend, Trip } from "./format/trip.ts";
 
 /** How long a message stays on the screen, in milliseconds. */
 const MESSAGE_TIME_MS = 6000;
@@ -100,10 +101,19 @@ const pasteParts = {
   box: requireElement("paste-trip-box", HTMLTextAreaElement),
   openButton: requireElement("paste-trip-open", HTMLButtonElement),
 };
+const legendParts = {
+  chips: requireElement("legend-chips", HTMLDivElement),
+  names: requireElement("legend-names", HTMLDivElement),
+  entries: requireElement("legend-entries", HTMLUListElement),
+  showAllButton: requireElement("legend-show-all", HTMLButtonElement),
+  hideAllButton: requireElement("legend-hide-all", HTMLButtonElement),
+  body: document.body,
+};
 const sheet = requireElement("tray-sheet", HTMLElement);
 const trayParts = {
   sheet,
   handle: requireElement("tray-handle", HTMLButtonElement),
+  chips: legendParts.chips,
   views: findAll(sheet, ".view", HTMLElement),
   backButtons: findAll(sheet, ".back", HTMLButtonElement),
   mainButtons: findAll(requireElement("tray-buttons", HTMLElement), "button", HTMLButtonElement),
@@ -156,10 +166,14 @@ function start(): void {
   new MyLocation(map, button, showMessage);
   const pins = new TripPins(map);
   const storage = browserStorage();
+  // Every change of the legend draws the pins again (docs/GUI.md, screens 1 and 6)
+  const onChange = (shown: Legend | undefined, hidden: ReadonlySet<string>): void => pins.draw(shown, hidden);
+  const legend = new LegendFilter({ ...legendParts, storage, onChange });
   const tray = new Tray({ ...trayParts, showMessage });
   map.on("click", tray.close); // a tap on the map closes the tray (docs/GUI.md, section 2)
   const show = (trip: Trip): void => {
     pins.show(trip);
+    legend.load(trip);
     trips.showTrip(trip);
   };
 

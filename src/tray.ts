@@ -6,7 +6,7 @@
 // heights. Built once, in its final look: a button whose step is not built yet is grey and says
 // "Coming soon" (docs/GUI.md, section 5). Each later step only adds its view.
 
-/** The tray's three heights (docs/GUI.md, section 2): small shows only the handle, for now. */
+/** The tray's three heights (docs/GUI.md, section 2): small shows only the handle and the legend's chips. */
 export type TrayHeight = "small" | "half" | "full";
 
 /** The heights, from low to high. */
@@ -27,10 +27,7 @@ const TAP_DISTANCE_PX = 10;
 /** What a grey button says (docs/GUI.md, section 5). */
 const COMING_SOON = "Coming soon";
 
-/**
- * The view a closed tray opens when the handle is pulled up: the only one built before step 3. From step 3,
- * the last view used, or this one when there is none (docs/GUI.md, section 5).
- */
+/** The view a closed tray opens when the handle is pulled up and no view was used yet (docs/GUI.md, section 5). */
 const FIRST_VIEW = "trips";
 
 /** The page's elements of the tray, and how to show a message; given by main.ts. */
@@ -38,6 +35,8 @@ export type TrayParts = {
   /** The sheet above the button row; its data-height is read by the CSS. */
   sheet: HTMLElement;
   handle: HTMLButtonElement;
+  /** The legend's chips under the handle (src/legend.ts): shown in the closed tray, so a drag stops above them. */
+  chips: HTMLElement;
   /** Every view inside the sheet, each named by its data-view. */
   views: HTMLElement[];
   /** The ‹ at the top of each view (UI-17). */
@@ -74,6 +73,8 @@ export class Tray {
   /** The open steps, first to last; the last one is shown. Empty when the tray is closed. */
   private steps: string[] = [];
   private height: TrayHeight = "small";
+  /** The first view of the last opened steps, which the handle reopens (docs/GUI.md, section 5). */
+  private lastView = FIRST_VIEW;
   /** Whether the browser's history holds our entry, which the phone's Back button removes. */
   private hasBackEntry = false;
   private dragStartY = 0;
@@ -99,6 +100,7 @@ export class Tray {
 
   /** Opens a view as the next step; a closed tray opens at half height, so the map stays in sight. */
   show = (view: string): void => {
+    if (this.steps.length === 0) this.lastView = view;
     this.steps.push(view);
     if (this.height === "small") this.height = "half";
     this.addBackEntry();
@@ -178,13 +180,13 @@ export class Tray {
 
   /**
    * Moves the sheet under the finger with transform only, so the phone does not lay out the page again;
-   * never above its full height, nor below its handle. offsetTop is the sheet's place at full height.
+   * never above its full height, nor below its handle and chips. offsetTop is the sheet's place at full height.
    */
   private followFinger = (): void => {
     this.isFramePending = false;
     if (!this.isDragging) return; // the finger left before this frame
     const sheet = this.parts.sheet;
-    const lowest = sheet.offsetHeight - this.parts.handle.offsetHeight;
+    const lowest = sheet.offsetHeight - this.parts.handle.offsetHeight - this.parts.chips.offsetHeight;
     const wanted = this.fingerY - this.grabOffset - sheet.offsetTop;
     const offset = Math.min(Math.max(wanted, 0), lowest);
     sheet.style.transform = `translateY(${offset}px)`;
@@ -218,7 +220,7 @@ export class Tray {
       this.close();
       return;
     }
-    if (this.steps.length === 0) this.show(FIRST_VIEW);
+    if (this.steps.length === 0) this.show(this.lastView);
     this.height = height;
     this.render();
   }

@@ -2,14 +2,14 @@
 // Copyright (c) 2026 The Trip Map authors
 //
 // The open trip's sites on the map (DESIGN.md section 5.1): each pin shows its site's icon in
-// white on its groups' colors in the trip's first legend, split into slices for a site in several
-// groups, and a tap shows its name. Choosing another legend comes in plan PR 11; the site card in
-// plan PR 12.
+// white on its groups' colors in the active legend, split into slices for a site in several
+// groups, and a tap shows its name. A site whose groups are all hidden has no pin (docs/GUI.md,
+// screen 1). The site card comes in plan PR 12.
 
 import { L, type Leaflet } from "./leaflet.ts";
-import type { Trip } from "./format/trip.ts";
+import type { Legend, Trip } from "./format/trip.ts";
 import iconSet from "../icons/icons.json" with { type: "json" };
-import { pieBackground, pinSlices, siteColors, type PinSlices } from "./pin-slices.ts";
+import { pieBackground, siteColors, sitePin, type PinSlices } from "./pin-slices.ts";
 
 /** Space kept around the sites when the map fits them on the screen, in pixels. */
 const FIT_PADDING = 40;
@@ -21,35 +21,48 @@ const PIN_SIZE = 30;
 const KNOWN_ICONS = new Set<string>();
 for (const icon of iconSet.icons) KNOWN_ICONS.add(icon.id);
 
-/** The open trip's pins: replaced as a whole when another trip opens. */
+/** The open trip's pins: drawn again as a whole when the legend or what it shows changes. */
 export class TripPins {
   private readonly layer: Leaflet.LayerGroup;
+  private trip: Trip | undefined;
 
   constructor(private readonly map: Leaflet.Map) {
     this.layer = L.layerGroup().addTo(map);
   }
 
-  /** Shows a trip's sites, and moves the map to the trip's start, or to show all its sites. */
+  /**
+   * Keeps a newly opened trip, and moves the map to its start, or to show all its sites. Its pins are
+   * drawn by draw(), which the legend calls once it has chosen what to show (src/legend.ts).
+   */
   show(trip: Trip): void {
-    this.layer.clearLayers();
-    // The first legend colors the pins until plan PR 11 lets the user choose one
-    const colorsBySite = siteColors(trip.legends[0]);
+    this.trip = trip;
+    if (trip.start !== undefined) {
+      this.map.setView([trip.start.lat, trip.start.lng], trip.start.zoom);
+      return;
+    }
     const corners: Leaflet.LatLngTuple[] = [];
-    for (const site of trip.sites) {
-      const icon = pinIcon(site.icon, pinSlices(colorsBySite.get(site.id)));
-      const pin = L.marker([site.lat, site.lng], { icon, keyboard: false });
+    for (const site of trip.sites) corners.push([site.lat, site.lng]);
+    this.map.fitBounds(corners, { padding: [FIT_PADDING, FIT_PADDING] });
+  }
+
+  /**
+   * Draws the open trip's pins in a legend's colors, leaving out the sites the hidden entries hide. All
+   * pins are made again: it runs only on a tap, and a trip has at most a few hundred sites.
+   */
+  draw(legend: Legend | undefined, hidden: ReadonlySet<string>): void {
+    this.layer.clearLayers();
+    const sites = this.trip?.sites ?? [];
+    const colorsBySite = siteColors(legend, hidden);
+    for (const site of sites) {
+      const slices = sitePin(colorsBySite.get(site.id), hidden);
+      if (slices === null) continue; // all its groups are hidden
+      const pin = L.marker([site.lat, site.lng], { icon: pinIcon(site.icon, slices), keyboard: false });
       // The name as plain text, never as HTML (DESIGN.md section 14.3): Leaflet would read a text
       // as HTML, so it gets a ready element whose text is set with textContent.
       const label = document.createElement("span");
       label.textContent = site.name;
       pin.bindPopup(label);
       pin.addTo(this.layer);
-      corners.push([site.lat, site.lng]);
-    }
-    if (trip.start !== undefined) {
-      this.map.setView([trip.start.lat, trip.start.lng], trip.start.zoom);
-    } else {
-      this.map.fitBounds(corners, { padding: [FIT_PADDING, FIT_PADDING] });
     }
   }
 }

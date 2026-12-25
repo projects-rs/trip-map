@@ -32,14 +32,14 @@ async function openApp(page: Page): Promise<void> {
 
 /**
  * What: A grey button says "Coming soon" and opens nothing; the tray stays as it was.
- * How: Close the tray with Trips; tap Legend, Search, Add, and More; expect the message each time, the
- *      tray small, and no button pressed.
- * Interface: UI-15, UI-09, UI-16, UI-10 → tray.Tray.onMainButton → the message line
+ * How: Close the tray with Trips; tap Search, Add, and More; expect the message each time, the tray
+ *      small, and no button pressed.
+ * Interface: UI-09, UI-16, UI-10 → tray.Tray.onMainButton → the message line
  */
 test("a grey button says Coming soon and opens nothing", async ({ page }) => {
   await openApp(page);
   await page.locator("#tray-trips").tap();
-  for (const id of ["#tray-legend", "#tray-search", "#tray-add", "#tray-more"]) {
+  for (const id of ["#tray-search", "#tray-add", "#tray-more"]) {
     await page.locator(id).tap();
     await expect(page.locator("#message")).toHaveText("Coming soon");
     await expect(page.locator("#tray-sheet")).toHaveAttribute("data-height", "small");

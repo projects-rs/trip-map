@@ -38,7 +38,7 @@ Use this order. Leave out a part marked "when" if it does not apply; keep every 
 | 3 | Open decisions and owner's settings | Two short checkbox lists at the top, where the reviewer sees them first (see below) | Always (settings: when the PR needs any) |
 | 4 | Change index | Tables of every changed file and every new, changed, or removed function, class, type, or constant, with a **Reviewed** box per row and links to the parts of the guide that explain it (see below). It is also the reviewer's progress list | Always |
 | 5 | Background links | The `background.md` sections for the topics this PR touches (section 1) | When any |
-| 6 | Reading order | Every file, in an order where each builds on the ones before, grouped in levels (0: what runs first; 1: the app; 2: tests and tools; 3: project rules), with the attention each needs: review carefully, read quickly, glance, or skip, and why | Always |
+| 6 | Reading order and run-time flow | Every file, in an order where each builds on the ones before, grouped in levels (0: what runs first; 1: the app; 2: tests and tools; 3: project rules), with the attention each needs: review carefully, read quickly, glance, or skip, and why. Then the **run-time flow**: the new code's steps in the order they run, with each step's file, function, and line (see below). The code review follows these steps | Always (the flow: when the PR changes code that runs) |
 | 7 | Code map | For each new or changed file: every name (constants, types, classes, functions, fields), its kind, what it does, and what it interacts with. For a changed file, only what changed | Always |
 | 8 | Line by line | For the files marked "review carefully": a table of lines, code, and meaning, with the C, C++, or Python equivalent where it helps | Always, for those files |
 | 9 | Behavior | State machines as a drawing, and a state × event table covering every cell | When the PR has a state machine or flow |
@@ -56,6 +56,19 @@ Use this order. Leave out a part marked "when" if it does not apply; keep every 
 - **What you changed during this review:** added once the review changes something, one line per change, until it is pushed.
 
 The PR description's summary follows the same form.
+
+**The run-time flow (part 6)** shows the reviewer how the parts connect, in the order the code runs, so the code is reviewed by following it, not file by file (the owner's decision):
+
+- **One table per trigger:** each way the new code is started, such as the app's start-up, a tap, a timer, or a message, gets its own short heading ("Flow A: a trip opens") and table.
+- **One row per step,** in run order, with three columns: #, Where, and What happens. "Where" names the call with its lines as links, such as `main.ts:176 → legend.ts:93 load`.
+- **"What happens" is written for a person who has not read the code:** one to three full, plain sentences saying what the step does, why it is needed, and what it changes on the screen or in the data, with any special case (an early return, a refused value). Code names are explained the first time they appear. It is not a note or a list of names (the owner's decision).
+- **A step shared by several flows** is written once, and the other flows point to it ("then steps 10 to 15 of flow A").
+- **Every new or changed function is a step of at least one flow,** from the top-level function the app calls down to the last function called: the author checks this against the change index. Types and constants do not run, so they are explained at the step that first uses them.
+- **An unchanged function a flow passes through** is marked "(unchanged)": it shows where the flow goes, and is not reviewed again.
+- **A call tree** (plain text) above the first table shows the whole path at a glance, each function with its file and line.
+- **Links point to the commit under review,** like every other link in the guide, so the line numbers stay right; after every push, check them again.
+- **The walk-through follows the flows:** the author explains the code step by step, a few lines at a time, and the reviewer approves a file in the change index once all its steps are covered. Files that do not run (the page's elements, styles, documents) keep the reading order.
+- A drawing (Mermaid) may sum the flows up above the tables when they branch.
 
 **The hazard alert (part 1).** When the PR matches a row of the sensitive table in DESIGN.md section 13.6, the guide starts with a ⚠️ alert, before anything else, with one line per hazard: **security**, **privacy**, or **rights** (copyright and licenses); what in the change raises it (a path, a new library and its license, code that reads the location, copied text); why; and **how and when it is handled**, so no point looks dropped:
 

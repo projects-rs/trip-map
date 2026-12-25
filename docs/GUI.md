@@ -292,9 +292,9 @@ Every flow that needs the screen, in one list, with the screen where it starts, 
 | 15 | See the trip on the map | 1 | Step 2 | ✅ Done: icons and group colors (step 3) |
 | 16 | My location, follow me | 1 | Step 1 | ✅ Done |
 | 46 | Far from the trip: My location finds every site of the open trip more than 75 km away | 14 | Step 5 | Not yet |
-| 17 | Switch legend | 6 | Step 3 | Not yet |
-| 18 | Show or hide entries | 1, 6 | Step 3 | Not yet |
-| 19 | Every entry of a legend | 6 | Step 3 | Not yet |
+| 17 | Switch legend | 6 | Step 3 | ✅ Done |
+| 18 | Show or hide entries | 1, 6 | Step 3 | ✅ Done: chips and switches; the site card's labels come in step 4 |
+| 19 | Every entry of a legend | 6 | Step 3 | ✅ Done |
 | 20 | The site card | 1, or 7 → 8 | Step 4 | Not yet |
 | 21 | Copy from a card | 8, 9 | Step 4 | Not yet |
 | 22 | Website, call, or e-mail a place | 8 | Step 4 | Not yet |
@@ -351,12 +351,21 @@ What each step adds to the frame, and which buttons work after it:
 **How plan PR 33 built the frame,** where this document left the detail open:
 
 - **The handle:** the sheet follows the finger while it drags the handle, as in Google Maps, and when it lifts, slides to the nearest height (the owner's decision). It moves at most once per screen frame, with `transform` only (DESIGN.md section 13.8).
-- **Small height** shows only the handle until step 3 adds the chips. Pulling a closed tray up reopens the last view used, or Trips when there is none (the owner's decision). Until step 3, Trips is the only view built, so plan PR 33 always opens Trips; the pull request that builds Legend adds the memory of the last view.
+- **Small height** shows the handle, and the chips once a trip is open (plan PR 11). Pulling a closed tray up reopens the last view used, or Trips when there is none (the owner's decision).
 - **The phone's Back button:** the tray keeps one entry in the browser's history while it is open, so Back closes one step (`docs/reviews/background.md`, section 4). After the tray is closed by a tap, that entry stays, so the next Back press does nothing visible.
 - **Back on the map** leaves the app without asking: a web page cannot hold the phone's Back button when nothing of its own is open; the browser leaves the page, or closes the installed app, without asking it.
 - **OpenStreetMap's credit,** which its license requires on the map (DESIGN.md section 14.1), stays just above the tray at every height, like My location; at full height, the install card waits until the tray comes down, since the credit is then where the card is.
 - **The report** keeps its Close button (UI-62) and has no ‹: its heading is the checker's own sentence.
 - **Add trip** shows "Start a new trip" grey until step 6 builds it. AI-aided trip generation (DESIGN.md section 8.6, flow 14) is not designed yet, so it has no place on the screens.
+
+**How plan PR 11 built the legend,** where this document left the detail open:
+
+- **The chips show only in the closed tray** (DESIGN.md section 4: closed, the tray is one row of chips). When a view is open, the Legend view does the same job.
+- **A trip opens with its first legend active,** and every group shown. Switching to another legend shows all its groups again.
+- **The choice is kept:** the active legend and its hidden groups are kept on the phone, so the trip opens again the same way. They count only for that trip: another trip opens with its first legend and every group shown (DESIGN.md section 14.2).
+- **"Other"** is the last chip, and the last row of the Legend view. It is there only when some sites are in no group of the active legend; a trip with no legend shows all its sites under it.
+- **A long press** on a chip shows only its group. A second long press on the same chip, while it is the only one shown, shows all again; a long press on another chip shows only that one.
+- **A site whose groups are all hidden** has no pin. A site in no group hides with "Other".
 
 Open, for the owner:
 
