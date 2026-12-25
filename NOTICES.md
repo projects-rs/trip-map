@@ -12,6 +12,7 @@ Everything the app uses that it did not write itself, with its license and the c
 | [Ajv](https://ajv.js.org) | Checking trip files: the build compiles the trip schema with Ajv; the phone runs only that compiled checker and two small Ajv helpers (DESIGN.md section 13.7) | As in `package.json` | MIT, published with the app in `licenses/ajv.txt` | © 2015–2021 Evgeny Poberezkin |
 | [fast-deep-equal](https://github.com/epoberezkin/fast-deep-equal) | Comparing values inside the compiled checker | As in `package-lock.json` | MIT, published with the app in `licenses/fast-deep-equal.txt` | © 2017 Evgeny Poberezkin |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) data | The street map | — | Open Database License (ODbL) | "© OpenStreetMap contributors", shown on the map with a link |
+| [Material Design Icons](https://pictogrammers.com/library/mdi/) by Pictogrammers | The pins' icons (`icons/`, DESIGN.md section 5.4) | Icon set 1.0 | Apache-2.0 (the Pictogrammers Free License), published with the app in `licenses/icons.txt`, with the full Apache-2.0 text in `licenses/icons-apache-2.0.txt` | © Pictogrammers. Changed by Trip Map: published without their dark circle, to sit on the pin's colors; each changed file says so |
 | OpenStreetMap tile server | Map images while online | — | [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/) | Light use only; no bulk or offline downloading |
 
 ## Used by `trip-db`'s tools, not by the app

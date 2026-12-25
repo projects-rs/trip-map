@@ -289,7 +289,7 @@ Every flow that needs the screen, in one list, with the screen where it starts, 
 | 13 | Paste a trip | 3, 12 | Step 2 (plan PR 35) | ✅ Done |
 | 14 | AI-aided trip generation: not designed yet (DESIGN.md section 8.6) | — | Release E | Not yet |
 | | **Viewing a trip** | | | |
-| 15 | See the trip on the map | 1 | Step 2 | ✅ Done, simple pins |
+| 15 | See the trip on the map | 1 | Step 2 | ✅ Done: icons and group colors (step 3) |
 | 16 | My location, follow me | 1 | Step 1 | ✅ Done |
 | 46 | Far from the trip: My location finds every site of the open trip more than 75 km away | 14 | Step 5 | Not yet |
 | 17 | Switch legend | 6 | Step 3 | Not yet |

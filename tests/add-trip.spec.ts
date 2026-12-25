@@ -100,6 +100,70 @@ test("a valid trip opens, shows its pins, and is kept", async ({ page }) => {
 });
 
 /**
+ * What: Each pin shows its site's icon on its groups' colors in the trip's first legend: one color for a
+ *       site in one group, slices for a site in two, grey for a site in none, and "+N" past three.
+ * How: Open a trip whose first legend puts the museum in two groups, the café in none, and the beach in
+ *      four; expect two slices on the museum, grey on the café, "+1" on the beach, and the icon pictures
+ *      loaded from the app's own files.
+ * Interface: add-trip → pins.TripPins → pin-slices; the build's site/icons/ (tools/assemble-site.ts)
+ * Specifics: A made-up trip; the second legend is ignored until plan PR 11.
+ */
+test("pins show their icon and their groups' colors", async ({ page }) => {
+  const groups = (color: string, sites: string[]): object => ({ id: color.slice(1), name: color, color, sites });
+  const trip = {
+    ...GOOD_TRIP,
+    sites: [...GOOD_TRIP.sites, { id: "beach-c", name: "Beach C", lat: 41.41, lng: 2.19, icon: "beach" }],
+    legends: [
+      {
+        id: "kind",
+        name: "Kind",
+        entries: [
+          groups("#aa0000", ["museum-a", "beach-c"]),
+          groups("#00aa00", ["museum-a", "beach-c"]),
+          groups("#0000aa", ["beach-c"]),
+          groups("#aaaa00", ["beach-c"]),
+        ],
+      },
+      { id: "day", name: "Day", entries: [groups("#ff00ff", ["cafe-b"])] },
+    ],
+  };
+  await openApp(page);
+  await addTripFile(page, trip);
+  await expect(page.locator(".site-pin")).toHaveCount(3);
+
+  // Each pin's icon file, background, and "+N", read from the page as the user sees it
+  const looks = await page.locator(".pin-disc").evaluateAll((discs) => {
+    const found: { icon: string; background: string; more: string }[] = [];
+    for (const disc of discs) {
+      const icon = disc.querySelector("img")?.getAttribute("src") ?? "";
+      const more = disc.querySelector(".pin-more")?.textContent ?? "";
+      found.push({ icon, background: getComputedStyle(disc).backgroundImage, more });
+    }
+    return found;
+  });
+  const byIcon = new Map<string, { background: string; more: string }>();
+  for (const look of looks) byIcon.set(look.icon, look);
+  expect(byIcon.get("icons/museum.svg")?.background).toContain("rgb(170, 0, 0)");
+  expect(byIcon.get("icons/museum.svg")?.background).toContain("rgb(0, 170, 0)");
+  expect(byIcon.get("icons/breakfast.svg")?.background).toContain("rgb(158, 158, 158)");
+  expect(byIcon.get("icons/breakfast.svg")?.background).not.toContain("rgb(255, 0, 255)");
+  expect(byIcon.get("icons/beach.svg")?.more).toBe("+1");
+
+  // The icon pictures come from the app's own files, and every one loads
+  const symbols = page.locator(".pin-symbol");
+  await expect(symbols).toHaveCount(3);
+  for (const symbol of await symbols.all()) {
+    await expect
+      .poll(() => symbol.evaluate((img) => img instanceof HTMLImageElement && img.naturalWidth > 0))
+      .toBe(true);
+  }
+
+  // A published icon says it was changed, as its license asks (Apache-2.0, section 4b)
+  const museumFile = await page.evaluate(() => fetch("icons/museum.svg").then((answer) => answer.text()));
+  expect(museumFile).toContain("Changed by Trip Map");
+});
+
+/**
  * What: A file with a mistake is refused with a clear report, and the earlier trip stays.
  * How: Open a good trip, then pick one whose entry lists a site that does not exist; expect the report
  *      with the plain message and no "Open anyway"; Close hides it; the two pins of the earlier trip stay.
