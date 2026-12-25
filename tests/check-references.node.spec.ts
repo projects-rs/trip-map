@@ -240,3 +240,22 @@ test("an SVG that could run code is refused", () => {
   const run = checkSite({ ...GOOD_SITE, "index.html": page, "app-icon/icon.svg": plain });
   expect(run.code).toBe(0);
 });
+
+/**
+ * What: The icons in site/icons/, which no written reference reaches (the app names them while it runs),
+ *       are checked too: one that could run code stops the build; plain ones pass.
+ * How: A good site with a plain icon in site/icons/; expect a pass. Add an icon holding a script; expect
+ *      a failed run naming it.
+ * Interface: tools/check-references.ts → RUN_TIME_FOLDER → referencesIn (ACTIVE_SVG)
+ * Threat: Script inside a published SVG (stored XSS), reached by opening the file by itself.
+ * Hazard: The script would run under the app's address, outside its security policy, and could read the kept trip.
+ */
+test("an icon the app names while it runs is checked too", () => {
+  const plain = '<svg viewBox="0 0 10 10"><rect width="10" height="10" fill="#ffffff" /></svg>';
+  const good = checkSite({ ...GOOD_SITE, "icons/museum.svg": plain });
+  expect(good.code).toBe(0);
+
+  const bad = checkSite({ ...GOOD_SITE, "icons/museum.svg": plain, "icons/evil.svg": "<svg><script>x</script></svg>" });
+  expect(bad.output).toContain("site/icons/evil.svg holds a script");
+  expect(bad.code).not.toBe(0);
+});

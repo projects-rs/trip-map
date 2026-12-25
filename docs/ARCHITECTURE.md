@@ -30,7 +30,8 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `src/trip-places.ts` | functions `groupTrips`, `groupLabel`, `tripLabel`: groups the list's trips by region or country, with their counts, the test trips last |
 | `src/check-in-background.ts` | `checkInBackground(text, context)`: runs the checker in a Web Worker, stopped after `CHECK_TIME_LIMIT_MS` (10 s, DESIGN.md 10.2) |
 | `src/check-worker.ts` | The worker itself, packed as `js/check-worker.js`: checks one text and sends the result back |
-| `src/pins.ts` | class `TripPins`: one simple pin per site, its name on tap, and the map moved to the trip |
+| `src/pins.ts` | class `TripPins`: one pin per site, its icon in white on its groups' colors in the trip's first legend, its name on tap, and the map moved to the trip |
+| `src/pin-slices.ts` | Plain functions: each site's group colors in a legend, a pin's slices (at most three, then "+N", grey for no group), and the CSS that draws them; a color the format does not allow becomes grey |
 | `src/trip-store.ts` | Keeps the open trip's text on the phone, with the app's version that accepted it (`saveTripText`); at start-up gives it back ready to show when this version accepted it, or as text for the full check (`loadKeptTrip`); one trip for now |
 | `src/app-version.ts` | `APP_VERSION`: the app's own version, taken by the build from `package.json` (only that field) |
 | `src/leaflet.ts` | The one gateway to Leaflet: imports it from its npm package (the minified `dist/leaflet.js`) with its styles, and exports `L` and its types. No other file imports Leaflet, and a global `L` is a compile error |
@@ -53,7 +54,7 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `src/install.ts` | class `InstallHelp`: the install card on Android, its button (Chrome's install offer, or the menu's item), "Open in Chrome" in an app's own browser, and when the card was closed (hidden for 7 days); asks Chrome whether the app is installed, and checks again on coming back to the tab |
 | `tsconfig.json` | The compiler's settings: strict, every warning an error; it only checks (`noEmit`), and esbuild writes the JavaScript |
 | `tools/clean-site.ts` | Build stage 1 (DESIGN.md section 13.9): deletes `site/`, so every build starts from nothing |
-| `tools/assemble-site.ts` | Build stage 6: a plain copy of `index.html`, `css/app.css`, the manifest, and the five icon files, each named one by one, into `site/`, each library's license into `site/licenses/`, and `site/version.json` |
+| `tools/assemble-site.ts` | Build stage 6: a plain copy of `index.html`, `css/app.css`, the manifest, and the five app icon files, each named one by one, into `site/`; the trip icons of `icons/icons.json` into `site/icons/` without their dark circle, each marked as changed, after checking each id's form; each library's license and the icons' (the Pictogrammers note and the full Apache-2.0 text) into `site/licenses/`; and `site/version.json` |
 | `tests/security-policy.node.spec.ts` | Holds `index.html`'s security policy to the table in DESIGN.md 14.3, rule for rule, and refuses inline code, `eval`, and `*` |
 | `tools/check-references.ts` | Build stage 7: from `index.html`, follows every file the site's files refer to (HTML, JavaScript, CSS, and the manifest's icons, read as JSON) and checks each is in `site/`; refuses an SVG that could run code. Tested by running it on small fake sites in a temporary folder (`tests/check-references.node.spec.ts`) |
 | `tools/serve-site.ts` | Serves `site/` on this computer (`npm run serve`, and for the tests), with Node's own modules only, so it works on Windows, Mac and Linux; sends nothing outside `site/` |
@@ -86,6 +87,7 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `tests/trip-format.node.spec.ts` | The example trip of DESIGN.md 10 follows the schema, and broken trips are caught; the checking is done by Ajv, the standard JSON Schema checker (which the build also uses, `tools/compile-schema.ts`) |
 | `tests/install-help.spec.ts` | Phone tests of the install card: shown on Android's first open, closed for good, the button with and without Chrome's offer, an offer sent before the card shows, in an app's own browser, in the installed app, with storage refused, and not yet on iPhone |
 | `tests/install-and-security.spec.ts` | Phone tests of the manifest, the icons, and the security policy, which must block a planted script and never block the app itself; and that nothing leaves the phone except to our site and the map server |
+| `tests/pin-slices.node.spec.ts` | A pin's slices: legend order, at most three and "+N", grey for no group, and colors a trip should not hold never reaching the style |
 | `tests/*.node.spec.ts` | Tests of the build tools, with no page: bad inputs called directly, or a tool run on fake files in a temporary folder; Playwright's "Node" project runs them once, not once per phone |
 | `.claude/skills/reviewing-security/` | The independent review of a sensitive pull request, for security, privacy, and rights, by a session that did not write it (DESIGN.md section 13.6) |
 | `.claude/skills/updating-trips/` | How a maintainer's agent adds or changes a public trip in `trip-db`: the trip's country, city, and time zone checked, the file placed in its folder, positions from OpenStreetMap, and the two tools before the pull request |
@@ -122,7 +124,7 @@ index.html
        ├─ download-trip.ts new DownloadTrip(…) → fetch /trip-db/registry.json and a trip
        ├─ trip-list.ts  new TripList(…)     → By place / All trips → DownloadTrip.download
        ├─ check-in-background.ts → js/check-worker.js (format/check-trip.ts), 10 s limit
-       ├─ pins.ts       new TripPins(map)   → one pin per site
+       ├─ pins.ts       new TripPins(map)   → one pin per site, colored by pin-slices.ts
        ├─ trip-store.ts the kept trip's text and its accepted version (localStorage) → app-version.ts
        └─ (both import) leaflet.ts   Leaflet itself, from its npm package
 ```

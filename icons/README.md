@@ -10,4 +10,4 @@ Each icon is a 44 × 44 SVG: a dark circle with a white symbol. `icons.json` lis
 
 ## Credit and license
 
-The symbols are drawn from [Material Design Icons](https://pictogrammers.com/library/mdi/) by Pictogrammers, used under the Apache License 2.0. The license text is in [LICENSE](LICENSE). This folder is the only part of the repository not covered by the repository's MIT license.
+The symbols are drawn from [Material Design Icons](https://pictogrammers.com/library/mdi/) by Pictogrammers, used under the Apache License 2.0. The license text is in [LICENSE](LICENSE), and the full Apache License 2.0 it refers to in [LICENSE-Apache-2.0.txt](LICENSE-Apache-2.0.txt), copied unchanged from the TypeScript package's license file. The app publishes each icon without its dark circle, so the symbol sits on the pin's colors; that change is Trip Map's, and each published file says so (DESIGN.md section 13.9.6). This folder is the only part of the repository not covered by the repository's MIT license.

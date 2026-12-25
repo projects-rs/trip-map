@@ -14,6 +14,7 @@
 // Addresses on other websites (https:, data:, …) and in-page anchors (#…) are left
 // out. Addresses the code builds while running cannot be seen here; the phone
 // tests catch those (section 13.9.8). Exits with 1 if a file is missing.
+// The files of site/icons/, which the app names only while it runs, are read too.
 // Every SVG it reaches must hold none of the known ways to run code (ACTIVE_SVG): an SVG
 // opened by itself runs them, outside the page's security policy (section 14.3). It is a
 // filter, not a full reader: the real protection is publishing only named files, drawn
@@ -21,11 +22,14 @@
 //
 // Run with: node tools/check-references.ts   (part of npm run build)
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, extname, join, normalize, relative, sep } from "node:path";
 
 /** The folder the build wrote, relative to the repository's root, where npm runs every command. */
 const SITE = "site";
+
+/** A folder whose files the app names only while it runs (src/pins.ts), so no reference reaches them. */
+const RUN_TIME_FOLDER = "icons";
 
 /** The page the phone opens first: every chain of references starts here. */
 const START = "index.html";
@@ -219,6 +223,13 @@ if (!existsSync(join(SITE, START))) {
 }
 
 const { reached, problems } = followReferences();
+
+// The icons are named by the app while it runs, so no reference reaches them: each is read here,
+// so an SVG among them that could run code stops the build too
+const runTimeFiles = existsSync(join(SITE, RUN_TIME_FOLDER)) ? readdirSync(join(SITE, RUN_TIME_FOLDER)) : [];
+for (const name of runTimeFiles) {
+  referencesIn(`${RUN_TIME_FOLDER}/${name}`);
+}
 for (const problem of problems) {
   console.error(problem);
 }

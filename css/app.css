@@ -132,12 +132,46 @@ body {
   display: none !important;
 }
 
-/* A site's simple pin: one blue dot with a white ring (colors from legends come in plan PR 10). */
+/* A site's pin (DESIGN.md section 5.1): Leaflet's box for it, with nothing of its own drawn. */
 .site-pin {
-  fill: var(--active);
-  fill-opacity: 0.9;
-  stroke: #ffffff;
-  stroke-width: 2;
+  background: none;
+  border: none;
+}
+
+/* The disc of the pin's group colors (its background is set by src/pins.ts), with a white ring
+   so it stands out on any map; the size is PIN_SIZE in src/pins.ts. */
+.pin-disc {
+  position: relative;
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* The site's icon, white, filling the disc inside its ring. */
+.pin-symbol {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* "+N": groups beyond the three slices a pin shows (DESIGN.md section 5.1). */
+.pin-more {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 16px;
+  padding: 0 3px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #202124;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
 /* The top bar: the trip's title (UI-01), which only shows the name (docs/GUI.md, section 5). */
