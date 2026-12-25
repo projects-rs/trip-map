@@ -62,7 +62,7 @@
       <section id="view-add-trip" class="view" data-view="add-trip" aria-labelledby="add-trip-heading" hidden>
         <h2 id="add-trip-heading"><button class="back" type="button" aria-label="Back">‹</button>Add trip</h2>
         <button id="choice-trip-list" class="choice" type="button">
-          <strong>Trip list</strong><span>The public trips, by country and city</span>
+          <strong>Trip list</strong><span>The public trips, by place or all at once</span>
         </button>
         <button id="choice-local-trip" class="choice" type="button">
           <strong>Add local trip</strong><span>A trip file saved on this phone</span>
@@ -96,7 +96,37 @@
       <!-- The trip list (screen 4): its buttons are made by src/download-trip.ts. -->
       <section id="trip-list" class="view" data-view="trip-list" aria-labelledby="trip-list-heading" hidden>
         <h2 id="trip-list-heading"><button class="back" type="button" aria-label="Back">‹</button>Trip list</h2>
+        <!-- UI-65 (docs/GUI.md screen 4): browse by region and country, or see every trip at once. -->
+        <div class="list-modes" role="group" aria-label="Show the trips">
+          <button id="trip-list-by-place" type="button" aria-pressed="true">By place</button>
+          <button id="trip-list-all" type="button" aria-pressed="false">All trips</button>
+        </div>
         <ul id="trip-list-items"></ul>
+      </section>
+      <!-- A region's countries, and a place's trips; their titles and rows are set by src/trip-list.ts. -->
+      <section
+        id="trip-list-countries"
+        class="view"
+        data-view="trip-list-countries"
+        aria-labelledby="trip-list-countries-heading"
+        hidden
+      >
+        <h2 id="trip-list-countries-heading">
+          <button class="back" type="button" aria-label="Back">‹</button><span id="trip-list-countries-title"></span>
+        </h2>
+        <ul id="trip-list-countries-items"></ul>
+      </section>
+      <section
+        id="trip-list-trips"
+        class="view"
+        data-view="trip-list-trips"
+        aria-labelledby="trip-list-trips-heading"
+        hidden
+      >
+        <h2 id="trip-list-trips-heading">
+          <button class="back" type="button" aria-label="Back">‹</button><span id="trip-list-trips-title"></span>
+        </h2>
+        <ul id="trip-list-trips-items"></ul>
       </section>
 
       <!-- The checker's report (screen 5, DESIGN.md section 10.2): its text is set by src/add-trip.ts. -->

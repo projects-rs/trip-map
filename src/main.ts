@@ -10,6 +10,8 @@ import { InstallHelp, browserStorage } from "./install.ts";
 import { TripPins } from "./pins.ts";
 import { AddTrip, type KeptOutcome } from "./add-trip.ts";
 import { DownloadTrip } from "./download-trip.ts";
+import { TripList } from "./trip-list.ts";
+import type { ListedTrip } from "./trip-places.ts";
 import { PasteTrip } from "./paste-trip.ts";
 import { TripsView } from "./trips-view.ts";
 import { Tray } from "./tray.ts";
@@ -76,7 +78,15 @@ const addTripParts = {
   copyButton: requireElement("trip-report-copy", HTMLButtonElement),
   closeButton: requireElement("trip-report-close", HTMLButtonElement),
 };
-const tripList = requireElement("trip-list-items", HTMLUListElement);
+const tripListParts = {
+  byPlaceButton: requireElement("trip-list-by-place", HTMLButtonElement),
+  allTripsButton: requireElement("trip-list-all", HTMLButtonElement),
+  list: requireElement("trip-list-items", HTMLUListElement),
+  countriesTitle: requireElement("trip-list-countries-title", HTMLElement),
+  countriesList: requireElement("trip-list-countries-items", HTMLUListElement),
+  tripsTitle: requireElement("trip-list-trips-title", HTMLElement),
+  tripsList: requireElement("trip-list-trips-items", HTMLUListElement),
+};
 const tripsParts = {
   name: requireElement("trip-name", HTMLElement),
   subtitle: requireElement("trip-subtitle", HTMLElement),
@@ -170,8 +180,9 @@ function start(): void {
     hideMessage,
     onTrip,
   });
-  const listSteps = { list: tripList, openList: () => tray.show("trip-list"), closeList: tray.back };
+  const listSteps = { showList: (list: ListedTrip[]) => tripList.show(list), closeList: tray.back };
   const download = new DownloadTrip({ ...listSteps, showMessage, onText: (text) => addTrip.checkText(text) });
+  const tripList = new TripList({ ...tripListParts, showView: tray.show, onPick: download.download });
   const paste = new PasteTrip({
     ...pasteParts,
     showView: () => tray.show("paste-trip"),
