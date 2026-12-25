@@ -106,7 +106,7 @@ test("a valid trip opens, shows its pins, and is kept", async ({ page }) => {
  *      four; expect two slices on the museum, grey on the café, "+1" on the beach, and the icon pictures
  *      loaded from the app's own files.
  * Interface: add-trip → pins.TripPins → pin-slices; the build's site/icons/ (tools/assemble-site.ts)
- * Specifics: A made-up trip; the second legend is ignored until plan PR 11.
+ * Specifics: A made-up trip; its second legend is not the active one.
  */
 test("pins show their icon and their groups' colors", async ({ page }) => {
   const groups = (color: string, sites: string[]): object => ({ id: color.slice(1), name: color, color, sites });

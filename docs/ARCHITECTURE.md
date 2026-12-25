@@ -21,7 +21,7 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `app-icon/` | The app's own icon: `icon.svg`, drawn for Trip Map, and its PNG sizes for Android and the iPhone |
 | `css/app.css` | The app's styles |
 | `src/main.ts` | The starting point: checks that every element the app needs is on the page (`requireElement`), creates the map, opens the kept trip (`openKept`: shown at once when trusted, otherwise `AddTrip.checkKept`), and connects the buttons |
-| `src/tray.ts` | class `Tray`: the frame of every screen (docs/GUI.md, section 2): the button row, grey buttons that say "Coming soon", the views as a stack of steps with ‹ and the phone's Back button, and the handle's three heights, which follows the finger once per frame; `nearestHeight` picks the height where the finger left the handle |
+| `src/tray.ts` | class `Tray`: the frame of every screen (docs/GUI.md, section 2): the button row, grey buttons that say "Coming soon", the views as a stack of steps with ‹ and the phone's Back button, and the handle's three heights, which follows the finger once per frame; `nearestHeight` picks the height where the finger left the handle; a closed tray shows the legend's chips, and pulling it up reopens the last view used |
 | `src/trips-view.ts` | class `TripsView`: the trip's title at the top (UI-01, it only shows the name), the Trips view with the trip on the phone, and "+ Add trip" (UI-32) with its choices: "Add local trip", "Paste trip", and "Download a trip" |
 | `src/add-trip.ts` | class `AddTrip`: "Add local trip" (the phone's file picker), the checker's report with "Remove the link", "Open anyway", and "Copy for the AI", shown as a step of the tray; `checkText` also takes downloaded trips, and `checkKept` the kept trip at start-up |
 | `src/paste-trip.ts` | class `PasteTrip`: "Paste trip", a box where the user pastes a trip's text with the phone's own paste (the app never reads the clipboard itself, DESIGN.md 14.3.1, L5); "Open the trip" keeps the text from the first `{` to the last `}` (`tripTextIn`), so the words an AI chat adds around a trip are left out, and hands it to `AddTrip.checkText` |
@@ -30,8 +30,10 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `src/trip-places.ts` | functions `groupTrips`, `groupLabel`, `tripLabel`: groups the list's trips by region or country, with their counts, the test trips last |
 | `src/check-in-background.ts` | `checkInBackground(text, context)`: runs the checker in a Web Worker, stopped after `CHECK_TIME_LIMIT_MS` (10 s, DESIGN.md 10.2) |
 | `src/check-worker.ts` | The worker itself, packed as `js/check-worker.js`: checks one text and sends the result back |
-| `src/pins.ts` | class `TripPins`: one pin per site, its icon in white on its groups' colors in the trip's first legend, its name on tap, and the map moved to the trip |
-| `src/pin-slices.ts` | Plain functions: each site's group colors in a legend, a pin's slices (at most three, then "+N", grey for no group), and the CSS that draws them; a color the format does not allow becomes grey |
+| `src/pins.ts` | class `TripPins`: `show` moves the map to a newly opened trip; `draw` makes one pin per shown site, its icon in white on its groups' colors in the active legend, its name on tap |
+| `src/legend.ts` | class `LegendFilter`: the active legend and its hidden groups, shown as the chips in the closed tray (UI-03, UI-04) and the Legend view (UI-02, UI-18, UI-13), with "Other" for sites in no group; keeps the choice on the phone and tells `TripPins.draw` after every change |
+| `src/legend-choice.ts` | `saveLegendChoice`, `loadLegendChoice`: the open trip's active legend and hidden groups, kept on the phone; what is read back is checked field by field |
+| `src/pin-slices.ts` | Plain functions: each site's shown group colors in a legend, a pin's slices (at most three, then "+N", grey for no group), whether a site shows at all when groups are hidden (`sitePin`), and the CSS that draws them; a color the format does not allow becomes grey (`entryColor`) |
 | `src/trip-store.ts` | Keeps the open trip's text on the phone, with the app's version that accepted it (`saveTripText`); at start-up gives it back ready to show when this version accepted it, or as text for the full check (`loadKeptTrip`); one trip for now |
 | `src/app-version.ts` | `APP_VERSION`: the app's own version, taken by the build from `package.json` (only that field) |
 | `src/leaflet.ts` | The one gateway to Leaflet: imports it from its npm package (the minified `dist/leaflet.js`) with its styles, and exports `L` and its types. No other file imports Leaflet, and a global `L` is a compile error |
@@ -87,7 +89,9 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `tests/trip-format.node.spec.ts` | The example trip of DESIGN.md 10 follows the schema, and broken trips are caught; the checking is done by Ajv, the standard JSON Schema checker (which the build also uses, `tools/compile-schema.ts`) |
 | `tests/install-help.spec.ts` | Phone tests of the install card: shown on Android's first open, closed for good, the button with and without Chrome's offer, an offer sent before the card shows, in an app's own browser, in the installed app, with storage refused, and not yet on iPhone |
 | `tests/install-and-security.spec.ts` | Phone tests of the manifest, the icons, and the security policy, which must block a planted script and never block the app itself; and that nothing leaves the phone except to our site and the map server |
-| `tests/pin-slices.node.spec.ts` | A pin's slices: legend order, at most three and "+N", grey for no group, and colors a trip should not hold never reaching the style |
+| `tests/pin-slices.node.spec.ts` | A pin's slices: legend order, at most three and "+N", grey for no group, the pins hidden groups leave out, and colors a trip should not hold never reaching the style |
+| `tests/legend.spec.ts` | Phone tests of the legend: a tap and a long press on a chip, "Other", the Legend view's legends, switches, Show all and Hide all, names from the trip shown as plain text, and the choice kept after the app opens again |
+| `tests/legend-choice.node.spec.ts` | The kept legend choice: saved and read back, no storage or a blocked one, and planted or broken values refused or cleaned |
 | `tests/*.node.spec.ts` | Tests of the build tools, with no page: bad inputs called directly, or a tool run on fake files in a temporary folder; Playwright's "Node" project runs them once, not once per phone |
 | `.claude/skills/reviewing-security/` | The independent review of a sensitive pull request, for security, privacy, and rights, by a session that did not write it (DESIGN.md section 13.6) |
 | `.claude/skills/updating-trips/` | How a maintainer's agent adds or changes a public trip in `trip-db`: the trip's country, city, and time zone checked, the file placed in its folder, positions from OpenStreetMap, and the two tools before the pull request |
@@ -124,22 +128,25 @@ index.html
        ├─ download-trip.ts new DownloadTrip(…) → fetch /trip-db/registry.json and a trip
        ├─ trip-list.ts  new TripList(…)     → By place / All trips → DownloadTrip.download
        ├─ check-in-background.ts → js/check-worker.js (format/check-trip.ts), 10 s limit
-       ├─ pins.ts       new TripPins(map)   → one pin per site, colored by pin-slices.ts
+       ├─ pins.ts       new TripPins(map)   → one pin per shown site, colored by pin-slices.ts
+       ├─ legend.ts     new LegendFilter(…) → the chips, the Legend view → TripPins.draw
+       │                  → legend-choice.ts (the choice kept in localStorage)
        ├─ trip-store.ts the kept trip's text and its accepted version (localStorage) → app-version.ts
        └─ (both import) leaflet.ts   Leaflet itself, from its npm package
 ```
 
 ## Data kept on the phone
 
-The browser gives every website a small store on the phone that survives closing the app. Trip Map keeps three things there. Each one is saved under a fixed name, written once in the code. How that storage works is in `docs/reviews/background.md`, section 2; what may be kept is in DESIGN.md section 14.2.
+The browser gives every website a small store on the phone that survives closing the app. Trip Map keeps four things there. Each one is saved under a fixed name, written once in the code. How that storage works is in `docs/reviews/background.md`, section 2; what may be kept is in DESIGN.md section 14.2.
 
 | Name | What it remembers | Saved when | Used when |
 | --- | --- | --- | --- |
 | `trip-map.trip` | The trip on the map, as the exact text of its file. Only one: a new trip replaces it | The user accepts a trip: it opens at once, or through "Open anyway" or "Remove the link" (`saveTripText`) | The app starts: with the same version, decoded and shown, with no check; after an update, with no version, or when not JSON, the full check and its report (`loadKeptTrip`, then `AddTrip.checkKept`) |
 | `trip-map.accepted-version` | Which version of the app the user accepted that trip with, such as `0.6.0` | Together with the trip | The app starts: the same version means the trip passed this version's check, so it is trusted; another version means an update, so it is checked again (`loadKeptTrip`) |
+| `trip-map.legend-choice` | For the open trip: its id, the active legend's id, and the hidden groups' ids, as JSON | After every change of the legend (`saveLegendChoice`) | A trip opens: for the same trip id, its legend and hidden groups come back; the value is checked field by field, since other sites can write here (`loadLegendChoice`) |
 | `trip-map.install-help-closed` | When the user closed the install card | The user closes the card | The card stays hidden for 7 days |
 
-The names are defined in `src/trip-store.ts` (`TRIP_KEY`, `ACCEPTED_KEY`) and `src/install.ts` (`CLOSED_KEY`).
+The names are defined in `src/trip-store.ts` (`TRIP_KEY`, `ACCEPTED_KEY`), `src/legend-choice.ts` (`LEGEND_KEY`), and `src/install.ts` (`CLOSED_KEY`).
 
 **Later, several trips:** one name can hold only one trip. With "My trips" (plan PR 17), trips move to the browser's database (IndexedDB), each under its own `uid` (section 10), and the app remembers the trip used last, so it opens with that one.
 
@@ -296,17 +303,17 @@ sequenceDiagram
 
 ### The tray (UI-12, UI-14, UI-17, UI-11)
 
-The class `Tray` in `src/tray.ts` keeps two things: `steps`, the open views from first to last (the last one is shown), and `height`, copied to the sheet's `data-height` and the page's `data-tray`, which the CSS reads. Each view's own code asks it to open the next step (`show`) or go one back (`back`); it never shows or hides a view itself.
+The class `Tray` in `src/tray.ts` keeps three things: `steps`, the open views from first to last (the last one is shown); `lastView`, the first view of the last opened steps, which the handle reopens; and `height`, copied to the sheet's `data-height` and the page's `data-tray`, which the CSS reads. Each view's own code asks it to open the next step (`show`) or go one back (`back`); it never shows or hides a view itself.
 
 ```mermaid
 stateDiagram-v2
   [*] --> closed
-  closed --> open: a built button, or the handle up (opens Trips), or show(view)
+  closed --> open: a built button, or the handle up (opens the last view used, or Trips), or show(view)
   open --> open: show(view): one more step / back with steps left / another button / the handle (half or full)
   open --> closed: back from the first step / the same button again / a tap on the map / the handle down / an accepted trip
   closed --> closed: a grey button ("Coming soon") / the title / the phone's Back with nothing open
 ```
 
-- **closed:** no step, height small; only the handle shows above the button row.
+- **closed:** no step, height small; only the handle, and the legend's chips once a trip is open, show above the button row.
 - **open:** one step or more, height half or full; the first step's button is pressed (`aria-pressed`).
 - **The phone's Back button** (UI-11): the tray pushes one history entry when it opens; Back pops it, and the tray goes one step back, pushing a new entry while steps remain (`docs/reviews/background.md`, section 4). Closing the tray by a tap leaves the entry, so the next Back does nothing visible.

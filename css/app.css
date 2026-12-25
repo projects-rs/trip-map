@@ -207,12 +207,20 @@ body {
 /*
  * The tray (docs/GUI.md, section 2): the button row is fixed at the bottom; the sheet above it is always
  * as tall as its highest height, and only slides, so a change of height moves it without laying out the
- * page again (DESIGN.md section 13.8). Its visible part: small 24 px (the handle), half 50% of the screen,
- * full 88%: the same shares as HEIGHT_SHARES in src/tray.ts.
+ * page again (DESIGN.md section 13.8). Its visible part: small 24 px (the handle), and the chips when a trip
+ * is open; half 50% of the screen; full 88%: the same shares as HEIGHT_SHARES in src/tray.ts.
  */
 :root {
   --tray-buttons: calc(64px + env(safe-area-inset-bottom, 0px));
   --tray-handle: 24px;
+  --tray-chips: 52px;
+}
+/* The tray's visible part at small height: the handle, and the legend's chips once a trip is open (src/legend.ts). */
+body {
+  --tray-small: var(--tray-handle);
+}
+body[data-chips="shown"] {
+  --tray-small: calc(var(--tray-handle) + var(--tray-chips));
 }
 .tray-buttons {
   position: fixed;
@@ -265,7 +273,7 @@ body {
   font-size: 15px;
   line-height: 1.4;
   z-index: 1001; /* above the top bar and the install card */
-  transform: translateY(calc(100% - var(--tray-handle)));
+  transform: translateY(calc(100% - var(--tray-small)));
   transition: transform 0.25s ease-out;
 }
 .tray-sheet[data-height="half"] {
@@ -306,12 +314,70 @@ body {
 }
 
 /*
+ * The chips (docs/GUI.md, screen 1): one row under the handle that scrolls sideways, only in the closed tray,
+ * where it is the map's color key. The last chip is cut at the edge under a light fade, so more can be seen.
+ */
+.legend-chips {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  height: var(--tray-chips);
+  padding: 0 16px 8px;
+  box-sizing: border-box;
+  overflow-x: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
+  mask-image: linear-gradient(to right, #000 85%, transparent);
+}
+.legend-chips:empty,
+.tray-sheet:not([data-height="small"]) .legend-chips {
+  display: none;
+}
+.chip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  padding: 0 12px;
+  border: 1px solid #dee2e6;
+  border-radius: 22px;
+  background: var(--button-bg);
+  color: var(--button-fg);
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none; /* no iPhone menu on a long press */
+  -webkit-tap-highlight-color: transparent;
+}
+/* A hidden group's chip is greyed out (UI-03). */
+.chip[aria-pressed="false"] {
+  opacity: 0.4;
+}
+.chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chip-count {
+  color: #6c757d;
+}
+.legend-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+/*
  * OpenStreetMap's credit, which its license requires on the map (DESIGN.md section 14.1), My location, and the
  * message line stay just above the tray; at full height the tray covers My location. The credit is Leaflet's
  * bottom corner control, so its whole bottom row moves up; My location sits 28 px higher, clear of it.
  */
 body[data-tray="small"] .leaflet-bottom {
-  bottom: calc(var(--tray-buttons) + var(--tray-handle));
+  bottom: calc(var(--tray-buttons) + var(--tray-small));
 }
 body[data-tray="half"] .leaflet-bottom {
   bottom: 50dvh;
@@ -320,7 +386,7 @@ body[data-tray="full"] .leaflet-bottom {
   bottom: 88dvh;
 }
 body[data-tray="small"] #my-location {
-  bottom: calc(var(--tray-buttons) + var(--tray-handle) + 28px);
+  bottom: calc(var(--tray-buttons) + var(--tray-small) + 28px);
 }
 body[data-tray="half"] #my-location {
   bottom: calc(50dvh + 28px);
@@ -333,7 +399,7 @@ body[data-tray="full"] .install-help {
   visibility: hidden;
 }
 body[data-tray="small"] #message {
-  bottom: calc(var(--tray-buttons) + var(--tray-handle) + 76px);
+  bottom: calc(var(--tray-buttons) + var(--tray-small) + 76px);
 }
 body[data-tray="half"] #message {
   bottom: calc(50dvh + 76px);
@@ -409,6 +475,44 @@ body[data-tray="full"] #message {
 .choice:disabled {
   opacity: 0.45;
 }
+/* Legend (docs/GUI.md, screen 6): the legends in a row, the active one pressed; then each group with its switch. */
+.legend-names {
+  display: flex;
+  flex-wrap: wrap;
+}
+.legend-names button[aria-pressed="true"] {
+  border-color: var(--active);
+  background: var(--active);
+  color: #ffffff;
+}
+.legend-entries {
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+.legend-entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border-bottom: 1px solid #e9ecef;
+}
+.legend-entry input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--active);
+}
+.entry-name {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.entry-count {
+  color: #6c757d;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
 /* Paste trip (docs/GUI.md, screen 3): a box as wide as the view; 16 px text, so the iPhone does not zoom in. */
 #paste-trip-box {
   box-sizing: border-box;

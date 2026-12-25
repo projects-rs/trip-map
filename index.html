@@ -50,12 +50,23 @@
        the fixed button row under it. Its handle (UI-12) moves it between three heights; src/tray.ts. -->
     <section id="tray-sheet" class="tray-sheet" data-height="small" aria-label="Tray">
       <button id="tray-handle" class="tray-handle" type="button" aria-label="Move the tray up or down"></button>
+      <!-- The chips of the active legend (screen 1, UI-03, UI-04): one row that scrolls sideways; src/legend.ts. -->
+      <div id="legend-chips" class="legend-chips" role="group" aria-label="Legend groups"></div>
 
       <!-- Trips (screen 2): the trip on the phone, and "+ Add trip" (UI-32). -->
       <section id="view-trips" class="view" data-view="trips" aria-labelledby="trips-heading" hidden>
         <h2 id="trips-heading">My trips</h2>
         <p id="current-trip" class="current-trip"></p>
         <button id="trips-add" class="wide" type="button">+ Add trip</button>
+      </section>
+
+      <!-- Legend (screen 6): the trip's legends (UI-02), each group's switch (UI-18), Show all and Hide all (UI-13). -->
+      <section id="view-legend" class="view" data-view="legend" aria-labelledby="legend-heading" hidden>
+        <h2 id="legend-heading">Legend</h2>
+        <div id="legend-names" class="legend-names" role="group" aria-label="Legends"></div>
+        <ul id="legend-entries" class="legend-entries"></ul>
+        <button id="legend-show-all" type="button">Show all</button>
+        <button id="legend-hide-all" type="button">Hide all</button>
       </section>
 
       <!-- Add trip (screen 3): grey choices come with later pull requests. -->
@@ -150,7 +161,7 @@
         </svg>
         Trips
       </button>
-      <button id="tray-legend" class="soon" type="button" aria-pressed="false">
+      <button id="tray-legend" type="button" data-view="legend" aria-pressed="false">
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
           <circle cx="6" cy="12" r="3" fill="currentColor" />
           <circle cx="12" cy="6" r="3" fill="currentColor" />
