@@ -15,7 +15,7 @@ const BLANK_TILE = Buffer.from(
 
 /** The card's texts, as src/install.ts writes them. */
 const INTRO = "Install Trip Map on your home screen";
-const MENU_GUIDE = "tap ⋮ (top right), then “Install app” or “Add to Home screen”";
+const MENU_GUIDE = "tap ⋮ (Chrome's menu), then “Install app” or “Add to Home screen”";
 const OPEN_IN_CHROME = "open it in Chrome: tap ⋮ (top right), then “Open in Chrome”";
 
 /** Answers every request for a map image with BLANK_TILE, so the tests never load OpenStreetMap's server. */
@@ -131,6 +131,44 @@ test("with Chrome's offer, the button opens Chrome's install window", async ({ p
 
   await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
   await expect(page.locator("#install-help")).toBeHidden();
+});
+
+/**
+ * What: Chrome's install offer, sent before the card shows, is still kept, so the button opens
+ *       Chrome's install window.
+ * How: Hold back Chrome's "is this app installed?" answer, so the card waits hidden; send an offer
+ *      then; expect it stopped. Let the answer come (not installed); expect the card; tap the
+ *      button; expect one call to prompt().
+ * Interface: Chrome's beforeinstallprompt → install.InstallHelp.onOffer, before check() shows the card
+ * Specifics: The bug seen on an Android phone: Chrome sends its offer once, and it came before
+ *            the answer, so the button could only show the menu guide.
+ */
+test("an offer sent before the card shows is still kept", async ({ page }) => {
+  await page.addInitScript(() => {
+    let answer: (apps: unknown[]) => void = () => {};
+    const heldBack = (): Promise<unknown[]> => new Promise((resolve) => (answer = resolve));
+    Reflect.set(navigator, "getInstalledRelatedApps", heldBack);
+    Reflect.set(window, "answerNotInstalled", () => answer([]));
+  });
+  await openApp(page);
+  const card = page.locator("#install-help");
+  await expect(card).toBeHidden();
+
+  const stopped = await page.evaluate(() => {
+    const offer = new Event("beforeinstallprompt", { cancelable: true });
+    Reflect.set(window, "promptCalls", 0);
+    Reflect.set(offer, "prompt", async () => {
+      Reflect.set(window, "promptCalls", Number(Reflect.get(window, "promptCalls")) + 1);
+    });
+    window.dispatchEvent(offer);
+    return offer.defaultPrevented;
+  });
+  expect(stopped, "the early offer is kept for the card").toBe(true);
+
+  await page.evaluate(() => Reflect.apply(Reflect.get(window, "answerNotInstalled"), window, []));
+  await expect(card).toBeVisible();
+  await page.locator("#install-button").tap();
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, "promptCalls"))).toBe(1);
 });
 
 /**

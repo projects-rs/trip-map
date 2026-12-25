@@ -27,7 +27,7 @@ const IN_APP_BROWSER = /WhatsApp|Telegram|FBAN|FBAV|Instagram/i;
 const ANDROID = /Android/i;
 
 export const MSG_INTRO = "Install Trip Map on your home screen: it opens full screen, like an app.";
-export const MSG_MENU_GUIDE = "To install Trip Map: tap ⋮ (top right), then “Install app” or “Add to Home screen”.";
+export const MSG_MENU_GUIDE = "To install Trip Map: tap ⋮ (Chrome's menu), then “Install app” or “Add to Home screen”.";
 export const MSG_OPEN_IN_CHROME = "To install Trip Map, open it in Chrome: tap ⋮ (top right), then “Open in Chrome”.";
 
 /** Chrome's install offer: an event with a prompt() method, which opens Chrome's install window. */
@@ -75,9 +75,7 @@ export class InstallHelp {
    * CLOSED_DAYS, and when Chrome does not report the app as installed on this phone.
    */
   private async check(): Promise<void> {
-    const isAndroid = ANDROID.test(this.parts.userAgent);
-    const isWanted = isAndroid && !this.parts.isInstalled() && !this.wasClosedRecently();
-    if (!isWanted || (await isInstalledOnPhone())) {
+    if (!this.isWanted() || (await isInstalledOnPhone())) {
       this.parts.card.hidden = true;
       return;
     }
@@ -88,6 +86,15 @@ export class InstallHelp {
       return;
     }
     this.show(MSG_INTRO, true);
+  }
+
+  /**
+   * Whether the card is wanted, judged at once: on Android, in a browser, and not closed in the
+   * last CLOSED_DAYS. It does not wait for Chrome's slower "installed?" answer, which check() adds.
+   */
+  private isWanted(): boolean {
+    const isAndroid = ANDROID.test(this.parts.userAgent);
+    return isAndroid && !this.parts.isInstalled() && !this.wasClosedRecently();
   }
 
   /** The tab is visible again: check again. */
@@ -106,10 +113,12 @@ export class InstallHelp {
    * Chrome offers to install: while our card shows, keep the offer for its button and stop Chrome's
    * own banner, so there is one place to install. When the card is not shown (closed, or never
    * needed), Chrome may show its own banner (plan PR 5's security review).
+   * Judged by isWanted(), not by the card being visible: Chrome sends its offer once, and it may
+   * come before check() has shown the card; it was then lost, and the button could only guide.
    */
   private onOffer = (event: Event): void => {
     if (!isInstallOffer(event)) return;
-    if (this.parts.card.hidden) return;
+    if (!this.isWanted()) return;
     event.preventDefault();
     this.offer = event;
   };
