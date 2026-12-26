@@ -90,6 +90,11 @@ export class AddTrip {
 
   /** Checks a trip's text, then opens it or shows the report. */
   async checkText(text: string): Promise<void> {
+    // A pasted text too large is refused here, as a file is before it is read, so it never reaches the checker
+    if (text.length > MAX_FILE_SIZE) {
+      this.decide(null, "", [TOO_LARGE]);
+      return;
+    }
     this.parts.showMessage(CHECKING);
     const result = await this.parts.check(text);
     this.parts.hideMessage();

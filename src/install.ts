@@ -111,9 +111,9 @@ export class InstallHelp {
   }
 
   /**
-   * Chrome offers to install: while our card shows, keep the offer for its button and stop Chrome's
-   * own banner, so there is one place to install. When the card is not shown (closed, or never
-   * needed), Chrome may show its own banner (plan PR 5's security review).
+   * Chrome offers to install: while our card is wanted (shown, or about to show), keep the offer for
+   * its button and stop Chrome's own banner, so there is one place to install. When the card is not
+   * wanted (closed, or never needed), Chrome may show its own banner (plan PR 5's security review).
    * Judged by isWanted(), not by the card being visible: Chrome sends its offer once, and it may
    * come before check() has shown the card; it was then lost, and the button could only guide.
    */

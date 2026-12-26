@@ -82,6 +82,7 @@ In Chrome, press `F12` and the phone icon to see it at phone size. To watch the 
 1. On the phone, turn on Developer options (Settings → About phone → tap "Build number" seven times), then USB debugging in them; connect the cable and allow this computer.
 2. Run `npm run serve`. In Chrome on the computer, open `chrome://inspect`, choose **Port forwarding**, add port `8000` to `127.0.0.1:8000`, and tick "Enable port forwarding".
 3. In Chrome on the phone, open `localhost:8000`. After a new build, reload the page.
+4. When done, turn USB debugging off again (Settings → Developer options), so no computer can reach the phone through the cable.
 
 This is also how to try what only a real phone does, such as pasting a trip from WhatsApp ("Paste trip").
 

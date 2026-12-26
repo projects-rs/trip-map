@@ -391,6 +391,36 @@ test("a pasted trip with a mistake, or a cut-off one, shows a clear report", asy
 });
 
 /**
+ * What: A pasted text over the size limit is refused before the checker runs, as a file is.
+ * How: Paste "{" and 600 KB of spaces and "}"; tap "Open the trip"; expect the report saying "too large", and
+ *      no pins.
+ * Interface: UI-64 "Open the trip" → paste-trip.PasteTrip → add-trip.AddTrip.checkText (MAX_FILE_SIZE)
+ * Threat: a huge text pasted, by mistake or on purpose.
+ * Hazard: the phone's memory and time spent on a text the checker would refuse anyway.
+ */
+test("a pasted text that is too large is refused before it is checked", async ({ page }) => {
+  await openApp(page);
+  await pasteTrip(page, "{" + " ".repeat(600_000) + "}");
+  await expect(page.locator("#trip-report")).toContainText("too large");
+  await expect(page.locator(".site-pin")).toHaveCount(0);
+});
+
+/**
+ * What: Leaving the paste step empties its box, so no trip text stays hidden in the page.
+ * How: Open "Paste trip", type a text, tap ‹; expect the paste step hidden and its box empty.
+ * Interface: UI-17 ‹ → tray.Tray.back → paste-trip.PasteTrip (the view hidden, the box emptied)
+ */
+test("leaving the paste step empties its box", async ({ page }) => {
+  await openApp(page);
+  await openAddTrip(page);
+  await page.locator("#choice-paste-trip").tap();
+  await page.locator("#paste-trip-box").fill("a trip's text");
+  await page.locator("#view-paste-trip .back").tap();
+  await expect(page.locator("#view-paste-trip")).toBeHidden();
+  await expect(page.locator("#paste-trip-box")).toHaveValue("");
+});
+
+/**
  * What: With no trip on the phone, Trips opens by itself on "Add trip"; an added trip closes the tray, and
  *       its name shows at the top and in Trips.
  * How: Open the app with no trip; expect "Add trip", with only "Start a new trip" grey. Add a

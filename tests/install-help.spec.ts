@@ -179,7 +179,7 @@ test("an offer sent before the card shows is still kept", async ({ page }) => {
  * Interface: Chrome's beforeinstallprompt → install.InstallHelp.onOffer → preventDefault
  * Specifics: Plan PR 5's security review: a closed card must not hide Chrome's banner for good.
  */
-test("Chrome's own banner is stopped only while the card shows", async ({ page }) => {
+test("Chrome's own banner is stopped only while the card is wanted", async ({ page }) => {
   await openApp(page);
   const sendOffer = (): Promise<boolean> =>
     page.evaluate(() => {
@@ -188,7 +188,7 @@ test("Chrome's own banner is stopped only while the card shows", async ({ page }
       window.dispatchEvent(offer);
       return offer.defaultPrevented;
     });
-  expect(await sendOffer(), "stopped while the card shows").toBe(true);
+  expect(await sendOffer(), "stopped while the card is wanted").toBe(true);
 
   await page.locator("#install-close").tap();
   expect(await sendOffer(), "not stopped after the card is closed").toBe(false);
