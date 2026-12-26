@@ -2,7 +2,8 @@
 // Copyright (c) 2026 The Trip Map authors
 //
 // Tests of the legend choice kept on the phone (src/legend-choice.ts, plan PR 11), called directly in Node with
-// a made-up storage: what is saved comes back, and anything else found there is refused or cleaned.
+// a made-up storage: what is saved comes back, and anything else found there, too long included, is refused
+// or cleaned.
 import { test, expect } from "playwright/test";
 import { loadLegendChoice, saveLegendChoice } from "../src/legend-choice.ts";
 
@@ -72,4 +73,27 @@ test("a planted or broken legend choice is refused or cleaned", () => {
   const mixed = new FakeStorage();
   mixed.setItem(LEGEND_KEY, '{"tripId":"t","legendId":"l","hidden":["a",1,{"x":2},null,"b"],"extra":true}');
   expect(loadLegendChoice(mixed)).toEqual({ tripId: "t", legendId: "l", hidden: ["a", "b"] });
+});
+
+/**
+ * What: A planted list of hidden ids longer than any legend could need is refused, so it cannot freeze the
+ *       app's start-up; a list of exactly the limit is still read.
+ * How: Plant a choice whose hidden list has 1001 ids; expect null. Plant one with 1000; expect all 1000 back.
+ * Interface: legend-choice.loadLegendChoice
+ * Threat: Another Pages site of the organization writes a huge list to the shared storage (DESIGN.md 14.2;
+ *         #44's security review).
+ * Hazard: Each group searching a million ids would freeze the app for seconds every time it opens.
+ */
+test("a planted list of hidden ids that is too long is refused", () => {
+  const ids = (count: number): string[] => {
+    const list: string[] = [];
+    for (let i = 0; i < count; i++) list.push(`g${i}`);
+    return list;
+  };
+  const tooLong = new FakeStorage();
+  tooLong.setItem(LEGEND_KEY, JSON.stringify({ tripId: "t", legendId: "l", hidden: ids(1001) }));
+  expect(loadLegendChoice(tooLong)).toBeNull();
+  const atLimit = new FakeStorage();
+  atLimit.setItem(LEGEND_KEY, JSON.stringify({ tripId: "t", legendId: "l", hidden: ids(1000) }));
+  expect(loadLegendChoice(atLimit)?.hidden).toHaveLength(1000);
 });

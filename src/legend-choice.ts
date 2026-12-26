@@ -8,6 +8,12 @@
 /** The legend the user chose for the kept trip, and the groups they hid (docs/GUI.md, screen 1). */
 const LEGEND_KEY = "trip-map.legend-choice";
 
+/**
+ * The most hidden ids read back. A legend has at most 50 groups (the schema) plus "Other", so a real list
+ * is far shorter; a longer one was planted, and searching it for every group would freeze the start-up.
+ */
+const MAX_HIDDEN_IDS = 1000;
+
 /** What the legend remembers between visits: for which trip, which legend, and the hidden groups' ids. */
 export type LegendChoice = { tripId: string; legendId: string; hidden: string[] };
 
@@ -45,6 +51,7 @@ export function loadLegendChoice(storage: Storage | null): LegendChoice | null {
   // prettier-ignore
   const hasIds = (typeof tripId === "string") && (typeof legendId === "string");
   if (!hasIds || !Array.isArray(hidden)) return null;
+  if (hidden.length > MAX_HIDDEN_IDS) return null; // planted (see MAX_HIDDEN_IDS)
   const hiddenIds = hidden.filter((id): id is string => typeof id === "string"); // anything else is dropped
   return { tripId, legendId, hidden: hiddenIds };
 }
