@@ -58,6 +58,7 @@ function findAll<T extends HTMLElement>(parent: HTMLElement, selector: string, k
 }
 
 // Start-up, part 1: check every element the app needs, before anything else.
+const startScreen = requireElement("start-screen", HTMLDivElement);
 const messageBox = requireElement("message", HTMLParagraphElement);
 const button = requireElement("my-location", HTMLButtonElement);
 const installParts = {
@@ -160,9 +161,17 @@ function openKept(storage: Storage | null, addTrip: AddTrip, show: (trip: Trip) 
   return Promise.resolve("opened");
 }
 
+/** The longest the start screen stays, if the map never says it is ready (docs/GUI.md, section 2), in ms. */
+const START_SCREEN_MAX_MS = 3000;
+
+/** Fades the start screen out; the CSS hides it when the fade ends. Called twice at most: harmless. */
+function endStartScreen(): void {
+  startScreen.classList.add("is-done");
+}
+
 /** Start-up, part 2: creates the map, shows the kept trip, and connects the buttons. */
 function start(): void {
-  const map = createMap("map");
+  const map = createMap("map", endStartScreen);
   new MyLocation(map, button, showMessage);
   const pins = new TripPins(map);
   const storage = browserStorage();
@@ -222,5 +231,8 @@ function start(): void {
 // Start only once the page's styles are applied. Safari may run a module script
 // before them, and Leaflet would then take #map for a plain element, mark it
 // position: relative, and size the map 0 pixels high.
+// The start screen goes away after START_SCREEN_MAX_MS even if the map never says it is ready, or at a tap
+startScreen.addEventListener("click", endStartScreen, { once: true });
+window.setTimeout(endStartScreen, START_SCREEN_MAX_MS);
 if (document.readyState === "complete") start();
 else window.addEventListener("load", start, { once: true });

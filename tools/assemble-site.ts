@@ -35,6 +35,7 @@ const APP_FILES = [
   "app-icon/icon-512.png",
   "app-icon/icon-maskable-512.png",
   "app-icon/apple-touch-icon.png",
+  "app-icon/start-screen.svg",
 ];
 
 /**

@@ -18,7 +18,7 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | --- | --- |
 | `index.html` | The only page. Its browser security policy comes first (DESIGN.md section 14.3); it loads `js/main.css` (Leaflet's styles), `css/app.css`, and `js/main.js` (our code with Leaflet packed in), and links the manifest and the icons |
 | `manifest.webmanifest` | Lets the phone install the app: its name, icons, color, and a full-screen view (DESIGN.md section 3.1) |
-| `app-icon/` | The app's own icon: `icon.svg`, drawn for Trip Map, and its PNG sizes for Android and the iPhone |
+| `app-icon/` | The app's own icon: `icon.svg`, drawn for Trip Map, and its PNG sizes for Android and the iPhone; `start-screen.svg`, the start screen's globe |
 | `css/app.css` | The app's styles |
 | `src/main.ts` | The starting point: checks that every element the app needs is on the page (`requireElement`), creates the map, opens the kept trip (`openKept`: shown at once when trusted, otherwise `AddTrip.checkKept`), and connects the buttons |
 | `src/tray.ts` | class `Tray`: the frame of every screen (docs/GUI.md, section 2): the button row, grey buttons that say "Coming soon", the views as a stack of steps with ‹ and the phone's Back button, and the handle's three heights, which follows the finger once per frame; `nearestHeight` picks the height where the finger left the handle; a closed tray shows the legend's chips, and pulling it up reopens the last view used |
@@ -41,7 +41,7 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `package-lock.json` | Every package npm installs, with its exact version and SHA-512 checksum; installed with `npm ci`, changed only with `package.json` (DESIGN.md section 14.3) |
 | `.npmrc` | npm settings: `ignore-scripts=true`, so no package runs code while it is installed |
 | `tools/check-lockfile.ts` | Build stage 3: every package in `package-lock.json` comes from npm's registry, over https, with a checksum (`npm ci` then installs exactly those) |
-| `src/map.ts` | `createMap()`: the full-screen map with OpenStreetMap's street map |
+| `src/map.ts` | `createMap()`: the full-screen map with OpenStreetMap's street map; tells `main.ts` when the first street map is drawn, so the start screen goes away |
 | `src/location.ts` | class `MyLocation`: the "My location" button and the blue dot (UI-08) |
 | `src/format/trip.ts` | The trip file's types, format 3.0 (DESIGN.md 10): `Trip`, `Place`, `Site`, `Legend`, `Entry`, `Hours`; the same fields as the schema |
 | `schema/trip-3.0.json` | The trip format 3.0 as a JSON Schema: required fields, patterns, ranges, limits; kept forever beside later versions (DESIGN.md 11.1) |
@@ -164,7 +164,7 @@ Every Leaflet call the app makes, with its place in the reference (update this t
 | `map.on("click", …)` | `main.ts` | [Map: click](https://leafletjs.com/reference.html#map-click): a tap on the map closes the tray |
 | `map.on("dragstart", …)` | `location.ts` | [Map: on](https://leafletjs.com/reference.html#map-on). The map's `dragstart` event is fired by Leaflet 1.9.4 ([Map.Drag.js](https://github.com/Leaflet/Leaflet/blob/v1.9.4/src/map/handler/Map.Drag.js), line 115) but not listed in the reference; the test "dragging stops it" guards it |
 | `map.attributionControl.setPrefix(…)` | `map.ts` | [Control.Attribution: setPrefix](https://leafletjs.com/reference.html#control-attribution-setprefix) |
-| `L.tileLayer(url, options)`, options `maxZoom`, `attribution` | `map.ts` | [TileLayer: Creation](https://leafletjs.com/reference.html#tilelayer-l-tilelayer), [maxZoom](https://leafletjs.com/reference.html#tilelayer-maxzoom), [attribution](https://leafletjs.com/reference.html#layer-attribution) |
+| `L.tileLayer(url, options)`, options `maxZoom`, `attribution`; `.once("load", …)` | `map.ts` | [TileLayer: Creation](https://leafletjs.com/reference.html#tilelayer-l-tilelayer), [maxZoom](https://leafletjs.com/reference.html#tilelayer-maxzoom), [attribution](https://leafletjs.com/reference.html#layer-attribution) |
 | `.addTo(map)`, `.remove()` | `map.ts`, `location.ts` | [Layer: addTo](https://leafletjs.com/reference.html#layer-addto), [remove](https://leafletjs.com/reference.html#layer-remove) |
 | `L.latLng(lat, lng)` | `location.ts` | [LatLng: Creation](https://leafletjs.com/reference.html#latlng-l-latlng) |
 | `L.circleMarker(latLng, options)`, `.setLatLng`, `.getLatLng` | `location.ts` | [CircleMarker: Creation](https://leafletjs.com/reference.html#circlemarker-l-circlemarker), [setLatLng](https://leafletjs.com/reference.html#circlemarker-setlatlng) |
