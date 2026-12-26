@@ -1,0 +1,43 @@
+<!--
+  SPDX-License-Identifier: MIT
+  Copyright (c) 2026 The Trip Map authors
+
+  The start screen's picture (docs/GUI.md, section 2): a globe with the app's name on a ribbon across it,
+  drawn for the app (DESIGN.md section 14.1). The land is made-up shapes, not a real map. The ribbon's red
+  is the pin's red in the app's icon.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <clipPath id="earth"><circle cx="256" cy="256" r="180" /></clipPath>
+    <radialGradient id="shade" cx="38%" cy="32%" r="75%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.25" />
+    </radialGradient>
+  </defs>
+  <!-- The ocean -->
+  <circle cx="256" cy="256" r="180" fill="#1a73e8" />
+  <!-- Land: simple shapes, drawn for the app, not a real map -->
+  <g clip-path="url(#earth)" fill="#34a853">
+    <path d="M120 150 C150 110 220 105 250 130 C270 150 240 175 215 185 C200 200 215 230 190 250 C170 265 150 240 140 215 C125 195 105 180 120 150 Z" />
+    <path d="M190 270 C215 265 235 285 232 315 C230 345 215 380 200 410 C190 395 180 360 175 330 C170 300 170 278 190 270 Z" />
+    <path d="M285 120 C320 105 380 115 405 150 C420 175 395 190 370 185 C350 182 345 205 320 210 C300 214 290 190 300 175 C285 165 270 135 285 120 Z" />
+    <path d="M300 230 C330 225 360 245 365 280 C370 315 345 345 320 350 C305 330 300 300 290 280 C285 260 285 238 300 230 Z" />
+    <path d="M375 300 C395 295 415 305 412 325 C408 340 390 345 378 335 C368 325 365 308 375 300 Z" />
+  </g>
+  <!-- Lines of latitude and longitude -->
+  <g clip-path="url(#earth)" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="3">
+    <ellipse cx="256" cy="256" rx="180" ry="60" />
+    <line x1="76" y1="256" x2="436" y2="256" />
+    <ellipse cx="256" cy="256" rx="60" ry="180" />
+    <ellipse cx="256" cy="256" rx="125" ry="180" />
+    <line x1="256" y1="76" x2="256" y2="436" />
+  </g>
+  <circle cx="256" cy="256" r="180" fill="url(#shade)" />
+  <circle cx="256" cy="256" r="180" fill="none" stroke="#0b4fa8" stroke-width="4" />
+  <!-- The name, on a ribbon across the globe -->
+  <g transform="rotate(-28 256 256)">
+    <rect x="46" y="216" width="420" height="80" rx="14" fill="#ea4335" stroke="#ffffff" stroke-width="6" />
+    <text x="256" y="273" text-anchor="middle" font-family="system-ui, -apple-system, Roboto, sans-serif"
+      font-size="58" font-weight="800" fill="#ffffff" letter-spacing="2">ZiziTripo</text>
+  </g>
+</svg>

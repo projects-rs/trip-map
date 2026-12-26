@@ -188,7 +188,7 @@ body {
 }
 .trip-title {
   margin: 0;
-  padding: 10px 16px 0;
+  padding: 6px 16px 0;
   color: var(--button-fg);
   font-size: 19px;
   font-weight: 600;
@@ -202,6 +202,36 @@ body {
   font-size: 13px;
   font-weight: 400;
   color: #6c757d;
+}
+/* The app's name, small, above the trip's name (docs/GUI.md, section 2). */
+.trip-title .app-name {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #ea4335;
+}
+
+/*
+ * The start screen (docs/GUI.md, section 2): above everything; a tap on it ends it early. It fades out with
+ * opacity only, so the phone does not lay out the page again (DESIGN.md section 13.8).
+ */
+.start-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  z-index: 3000;
+  transition:
+    opacity 0.4s,
+    visibility 0s 0.4s;
+}
+.start-screen.is-done {
+  opacity: 0;
+  pointer-events: none; /* taps reach the app while it fades */
+  visibility: hidden;
 }
 
 /*

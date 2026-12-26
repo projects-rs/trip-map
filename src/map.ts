@@ -22,18 +22,23 @@ export const START_VIEW: { center: Leaflet.LatLngTuple; zoom: number } = { cente
  * Creates the map inside an element of the page.
  *
  * @param elementId  The id of the element the map fills, for example "map".
+ * @param onReady  Called once, when the first street map is drawn (or failed to load): the start screen
+ *                 then goes away (docs/GUI.md, section 2).
  * @returns  The Leaflet map.
  */
-export function createMap(elementId: string): Leaflet.Map {
+export function createMap(elementId: string, onReady: () => void): Leaflet.Map {
   const map = L.map(elementId, {
     // No + and − buttons: on a phone the map is zoomed by pinching.
     zoomControl: false,
   }).setView(START_VIEW.center, START_VIEW.zoom);
 
-  L.tileLayer(TILE_URL, {
+  const streets = L.tileLayer(TILE_URL, {
     maxZoom: 19, // the highest zoom OpenStreetMap's server provides
     attribution: OSM_CREDIT,
-  }).addTo(map);
+  });
+  // "load" comes once every tile in view has arrived or failed, so no network still ends the start screen
+  streets.once("load", onReady);
+  streets.addTo(map);
 
   // Credit Leaflet as a plain link (its default credit also shows a flag icon).
   map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
