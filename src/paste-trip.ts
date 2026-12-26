@@ -24,7 +24,20 @@ export class PasteTrip {
     parts.box.addEventListener("input", this.onInput);
     parts.openButton.addEventListener("click", this.onOpen);
     this.onInput();
+    // The box is emptied when its view is hidden (‹, Back, another button), so no trip text stays in the page
+    const view = parts.box.closest(".view");
+    if (view !== null) new MutationObserver(this.onViewChange).observe(view, { attributeFilter: ["hidden"] });
   }
+
+  /** The paste view was shown or hidden: once hidden, its box is emptied. */
+  private onViewChange = (): void => {
+    const view = this.parts.box.closest(".view");
+    // prettier-ignore
+    const isHidden = (view instanceof HTMLElement) && view.hidden;
+    if (!isHidden) return;
+    this.parts.box.value = "";
+    this.onInput();
+  };
 
   /** "Paste trip" (UI-53): opens the paste step with an empty box. */
   open = (): void => {

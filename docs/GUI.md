@@ -61,7 +61,7 @@ flowchart LR
 
 **The frame's controls:**
 
-- **The start screen:** while the app opens, the app's name on a globe (`app-icon/start-screen.svg`), in the middle of a white screen. It fades out as soon as the street map is drawn, or after 3 seconds at most, so it never makes the app slower. A tap on it ends it at once, so a tap never presses a button the user cannot see yet (the owner's decision).
+- **The start screen:** while the app opens, the app's name on a globe (`app-icon/start-screen.svg`), in the middle of a white screen. It stays 3 seconds, long enough to be seen even when the map is drawn at once (the owner's decision), then fades out. A tap on it ends it at once, so a tap never presses a button the user cannot see yet (the owner's decision).
 - **The trip's title**, at the top: the app's name, ZiziTripo, small and red, and under it the open trip's name, or "No trip open"; tapping it does nothing (section 5). *(UI-01)*
 - **Dragging or pinching the map** moves and zooms it. Without a connection, the offline map is used in the trip's area (DESIGN.md section 7.4). *(UI-06)*
 - **A long press on the map** starts "Add site" at that point (DESIGN.md section 8.2). *(UI-07)*

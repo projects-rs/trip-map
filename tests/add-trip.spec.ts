@@ -43,6 +43,13 @@ async function openApp(page: Page): Promise<void> {
     route.fulfill({ contentType: "image/png", body: BLANK_TILE }),
   );
   await page.goto("index.html");
+  await endStartScreen(page);
+}
+
+/** Taps the start screen away, as a user may, so the test does not wait its 3 seconds (docs/GUI.md, section 2). */
+async function endStartScreen(page: Page): Promise<void> {
+  await page.locator("#start-screen").tap();
+  await expect(page.locator("#start-screen")).toBeHidden();
 }
 
 /**
@@ -93,6 +100,7 @@ test("a valid trip opens, shows its pins, and is kept", async ({ page }) => {
   await expect(page.locator(".site-pin")).toHaveCount(2);
   await expect(page.locator("#trip-report")).toBeHidden();
   await page.reload();
+  await endStartScreen(page);
   await expect(page.locator(".site-pin")).toHaveCount(2);
   await expect(page.locator("#trip-name")).toHaveText("Test trip");
   await page.locator(".site-pin").first().tap({ force: true });
@@ -388,6 +396,36 @@ test("a pasted trip with a mistake, or a cut-off one, shows a clear report", asy
   await page.locator("#paste-trip-box").fill(text.slice(0, text.length / 2));
   await page.locator("#paste-trip-open").tap();
   await expect(report).toContainText("This file is not a trip: it is not valid JSON.");
+});
+
+/**
+ * What: A pasted text over the size limit is refused before the checker runs, as a file is.
+ * How: Paste "{" and 600 KB of spaces and "}"; tap "Open the trip"; expect the report saying "too large", and
+ *      no pins.
+ * Interface: UI-64 "Open the trip" → paste-trip.PasteTrip → add-trip.AddTrip.checkText (MAX_FILE_SIZE)
+ * Threat: a huge text pasted, by mistake or on purpose.
+ * Hazard: the phone's memory and time spent on a text the checker would refuse anyway.
+ */
+test("a pasted text that is too large is refused before it is checked", async ({ page }) => {
+  await openApp(page);
+  await pasteTrip(page, "{" + " ".repeat(600_000) + "}");
+  await expect(page.locator("#trip-report")).toContainText("too large");
+  await expect(page.locator(".site-pin")).toHaveCount(0);
+});
+
+/**
+ * What: Leaving the paste step empties its box, so no trip text stays hidden in the page.
+ * How: Open "Paste trip", type a text, tap ‹; expect the paste step hidden and its box empty.
+ * Interface: UI-17 ‹ → tray.Tray.back → paste-trip.PasteTrip (the view hidden, the box emptied)
+ */
+test("leaving the paste step empties its box", async ({ page }) => {
+  await openApp(page);
+  await openAddTrip(page);
+  await page.locator("#choice-paste-trip").tap();
+  await page.locator("#paste-trip-box").fill("a trip's text");
+  await page.locator("#view-paste-trip .back").tap();
+  await expect(page.locator("#view-paste-trip")).toBeHidden();
+  await expect(page.locator("#paste-trip-box")).toHaveValue("");
 });
 
 /**
