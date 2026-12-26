@@ -43,6 +43,13 @@ async function openApp(page: Page): Promise<void> {
     route.fulfill({ contentType: "image/png", body: BLANK_TILE }),
   );
   await page.goto("index.html");
+  await endStartScreen(page);
+}
+
+/** Taps the start screen away, as a user may, so the test does not wait its 3 seconds (docs/GUI.md, section 2). */
+async function endStartScreen(page: Page): Promise<void> {
+  await page.locator("#start-screen").tap();
+  await expect(page.locator("#start-screen")).toBeHidden();
 }
 
 /**
@@ -93,6 +100,7 @@ test("a valid trip opens, shows its pins, and is kept", async ({ page }) => {
   await expect(page.locator(".site-pin")).toHaveCount(2);
   await expect(page.locator("#trip-report")).toBeHidden();
   await page.reload();
+  await endStartScreen(page);
   await expect(page.locator(".site-pin")).toHaveCount(2);
   await expect(page.locator("#trip-name")).toHaveText("Test trip");
   await page.locator(".site-pin").first().tap({ force: true });
