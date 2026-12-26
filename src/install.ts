@@ -2,7 +2,7 @@
 // Copyright (c) 2026 The Trip Map authors
 //
 // Install help on Android (DESIGN.md section 3.1, plan PR 5): the first time the app
-// opens in a browser on Android, not yet installed, a card offers "Install Trip Map".
+// opens in a browser on Android, not yet installed, a card offers "Install ZiziTripo".
 // One tap opens Chrome's own install window when Chrome offers one; otherwise the card
 // says which menu item installs it. Inside an app's own browser (WhatsApp, Telegram,
 // Facebook, Instagram), which cannot install, it says to open the app in Chrome first.
@@ -26,9 +26,10 @@ const IN_APP_BROWSER = /WhatsApp|Telegram|FBAN|FBAV|Instagram/i;
 /** Finds an Android phone. */
 const ANDROID = /Android/i;
 
-export const MSG_INTRO = "Install Trip Map on your home screen: it opens full screen, like an app.";
-export const MSG_MENU_GUIDE = "To install Trip Map: tap ⋮ (Chrome's menu), then “Install app” or “Add to Home screen”.";
-export const MSG_OPEN_IN_CHROME = "To install Trip Map, open it in Chrome: tap ⋮ (top right), then “Open in Chrome”.";
+export const MSG_INTRO = "Install ZiziTripo on your home screen: it opens full screen, like an app.";
+export const MSG_MENU_GUIDE =
+  "To install ZiziTripo: tap ⋮ (Chrome's menu), then “Install app” or “Add to Home screen”.";
+export const MSG_OPEN_IN_CHROME = "To install ZiziTripo, open it in Chrome: tap ⋮ (top right), then “Open in Chrome”.";
 
 /** Chrome's install offer: an event with a prompt() method, which opens Chrome's install window. */
 type InstallOffer = Event & { prompt: () => Promise<void> };

@@ -23,14 +23,14 @@
     <!-- viewport-fit=cover lets the map reach under the phone's notch;
        the buttons keep clear of it with the safe-area insets in app.css. -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Trip Map</title>
+    <title>ZiziTripo</title>
     <!-- Installing on the home screen (DESIGN.md section 3.1): the manifest gives the name,
        the icons, and a full-screen view; the iPhone reads its own title and icon lines. -->
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#1a73e8" />
     <link rel="icon" href="app-icon/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="app-icon/apple-touch-icon.png" />
-    <meta name="apple-mobile-web-app-title" content="Trip Map" />
+    <meta name="apple-mobile-web-app-title" content="ZiziTripo" />
     <!-- Leaflet's styles, packed by the build (esbuild) from its npm package. -->
     <link rel="stylesheet" href="js/main.css" />
     <link rel="stylesheet" href="css/app.css" />
@@ -41,7 +41,7 @@
     <!-- The trip's title (UI-01): it only shows the open trip's name (docs/GUI.md, section 5). -->
     <header id="trip-bar" class="trip-bar">
       <p class="trip-title">
-        <span id="trip-name">Trip Map</span>
+        <span id="trip-name">ZiziTripo</span>
         <small id="trip-subtitle"></small>
       </p>
     </header>
@@ -211,9 +211,9 @@
 
     <!-- Install help (DESIGN.md section 3.1): shown on Android until the app is
        installed or the card is closed; its text is set by src/install.ts. -->
-    <section id="install-help" class="install-help" aria-label="Install Trip Map" hidden>
+    <section id="install-help" class="install-help" aria-label="Install ZiziTripo" hidden>
       <p id="install-text"></p>
-      <button id="install-button" type="button">Install Trip Map</button>
+      <button id="install-button" type="button">Install ZiziTripo</button>
       <button id="install-close" type="button" aria-label="Close">✕</button>
     </section>
 

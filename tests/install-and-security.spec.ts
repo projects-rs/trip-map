@@ -72,7 +72,7 @@ test.afterEach(() => {
 /**
  * What: The manifest that lets the phone install the app is served, says what the
  *       design asks, and every icon it lists is a PNG of the size it claims.
- * How: Read manifest.webmanifest from the built site. Expect the name "Trip Map",
+ * How: Read manifest.webmanifest from the built site. Expect the name "ZiziTripo",
  *      a full-screen ("standalone") view starting at the app's own folder, and for
  *      each icon a PNG whose real width and height match its "sizes".
  * Interface: the phone's browser → manifest.webmanifest → app-icon/*.png (DESIGN.md section 3.1)
@@ -82,7 +82,7 @@ test("the manifest is served and its icons are the sizes it lists", async ({ req
   expect(response.ok()).toBe(true);
   expect(response.headers()["content-type"]).toContain("application/manifest+json");
   const manifest: unknown = await response.json();
-  expect(manifest).toMatchObject({ name: "Trip Map", display: "standalone", start_url: "./", scope: "./" });
+  expect(manifest).toMatchObject({ name: "ZiziTripo", display: "standalone", start_url: "./", scope: "./" });
 
   const icons: unknown = Reflect.get(Object(manifest), "icons");
   if (!Array.isArray(icons)) throw new Error("the manifest has no icon list");

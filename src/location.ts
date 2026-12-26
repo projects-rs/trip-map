@@ -12,7 +12,7 @@ const STREET_ZOOM = 16;
 
 /** Shown when the user, or the phone's settings, refused location. */
 export const MSG_DENIED =
-  "Location is off for Trip Map. To use it, allow location for this site in your browser's settings.";
+  "Location is off for ZiziTripo. To use it, allow location for this site in your browser's settings.";
 
 /** Shown when the phone cannot find a position yet; it keeps trying. */
 export const MSG_NOT_FOUND = "Can't find your location yet. The blue dot will appear when the phone finds it.";

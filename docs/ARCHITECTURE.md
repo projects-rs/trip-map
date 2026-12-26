@@ -291,7 +291,7 @@ sequenceDiagram
     B->>A: onError(PERMISSION_DENIED)
     A->>B: clearWatch: stop the GPS
     A->>LF: remove the dot and the circle
-    A->>A: setMode("off"), message "Location is off for Trip Map..."
+    A->>A: setMode("off"), message "Location is off for ZiziTripo..."
   else no signal, while waiting for the first position
     B->>A: onError(POSITION_UNAVAILABLE)
     A->>A: message "Can't find your location yet...", the GPS keeps trying

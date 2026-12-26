@@ -197,7 +197,7 @@ test("refused location shows a clear message", async ({ page }) => {
   await page.locator("#tray-trips").tap(); // and its button closes it (plan PR 33)
   await page.locator("#my-location").tap();
 
-  await expect(page.locator("#message")).toContainText("Location is off for Trip Map");
+  await expect(page.locator("#message")).toContainText("Location is off for ZiziTripo");
   await expect(page.locator("#my-location")).toHaveAttribute("data-mode", "off");
   await expect(page.locator(".blue-dot")).toHaveCount(0);
 });
