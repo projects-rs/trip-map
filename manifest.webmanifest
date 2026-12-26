@@ -1,6 +1,6 @@
 {
-  "name": "Trip Map",
-  "short_name": "Trip Map",
+  "name": "ZiziTripo",
+  "short_name": "ZiziTripo",
   "description": "A trip's sites on a real street map, for the phone.",
   "id": "./",
   "start_url": "./",

@@ -14,7 +14,7 @@ const BLANK_TILE = Buffer.from(
 );
 
 /** The card's texts, as src/install.ts writes them. */
-const INTRO = "Install Trip Map on your home screen";
+const INTRO = "Install ZiziTripo on your home screen";
 const MENU_GUIDE = "tap ⋮ (Chrome's menu), then “Install app” or “Add to Home screen”";
 const OPEN_IN_CHROME = "open it in Chrome: tap ⋮ (top right), then “Open in Chrome”";
 
@@ -96,7 +96,7 @@ test("the first open shows the install card, and Close hides it", async ({ page 
 /**
  * What: Without Chrome's install offer (another browser, or Chrome not offering yet),
  *       the button tells which menu item installs the app.
- * How: Open the app (the test browser makes no offer), tap "Install Trip Map";
+ * How: Open the app (the test browser makes no offer), tap "Install ZiziTripo";
  *      expect the menu guide and no button.
  * Interface: install.InstallHelp.onInstallTap, without an offer
  */

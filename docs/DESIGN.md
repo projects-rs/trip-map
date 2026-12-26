@@ -4,7 +4,7 @@ Copyright (c) 2026 The Trip Map authors
 -->
 # Trip Map — App Design
 
-"Trip Map" is a working name.
+The app is called **ZiziTripo**: the name the phone shows (section 15, question 1). "Trip Map" stays the project's and the repository's name.
 
 A web app for phones that shows the sites of a trip on a real street map, with custom pins, several legends, site cards, and walking navigation. The app is not tied to any trip: each trip is a separate trip file that is shared on its own.
 
@@ -99,7 +99,7 @@ The app is a web page that can be added to the phone's home screen (a "progressi
 
 - Opening the app link works immediately in the browser.
 - "Add to home screen" gives the app its own icon and a full-screen view. Android offers this in one tap. On iPhone it takes two taps through the Share menu, and the app shows a short picture guide the first time.
-- **How the phone knows it is an app** (built in plan PR 2): `manifest.webmanifest`, a standard file the page links to, gives the name "Trip Map", the icons in `app-icon/` (192 and 512 pixels, and a "maskable" one that Android cuts to its own shape), the app's blue, and a full-screen ("standalone") view; the iPhone reads its own title and 180-pixel icon from the page. Chrome then installs the app with its icon (in its menu: "Install" or "Add to home screen"), instead of a shortcut to a web page. The icon is drawn for Trip Map (section 14.1); its PNG sizes are made from `app-icon/icon.svg` with any image tool and committed: `icon-192.png` and `icon-512.png` (rounded corners, radius 18.75 % of the size, close to Android's own icons), `icon-maskable-512.png` (the full square: Android cuts its own shape), and `apple-touch-icon.png` (180 pixels, the full square: the iPhone rounds it itself). A changed icon remakes all four in the same pull request; the phone tests check that each is a PNG of the size the manifest and the page give. No tool of our own makes them: the icon changes rarely. Install help comes in two parts: on Android, plan PR 5, before the Barcelona group trip; on iPhone, the picture guide and the "Open in Safari" note, plan PR 27, after it.
+- **How the phone knows it is an app** (built in plan PR 2): `manifest.webmanifest`, a standard file the page links to, gives the name "ZiziTripo", the icons in `app-icon/` (192 and 512 pixels, and a "maskable" one that Android cuts to its own shape), the app's blue, and a full-screen ("standalone") view; the iPhone reads its own title and 180-pixel icon from the page. Chrome then installs the app with its icon (in its menu: "Install" or "Add to home screen"), instead of a shortcut to a web page. The icon is drawn for Trip Map (section 14.1); its PNG sizes are made from `app-icon/icon.svg` with any image tool and committed: `icon-192.png` and `icon-512.png` (rounded corners, radius 18.75 % of the size, close to Android's own icons), `icon-maskable-512.png` (the full square: Android cuts its own shape), and `apple-touch-icon.png` (180 pixels, the full square: the iPhone rounds it itself). A changed icon remakes all four in the same pull request; the phone tests check that each is a PNG of the size the manifest and the page give. No tool of our own makes them: the icon changes rarely. Install help comes in two parts: on Android, plan PR 5, before the Barcelona group trip; on iPhone, the picture guide and the "Open in Safari" note, plan PR 27, after it.
 
 #### 3.1.1 How the app and trips reach the phone
 
@@ -129,7 +129,7 @@ Every link is an ordinary web address that starts with the app's address. The us
 Laptops and desktops (section 4.3): the app opens in Chrome, Edge, Firefox, or Safari on a Mac, at the same address. Chrome and Edge can install it as a desktop app ("Install app" in the address bar), and Safari on a Mac with "Add to Dock".
 
 - **Links opened inside WhatsApp**, Telegram, Facebook, or Instagram open in that app's own small browser, which can show the map but cannot add it to the home screen. The app detects this and shows "Open in Chrome" (Android; built in plan PR 5) or "Open in Safari" (iPhone; plan PR 27), with the menu item to tap.
-- **One install card, the same on every phone**: the first time the app opens in a browser, not yet installed, a card at the top offers **Install Trip Map**, with a close button. What the button does depends on the phone: on Android with Chrome's install offer, Chrome's own install window (one tap, then Install); on Android without it, the ⋮ menu's item to tap; on iPhone, the picture guide (plan PR 27; until then the card is not shown on iPhone). Chrome sends its offer only once, sometimes before the card shows, so the app keeps it whenever the card is going to show. It is not shown while the app is installed: opened from the home screen, or, in a browser tab, when Chrome reports it installed (the manifest's `related_applications`). Once the app is removed, the card offers installing again, also on coming back to an open tab. ✕ hides it for 7 days, then it comes back, so a mistaken tap does not block installing for good; installing forgets ✕ (after the owner's test: install, then remove, left no card). A browser cannot install a web app by itself: the user always taps.
+- **One install card, the same on every phone**: the first time the app opens in a browser, not yet installed, a card at the top offers **Install ZiziTripo**, with a close button. What the button does depends on the phone: on Android with Chrome's install offer, Chrome's own install window (one tap, then Install); on Android without it, the ⋮ menu's item to tap; on iPhone, the picture guide (plan PR 27; until then the card is not shown on iPhone). Chrome sends its offer only once, sometimes before the card shows, so the app keeps it whenever the card is going to show. It is not shown while the app is installed: opened from the home screen, or, in a browser tab, when Chrome reports it installed (the manifest's `related_applications`). Once the app is removed, the card offers installing again, also on coming back to an open tab. ✕ hides it for 7 days, then it comes back, so a mistaken tap does not block installing for good; installing forgets ✕ (after the owner's test: install, then remove, left no card). A browser cannot install a web app by itself: the user always taps.
 - **Security and permissions:** the app runs inside the browser's security sandbox, like any web page. It cannot read the phone's files, contacts, photos, or other apps. The only permission it asks for is location, the first time the user taps "My location" or starts navigation, and the user can refuse or withdraw it in the phone's settings. Sections 14.3 and 14.4 cover the app's own security rules.
 
 #### 3.1.3 What "installed" means, step by step
@@ -139,7 +139,7 @@ Adding the app to the home screen does three things: it saves the app's files in
 Android (Chrome):
 
 1. Open the app's link in Chrome.
-2. The app shows its install card with an **Install Trip Map** button. Tap it, or open Chrome's ⋮ menu → **Add to Home screen** (or **Install app**), as the card says when Chrome makes no offer.
+2. The app shows its install card with an **Install ZiziTripo** button. Tap it, or open Chrome's ⋮ menu → **Add to Home screen** (or **Install app**), as the card says when Chrome makes no offer.
 3. Tap **Install**. The icon appears on the home screen. Trips are then added from inside the app (section 3.4).
 4. To remove it: long-press the icon → **Uninstall** (or remove).
 
@@ -157,7 +157,7 @@ iPhone (Safari):
 | No internet on the first visit | "No connection" (table below) |
 | A content blocker or "data saver" blocks parts of the page | The app shows which part failed (map tiles, the trip file) and suggests allowing the app's address |
 | A phone managed by an employer blocks the address | The browser shows its own block page; the user needs another phone or the employer's permission |
-| A very old browser or phone | "This browser is too old for Trip Map. Please update it." |
+| A very old browser or phone | "This browser is too old for ZiziTripo. Please update it." |
 | The link opened inside WhatsApp | Works for viewing; to add to the home screen, "Open in Chrome / Safari" (section 3.1.2) |
 
 #### 3.1.5 Known platform limits
@@ -212,7 +212,7 @@ A trip shared inside a group reaches a new member right after joining with an in
 2. The app opens with the trip that was last used. Other trips are in "My trips".
 3. **No trip updates.** A trip from the trip list is the user's own once downloaded: the app never checks for, offers, or merges a newer version (goal 8). For a newer version, the user downloads the trip again from the trip list (section 3.4, row 2).
 4. **A trip downloaded again is checked like any new trip** (section 10.2). If it fails, the copy on the phone stays as it was.
-5. **App updates, asked first.** If a new version of the app is available, it shows "New version of Trip Map available" with what is new, and **Update** and **Not now** (section 3.2).
+5. **App updates, asked first.** If a new version of the app is available, it shows "New version of ZiziTripo available" with what is new, and **Update** and **Not now** (section 3.2).
 6. The app and each offline map are updated separately; trips are not updated.
 
 #### When something goes wrong the first time
@@ -235,7 +235,7 @@ A trip shared inside a group reaches a new member right after joining with an in
 
 ### 3.2 App updates
 
-- The app downloads a new version in the background, but uses it only after the user accepts. When a new version is published at the app's address, the app shows "New version of Trip Map available" with a short list of what is new, and **Update** and **Not now**. "Not now" asks again the next time the app is opened.
+- The app downloads a new version in the background, but uses it only after the user accepts. When a new version is published at the app's address, the app shows "New version of ZiziTripo available" with a short list of what is new, and **Update** and **Not now**. "Not now" asks again the next time the app is opened.
 - Nothing changes during a walk: the question is never shown during navigation.
 - A user opening the app for the first time always gets the newest version.
 - If a trip needs a newer app than the one on the phone, the app says so and offers the update (section 3.1).
@@ -800,7 +800,7 @@ trip-map/                 (repository; the build copies the published parts to h
 
 Making the toolkit easy to find for search engines and AI agents:
 
-- **A real web page.** Besides `ai/index.md` for agents, the toolkit has `ai/index.html`, generated from the same text, with a clear title ("Trip Map: how to make a trip file with AI"), a short description, and structured data that tells search engines what the page is.
+- **A real web page.** Besides `ai/index.md` for agents, the toolkit has `ai/index.html`, generated from the same text, with a clear title ("ZiziTripo: how to make a trip file with AI"), a short description, and structured data that tells search engines what the page is.
 - **`robots.txt`** at the site's root allows all search engines and AI crawlers (for example Google, Bing, OpenAI's, Anthropic's, Perplexity's) to read the app's public pages and the toolkit.
 - **`sitemap.xml`** lists the toolkit's pages and the trip list, so search engines find them.
 - **`llms.txt`** at the site's root, the emerging standard file that AI agents look for, points to the toolkit.
@@ -826,7 +826,7 @@ Any AI chat (Claude, ChatGPT, Gemini, Copilot, or another) can plan a trip for t
 
 **Three steps**:
 
-1. In the app, tap **"Copy request for AI"**, open your AI chat, and paste. The request says: "Plan a trip for the Trip Map app: projects-rs.github.io/trip-map/ai".
+1. In the app, tap **"Copy request for AI"**, open your AI chat, and paste. The request says: "Plan a trip for the ZiziTripo app: projects-rs.github.io/trip-map/ai".
 2. **Answer the AI's questions:** where, when, and what you like. The toolkit tells the AI to ask them, then to build the trip and check it. The user just chats, as with any AI; the app asks no questions of its own.
 3. **Bring the trip into the app:** copy the AI's answer and tap **"Paste trip"**, or save the AI's file and use **"Add local trip"**.
 
@@ -836,7 +836,7 @@ Any AI chat (Claude, ChatGPT, Gemini, Copilot, or another) can plan a trip for t
 
 The app finds the trip in what was pasted, checks it, adds its `uid`, and adds it as a local trip. If anything is wrong, the app says what, in plain words, with a ready "please fix" text to paste back to the AI.
 
-The plain request works only if the AI can search the web and the search finds the toolkit. "Trip Map" is a common name, so until the app has a distinctive name (open question 1), the "Copy request for AI" line with the address is the reliable way.
+The plain request works only if the AI can search the web and the search finds the toolkit. Even with a distinctive name (ZiziTripo, section 15, question 1), the "Copy request for AI" line with the address is the reliable way.
 
 Checking what the AI made:
 
@@ -1446,7 +1446,7 @@ How AI agents are directed to the check: the toolkit's entry page (`ai/index.md`
 > **Final step: check the trip before you give it to the user.**
 >
 > 1. **If you can run code:** download `https://projects-rs.github.io/trip-map/ai/checker/check-trip.py` (Python) or `check-trip.mjs` (JavaScript), and run it on your file, for example `python check-trip.py trip.json`. Fix every error it lists and run it again, until it prints **"OK: the trip is valid"**.
-> 2. **If you cannot run code:** go through the checklist below yourself, line by line. Then tell the user: "Add this file in Trip Map with **Add local trip**. The app will check it, and if anything is wrong, it gives you a text to paste back to me." People can also paste it into `https://projects-rs.github.io/trip-map/check/`.
+> 2. **If you cannot run code:** go through the checklist below yourself, line by line. Then tell the user: "Add this file in ZiziTripo with **Add local trip**. The app will check it, and if anything is wrong, it gives you a text to paste back to me." People can also paste it into `https://projects-rs.github.io/trip-map/check/`.
 >
 > Checklist: every legend entry has a color · every site in an entry exists in `sites` · every `icon` is in `icons.json` · hours written like `09:00-18:00` · `timezone` set · no `uid` (the app adds it) · descriptions in your own words · no names, phone numbers, emails, or exact home addresses.
 
@@ -1500,7 +1500,7 @@ Process:
 3. **Public trips are converted on GitHub, not on phones.** The conversion runs once in `trip-db`, as a pull request the owner reviews: every trip's before and after can be seen, and nothing changes until the merge. Phones then download the new version from the trip list.
 4. **Trips that live only on a phone** (local and group trips):
     - **If the conversion was proven** on the real trips, the app converts them when they are opened. The original is kept until the converted trip passes the checker and is saved, so a failure changes nothing.
-    - **If it cannot be made reliable, the old format becomes obsolete.** The app does not open such a trip, and says: "This trip was made for an older version of Trip Map and can't be opened any more. Download it again from the trip list, or open a backup file." Nothing is converted badly, and nothing is lost silently: the file stays on the phone, untouched.
+    - **If it cannot be made reliable, the old format becomes obsolete.** The app does not open such a trip, and says: "This trip was made for an older version of ZiziTripo and can't be opened any more. Download it again from the trip list, or open a backup file." Nothing is converted badly, and nothing is lost silently: the file stays on the phone, untouched.
 5. **A newer format than the app knows** (a newer major) still does not open: "This trip needs a newer version of the app", with an Update button.
 
 Format 3.0 is the first format in use, so no conversion exists yet. When one is written, it is one small step from the old major to the new (`src/format/convert/3-to-4.ts`), kept with the old version's schema (`schema/trip-3.0.json`) and its tests: real old files and the exact files they must become.
@@ -1778,7 +1778,7 @@ Notes to part A1:
 
 1. Moved to part A3, after the March 2027 trip: app updates with the "New version available" notice, "Try new versions first", and the automatic backup before updating (section 3.2).
 2. Added from the security walk-through of plan PR 2: GitHub's dependency review, deps.dev before a new library, the security-review agent, the sensitive-files check, and the pull request template.
-3. Moved out of plan PR 2: an "Install Trip Map" button where Chrome allows it, a guide to the ⋮ menu's install item otherwise, and "Open in Chrome" in in-app browsers such as WhatsApp's (sections 3.1.2, 3.1.3). The iPhone part is plan PR 27, in step 2 (note 7).
+3. Moved out of plan PR 2: an "Install ZiziTripo" button where Chrome allows it, a guide to the ⋮ menu's install item otherwise, and "Open in Chrome" in in-app browsers such as WhatsApp's (sections 3.1.2, 3.1.3). The iPhone part is plan PR 27, in step 2 (note 7).
 4. `trip-db` is published at the app's own address, so the security policy already allows downloading from it; this is a simple first form of the trip list of step 6.
 5. Split from plan PR 7, so that each pull request can be reviewed on its own. It also runs the checker in a background thread, with a 10-second limit (section 10.2), and the build packs that thread's code as a second file, `site/js/check-worker.js`. "Download a trip" is in the same pull request: both put a trip on the phone, through the same checker, report, and pins. Its screen follows the first mockups of section 4, since replaced by GUI.md (section 5 there says what changes), with only what it needs: the trip's title at the top left (UI-01, which opens "Add trip" until "My trips" exists), the menu button (UI-10) with one item, "Add trip", and the "Add trip" card (UI-32) with "Trip list" and "Add local trip"; "Start a new trip" and "Create a trip with AI" are shown grey. With no trip on the phone, the card opens by itself. A new trip replaces the open one (section 15, question 12).
 6. Added from the review of plan PR 28 (the owner's decision), before step 3. **Plan PR 32, GUI design,** documents only: every screen, card, menu, and button by its UI number; what each shows in each state (no trip, one trip, a group trip), what opens and closes it, and the phone's Back button on each; the common rules that keep the screens coherent (where each kind of control sits, which layer is above which, nothing hides a pin); a drawing of every screen and a phone screenshot of it, approved before any code. It answers section 15, question 12. The UI parts each step adds are in GUI.md, section 5 (built in stages), and each screen's flows and controls name their step there, instead of a "GUI" column in this section's tables (the owner's decision: one place, not two). Written in `docs/GUI.md`: first every flow that needs the screen, then the screens those flows need, then the frame they share. **Plan PR 33, GUI basics:** the shared frame, built once: the tray of GUI.md section 2, with its button row (buttons grey until their pull request), its three heights and handle, the steps inside a view, the Back button, and the layers.
@@ -2238,7 +2238,7 @@ Rules:
 - **A license notice in every file.** Every file we write starts with a short notice: the license name, in the standard short form `SPDX-License-Identifier: MIT`, then the copyright line, "Copyright (c) <year> The Trip Map authors", with the year the file was first written. Each is written in its format's comment (`//`, `#`, `/* */`, `<!-- -->`); it may follow `<!doctype html>` or `<?xml …?>`, and in a skill it follows the `---` header block, which must come first. This covers every file we write: code (`.ts`, `.mts`, `.js`, `.mjs`, `.cjs`), pages (`.html`), styles (`.css`), settings (`.yml`, `.yaml`), drawings (`.svg`), and documents (`.md`). Not covered: short lists with no file ending (`AUTHORS`, `CODEOWNERS`, `.gitignore`); JSON, which allows no comments (`package.json` says `"license": "MIT"`); `package-lock.json`, written by npm; and the `LICENSE` files themselves. The automated checks (`tools/check-headers.ts`, which lists the files with git) stop a merge if a file has no notice. Files from outside components keep their own notices and are never marked as ours: the libraries (from `node_modules/`, packed by the build into `site/js/`, their licenses in `site/licenses/`) and the icon set in `icons/` (section 13.6).
 - **Who the authors are**. "The Trip Map authors" are the people listed in the `AUTHORS` file at the root of the App repository; each keeps the copyright in their own contributions. A contributor adds their name in their first pull request. Code written with an AI tool is credited to the person who directed and reviewed it; the tool is named in the commit (`Co-Authored-By`), not in `AUTHORS`. The name stays the same as people join, so no notice ever needs changing.
 - **Contributions to the app.** Anyone who sends a change request agrees that it is published under the app's license. This is stated in the repository's contribution guide.
-- **The name.** Before the app is announced publicly, check that "Trip Map", or the final name, is not a registered trademark of someone else.
+- **The name.** Before the app is announced publicly, check that "ZiziTripo" is not a registered trademark of someone else.
 
 Data in trips:
 
@@ -2538,7 +2538,7 @@ For users (shown in the app's help):
 
 Only questions still open are listed here. Decided questions are recorded in the sections they concern, and in the version history (section 16).
 
-1. **A distinctive name:** "Trip Map" is a common name, so a web search for "Trip Map app" may not find our AI toolkit. Before the app is announced, choose a name that a search finds uniquely, and check it as in section 14.1. Then "Plan a trip for the <name> app" works by itself (section 8.6). Check the icon with the name: its blue and its map-with-pin look are close to Google Maps' (note N3 of plan PR 2's security review). **Decided: the app's name is ZiziTripo** (the owner's decision). A web search found no other app or product with that name; the nearest, Tripitizi, is a different travel planner. Left before the app is announced: the trademark check of section 14.1, and the icon. Renaming the app (its address, manifest, page title, and documents) is its own pull request.
+1. **A distinctive name:** "Trip Map" is a common name, so a web search for "Trip Map app" may not find our AI toolkit. Before the app is announced, choose a name that a search finds uniquely, and check it as in section 14.1. Then "Plan a trip for the <name> app" works by itself (section 8.6). Check the icon with the name: its blue and its map-with-pin look are close to Google Maps' (note N3 of plan PR 2's security review). **Decided: the app's name is ZiziTripo** (the owner's decision). A web search found no other app or product with that name; the nearest, Tripitizi, is a different travel planner. Left before the app is announced: the trademark check of section 14.1, and the icon. The phone now shows the name: the page title, the name under the home-screen icon, and the texts the app writes. The address (`/trip-map/`), the repository, the names the app stores its data under, and the copyright holder ("The Trip Map authors") keep the old name, so installed apps, saved trips, and links keep working.
 2. **Publishing from a group trip (for a later version):** the app sends no trip to the public trips (section 8.5), and a member should not send a group trip to a maintainer alone. Later, a way may be found for a group to agree to offer its trip, or some of its sites, to a maintainer, for example with every member's approval. Without a member list or a server the app cannot tell when everyone has approved, so this needs its own design.
 3. **Keeping a user's data when the phone loses it**. A web app's data is not part of the phone's own backup (iCloud, Google), so a new or reset phone, or the browser's own cleanup where persistent storage was not granted, loses every trip on it. Public trips and group trips can be fetched again (section 3.3, protections 3, 4, and 8), but a trip made on the phone and unsent local changes survive only in a backup file the user remembered to save (protection 5). And if every member of a group loses the group key, the group's copy in Firebase can no longer be read by anyone (section 9.6). Proposed, not decided: an opt-in, automatic backup to Firebase, like a group of one: locked on the phone with a key made from the backup password, so the server holds only unreadable data; found again through the restore link; refreshed while the app is in use, and deleted after long disuse or by "Delete my backup"; and holding the keys of the user's groups too, so any one member can bring a group back. To weigh: users' data stored on a server, even locked (section 14); a forgotten password loses the backup for good; Firebase's cost and access rules; and whether a store app wrapping the same web app would serve better.
 4. **AI-aided trip generation: design it from scratch** before release E (section 8.6). The earlier ideas there are only notes. Questions it must answer, from them: how a newcomer first hears of it, how the AI learns the trip format, and whether the app should guide the user step by step.
@@ -2756,4 +2756,5 @@ Only questions still open are listed here. Decided questions are recorded in the
 | 2 (design) | 2026-12-25 | Section 12.1, after the security review of the `trip-db` workflows: publishing copies only `.json` trip files and stops at a link or any other file; the registry is updated from the last publish that worked, whose commit is published too; the tools' commit must be on `trip-map`'s main; the downloaded registry is trusted as our own. Section 13.3: step 4b, the CI documentation and DESIGN.md split into chapters, after step 4 (the owner). |
 | 2 (design) | 2026-12-25 | Plan PR 10 (step 3): pins show their site's icon in white on their groups' colors in the trip's first legend, split into up to three slices with "+N" for more, grey for no group (section 5.1); the build publishes the icons without their dark circle, with their license (sections 5.4, 13.9.6). Its security review: the icons in `site/icons/` are checked for code like every other SVG (13.9.7); the full Apache-2.0 text is published with them, each published icon says it was changed, and an icon's id must have a file name's safe form (13.9.6). |
 | 2 (design) | 2026-12-25 | Plan PR 11 (step 3): the Legend view and the chips (GUI.md, screens 1 and 6, flows 17 to 19). A trip opens with its first legend active and every group shown; switching legend shows all its groups again; the active legend and its hidden groups are kept on the phone for the open trip, so it opens again the same way (section 14.2); "Other" is the last chip, there only when some sites are in no group; the chips show only in the closed tray; pulling the tray up reopens the last view used. |
+| 2 (design) | 2026-12-27 | Step 3b: the phone shows the name ZiziTripo (page title, manifest, install card, messages; sections 3 and 15, question 1); the address, repository, storage names, and copyright holder keep "Trip Map". |
 | 2 (design) | 2026-12-27 | Section 15, question 6: the app also stores the legend chosen for the open trip (plan PR 11); from its security review, a planted list of hidden groups longer than 1000 ids is refused. |
