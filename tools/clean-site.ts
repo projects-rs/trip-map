@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The Trip Map authors
 //
-// Stage 1 of the site build (DESIGN.md section 13.9.1): deletes site/, so every
+// Stage 1 of the site build (docs/CI.md section 3.1): deletes site/, so every
 // build starts from nothing and no file of an earlier build (the compiled code of
 // a deleted source file, a library file no longer listed) can stay and be
 // published. It touches nothing else. Node's own rmSync works the same on

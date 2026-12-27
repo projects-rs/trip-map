@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The Trip Map authors
 //
-// Tests of stage 7 of the build, tools/check-references.ts (DESIGN.md sections 13.4
-// and 13.9.7): the references it follows in HTML, JavaScript, CSS, and the manifest,
+// Tests of stage 7 of the build, tools/check-references.ts (DESIGN.md section 13.4,
+// docs/CI.md section 3.7): the references it follows in HTML, JavaScript, CSS, and the manifest,
 // and its bad inputs. The script runs from the top when loaded, so each test writes a
 // small fake site/ in a new temporary folder, runs the script there as the build does,
 // and deletes the folder. Fake data only; the real site/ is never touched.

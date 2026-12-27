@@ -198,9 +198,9 @@ flowchart LR
   SITE -- "publish job, after each merge" --> P["GitHub Pages"] --> PHONE["the phone"]
 ```
 
-- `npm run build` checks `src/` with the compiler, packs it with its libraries using esbuild (a tool like a linker), and assembles `site/`, exactly what the phone downloads, in the stages of DESIGN.md section 13.9; `site/` is never stored in git.
+- `npm run build` checks `src/` with the compiler, packs it with its libraries using esbuild (a tool like a linker), and assembles `site/`, exactly what the phone downloads, in the stages of docs/CI.md section 3; `site/` is never stored in git.
 - A library's version is written only in `package.json`; `package-lock.json` holds the exact files, and `npm ci` installs exactly those. Dependabot proposes newer stable versions as pull requests, never one that changes an API: no major versions, and for Leaflet only patches (bug and security fixes). A newer version that changes the API can still be worth it, for speed or security: the agent offers it, and the owner decides (skill `adding-libraries`).
-- A pull request merges only if every check passes and a CODEOWNERS member approves it. After each merge, GitHub builds, tests that exact build, publishes it, and marks a new version as a release. From plan PR 4, phones with "Try new versions first" get it at once, and everyone else when the owner marks it ready, after trying it on real phones; until then, everyone gets it (DESIGN.md sections 12.2, 13.2, 13.7, 13.9.9).
+- A pull request merges only if every check passes and a CODEOWNERS member approves it. After each merge, GitHub builds, tests that exact build, publishes it, and marks a new version as a release. From plan PR 4, phones with "Try new versions first" get it at once, and everyone else when the owner marks it ready, after trying it on real phones; until then, everyone gets it (DESIGN.md sections 12.2, 13.2, and 13.7).
 
 ### npm, and the two kinds of package.json
 

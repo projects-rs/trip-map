@@ -27,7 +27,7 @@ Most of the app's security and privacy is checked automatically on every pull re
 
 | # | Check | Where | Expected result | If not |
 | --- | --- | --- | --- | --- |
-| 6 | **The repository's settings are still as decided** | `trip-map` → Settings → Rules → Protect-main; Settings → Advanced Security | Bypass "For pull requests only"; three required checks (the build and tests, the dependency review, the alert check); dependency graph, secret scanning, push protection, and CodeQL on | Set them back, and find out what changed them |
+| 6 | **The repository's settings are still as decided** | `trip-map` → Settings → Rules → Protect-main; Settings → Advanced Security | Bypass: the repository admin only, "Always"; three required checks (the build and tests, the dependency review, the alert check); dependency graph, secret scanning, push protection, and CodeQL on | Set them back, and find out what changed them |
 | 7 | **Account safety** | GitHub and the e-mail account linked to it | Passkey and two-step sign-in on; recovery codes kept offline; no app with access that is no longer used (DESIGN.md 14.4) | Remove the old access; renew what is missing |
 | 8 | **Pages publishing** | Each repository of `projects-rs` → Settings → Pages | Only `trip-map` and `trip-db` publish (DESIGN.md 12.5, question 6) | Turn Pages off on any other repository |
 

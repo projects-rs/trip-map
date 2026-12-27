@@ -187,7 +187,7 @@ function start(): void {
   };
 
   // A trip the user accepted: shown at once, and kept on the phone for the next time (plan PR 28).
-  // It replaces the open one: one trip until "My trips" (DESIGN.md section 15, question 12).
+  // It replaces the open one: one trip until "My trips" (GUI.md, section 5).
   const onTrip = (trip: Trip, text: string): void => {
     tray.close();
     show(trip);

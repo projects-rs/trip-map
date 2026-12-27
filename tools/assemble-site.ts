@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The Trip Map authors
 //
-// Stage 6 of the site build (DESIGN.md section 13.9.6): a plain copy, with no
+// Stage 6 of the site build (docs/CI.md section 3.6): a plain copy, with no
 // checks of its own, after esbuild has written site/js/ (stage 5). Every copied
 // file is byte for byte its source: nothing is edited, combined, or minified.
 //

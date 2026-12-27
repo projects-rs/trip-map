@@ -46,8 +46,8 @@ async function dotDistanceFromCenter(page: Page): Promise<number> {
 // Every test also fails if the page threw an error the user cannot see, even
 // when the screen looks right (owner's decision, 2026-11-28), and if the page
 // asked for a file of our own site and did not get it, such as a missing
-// js/location.js, or a file the code names only while running (DESIGN.md
-// section 13.9.8). Requests to other websites are answered by the tests.
+// js/location.js, or a file the code names only while running (docs/CI.md
+// section 4.1). Requests to other websites are answered by the tests.
 let pageErrors: string[] = [];
 let missingFiles: string[] = [];
 test.beforeEach(({ page, baseURL }) => {

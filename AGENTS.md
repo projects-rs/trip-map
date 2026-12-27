@@ -17,7 +17,7 @@ Trip Map is a web app for phones. The design is in [docs/DESIGN.md](docs/DESIGN.
 
 - The design document (`docs/DESIGN.md`) may be split into several documents as the project grows; each is linked from the design's table of contents.
 - Every drawing, flow chart, or diagram is written in a text format, such as Mermaid or SVG, so it can be reviewed and changed like code. Use a drawing when it makes a complex flow or design simpler to understand than words.
-- No dates in the text: write a decision as it stands, without when it was made, discussed, or changed; the design's version history records when. Keep a date only where it is itself information (a trip's date, an example, when a fact was checked).
+- No dates in the text: write a decision as it stands, without when it was made, discussed, or changed; the design's version history (`docs/design-history.md`) records when. Keep a date only where it is itself information (a trip's date, an example, when a fact was checked).
 
 ## Pull requests and commits
 
@@ -57,7 +57,7 @@ The limits the build checks automatically are in "Code style" below; this sectio
 **Language and build**
 
 - TypeScript in `src/`, the page in `index.html`, and its look in `css/`. No framework such as React: only the browser itself and Leaflet (DESIGN.md section 13.7).
-- `npm run build` checks every input first, then type checks the TypeScript with strict settings, packs it with its libraries into JavaScript (esbuild), and puts everything the phone needs into `site/`, the folder GitHub publishes (the stages are in DESIGN.md section 13.9).
+- `npm run build` checks every input first, then type checks the TypeScript with strict settings, packs it with its libraries into JavaScript (esbuild), and puts everything the phone needs into `site/`, the folder GitHub publishes (the stages are in docs/CI.md section 3).
 - Never commit `site/`: it is output, rebuilt from the sources on every build, like a compiled program.
 
 **Every file**

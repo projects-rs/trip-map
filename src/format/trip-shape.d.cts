@@ -2,7 +2,7 @@
 // Copyright (c) 2026 The Trip Map authors
 //
 // Types only: describes src/format/trip-shape.cjs, the schema's checker that tools/compile-schema.ts
-// writes on every build (DESIGN.md section 13.9.5), so the compiler knows what it returns.
+// writes on every build (docs/CI.md section 3.5), so the compiler knows what it returns.
 
 import type { Trip } from "./trip.ts";
 

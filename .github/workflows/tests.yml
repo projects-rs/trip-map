@@ -36,7 +36,7 @@ jobs:
     # Playwright's official image, with the phone browsers and their system libraries already
     # installed: no download from an Ubuntu mirror, which took from 46 s to over 10 minutes.
     # Pinned by digest (DESIGN.md section 14.3); its version must equal playwright's in
-    # package.json, or the tests stop at once with "browser not found" (section 13.9.8).
+    # package.json, or the tests stop at once with "browser not found" (docs/CI.md section 2.1).
     container:
       image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
       options: --user 1001   # GitHub's own runner user, so the checked-out files stay writable

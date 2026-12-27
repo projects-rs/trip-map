@@ -50,7 +50,7 @@ function pngSize(png: Buffer): string {
 }
 
 // Every test also fails if the page threw an error the user cannot see, and if the
-// page asked for a file of our own site and did not get it (DESIGN.md section 13.9.8).
+// page asked for a file of our own site and did not get it (docs/CI.md section 4.1).
 let pageErrors: string[] = [];
 let missingFiles: string[] = [];
 test.beforeEach(({ page, baseURL }) => {

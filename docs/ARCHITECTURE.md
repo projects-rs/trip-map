@@ -8,7 +8,7 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 
 ## Principles
 
-- **TypeScript, compiled before publishing** (DESIGN.md section 13.7). The code in `src/` has its types in the code itself, checked by the compiler with strict settings. `npm run build` type checks it, packs it with its libraries into plain JavaScript (esbuild), and assembles `site/`, the exact folder the phone downloads, in the stages of DESIGN.md section 13.9: every input is checked first, and the finished site is checked for every file it refers to.
+- **TypeScript, compiled before publishing** (DESIGN.md section 13.7). The code in `src/` has its types in the code itself, checked by the compiler with strict settings. `npm run build` type checks it, packs it with its libraries into plain JavaScript (esbuild), and assembles `site/`, the exact folder the phone downloads, in the stages of [CI.md](CI.md), section 3: every input is checked first, and the finished site is checked for every file it refers to.
 - **Classes for entities with state and behavior; plain objects for data; plain functions for calculations** (AGENTS.md).
 - **Libraries come from their official npm packages** at exact versions, locked by `package-lock.json`, and packed by the build (esbuild) into the app's own file; never loaded from another website while the app runs.
 
@@ -55,7 +55,7 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `tests/check-trip.node.spec.ts` | Each rule of the checker with a trip that breaks it, ordinary text in many languages, and harmful and unusual inputs |
 | `src/install.ts` | class `InstallHelp`: the install card on Android, its button (Chrome's install offer, or the menu's item), "Open in Chrome" in an app's own browser, and when the card was closed (hidden for 7 days); asks Chrome whether the app is installed, and checks again on coming back to the tab |
 | `tsconfig.json` | The compiler's settings: strict, every warning an error; it only checks (`noEmit`), and esbuild writes the JavaScript |
-| `tools/clean-site.ts` | Build stage 1 (DESIGN.md section 13.9): deletes `site/`, so every build starts from nothing |
+| `tools/clean-site.ts` | Build stage 1 ([CI.md](CI.md), section 3.1): deletes `site/`, so every build starts from nothing |
 | `tools/assemble-site.ts` | Build stage 6: a plain copy of `index.html`, `css/app.css`, the manifest, and the five app icon files, each named one by one, into `site/`; the trip icons of `icons/icons.json` into `site/icons/` without their dark circle, each marked as changed, after checking each id's form; each library's license and the icons' (the Pictogrammers note and the full Apache-2.0 text) into `site/licenses/`; and `site/version.json` |
 | `tests/security-policy.node.spec.ts` | Holds `index.html`'s security policy to the table in DESIGN.md 14.3, rule for rule, and refuses inline code, `eval`, and `*` |
 | `tools/check-references.ts` | Build stage 7: from `index.html`, follows every file the site's files refer to (HTML, JavaScript, CSS, and the manifest's icons, read as JSON) and checks each is in `site/`; refuses an SVG that could run code. Tested by running it on small fake sites in a temporary folder (`tests/check-references.node.spec.ts`) |

@@ -27,7 +27,7 @@ The app is being built in steps (see the design, section 13). Today it shows the
 
 ## Running it on a computer
 
-The app is written in TypeScript and built into the folder `site/` (DESIGN.md sections 13.7 and 13.9):
+The app is written in TypeScript and built into the folder `site/` (DESIGN.md section 13.7; docs/CI.md section 3):
 
 ```sh
 npm ci                           # the build and test tools, exactly as package-lock.json lists them
