@@ -148,7 +148,7 @@ Every way to get a trip (DESIGN.md section 3.1, "Ways to get a trip"; section 3.
 - **All trips** shows every trip in one list, with its city, in the registry's order. *(flow 8, UI-54, step 2)*
 - **Tapping a trip** downloads it, and it is checked (screen 5). *(flows 8 and 9, UI-54, step 2)*
 
-Each row of a region or a country shows how many trips it holds, and the title at the top shows where the user is ("Europe › Spain"). Only regions and countries that have trips appear, and the test trips are a group of their own, "Test trips", after the places (the owner's decisions; DESIGN.md section 12.1). The names come from the registry. A long list is DESIGN.md section 15, question 13.
+Each row of a region or a country shows how many trips it holds, and the title at the top shows where the user is ("Europe › Spain"). Only regions and countries that have trips appear, and the test trips are a group of their own, "Test trips", after the places (the owner's decisions; DESIGN.md section 12.1). The names come from the registry. A long list is DESIGN.md section 15, question 12.
 
 ### Screen 5. The checker's report
 

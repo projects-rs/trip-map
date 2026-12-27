@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The Trip Map authors
 //
-// Part of build stage 5 (DESIGN.md section 13.9.5): turns the trip schema into plain JavaScript,
+// Part of build stage 5 (docs/CI.md section 3.5): turns the trip schema into plain JavaScript,
 // src/format/trip-shape.cjs, which the trip checker imports and esbuild packs into the app,
 // with the list of fields the format knows (rule I12).
 // Ajv, the standard JSON Schema checker, does it here, on the laptop or on GitHub, so the phone

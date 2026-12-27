@@ -2,7 +2,7 @@
 // Copyright (c) 2026 The Trip Map authors
 //
 // Bad-input tests of tools/package-fields.ts, which reads package.json for the
-// version check (DESIGN.md sections 11.3, 13.4, and 13.9.4). They call the
+// version check (DESIGN.md sections 11.3 and 13.4; docs/CI.md section 3.4). They call the
 // functions directly, in Node, with no page: run once, not once per phone.
 // Fake data only: small package.json texts written here.
 import { test, expect } from "playwright/test";

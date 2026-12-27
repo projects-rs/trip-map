@@ -2,7 +2,7 @@
 // Copyright (c) 2026 The Trip Map authors
 //
 // Reads single fields of a package.json text, for tools/check-version.ts
-// (DESIGN.md sections 11.3 and 13.9.4). A module of its own, so the bad-input
+// (DESIGN.md section 11.3; docs/CI.md section 3.4). A module of its own, so the bad-input
 // tests can call these functions without running the version check itself.
 
 /**

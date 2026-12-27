@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The Trip Map authors
 //
-// Part of stage 3 of the site build (DESIGN.md sections 13.9.3 and 14.3): checks
+// Part of stage 3 of the site build (docs/CI.md section 3.3; DESIGN.md section 14.3): checks
 // package-lock.json, the list of every package npm installs with its checksum.
 // A pull request could point a package at another copy, with a matching new
 // checksum, in a long file reviewers rarely read. So every package must come

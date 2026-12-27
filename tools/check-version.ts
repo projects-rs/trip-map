@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The Trip Map authors
 //
-// Everything about the app's own version (DESIGN.md sections 11.3 and 13.9.4),
+// Everything about the app's own version (DESIGN.md section 11.3; docs/CI.md section 3.4),
 // written in one place: "version" in package.json.
 //
 //   node tools/check-version.ts           stage 4 of the site build: the version is
@@ -34,7 +34,7 @@ const APP_PATHS = [
 /**
  * The lines of package.json that can change what the phone downloads: the packages packed
  * into the app or building it, and the command that packs it. Any other line (test and
- * check tools, their scripts) leaves the app as it was (DESIGN.md section 13.9.4).
+ * check tools, their scripts) leaves the app as it was (docs/CI.md section 3.4).
  * A library packed into the app is added here (skill adding-libraries).
  */
 const APP_FIELDS: [string, string][] = [

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The Trip Map authors
 //
-// Stage 7 of the site build (DESIGN.md section 13.9.7): checks the finished site/
+// Stage 7 of the site build (docs/CI.md section 3.7): checks the finished site/
 // like an installed package: every file its own files refer to must be in it.
 // It starts at index.html and follows the references written in each file it
 // reaches, so it grows with the app and needs no list of files:
@@ -13,7 +13,7 @@
 //
 // Addresses on other websites (https:, data:, …) and in-page anchors (#…) are left
 // out. Addresses the code builds while running cannot be seen here; the phone
-// tests catch those (section 13.9.8). Exits with 1 if a file is missing.
+// tests catch those (docs/CI.md section 4.1). Exits with 1 if a file is missing.
 // The files of site/icons/, which the app names only while it runs, are read too.
 // Every SVG it reaches must hold none of the known ways to run code (ACTIVE_SVG): an SVG
 // opened by itself runs them, outside the page's security policy (section 14.3). It is a

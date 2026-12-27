@@ -1,7 +1,7 @@
 {
   // The TypeScript compiler's settings for the app (src/). Like a C++ compiler's
   // flags: strict, and every warning is an error, so the build fails on any
-  // type mistake. It only checks (stage 5, DESIGN.md section 13.9.5): esbuild, the
+  // type mistake. It only checks (stage 5, docs/CI.md section 3.5): esbuild, the
   // next step of the same stage, writes the JavaScript into site/js/.
   "compilerOptions": {
     "target": "ES2022",
