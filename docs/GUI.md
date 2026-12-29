@@ -202,6 +202,7 @@ What the card shows is DESIGN.md section 6. It takes the whole tray: the button 
 - **Tapping the website** opens it in the phone's browser; **a long press** opens the phone's own link menu (copy, open). *(flow 22, UI-24 and UI-25, step 4)*
 - **Call or E-mail** opens the phone's dialer or mail app, for public places only (DESIGN.md section 6). *(flow 22, UI-35, step 4)*
 - **WhatsApp** opens a chat with the place in WhatsApp, or WhatsApp's web page when it is not installed; public places only (DESIGN.md section 6). *(flow 22, step 4)*
+- **See on Google Maps** opens Google Maps' own page for the site, with its current ratings and reviews, on a trip's sites only; nothing from Google is copied into the app (DESIGN.md section 6, item 11). *(step 15)*
 - **Tapping a legend entry's label** switches to that legend and shows only that entry, as a long press on a chip does (UI-04). *(flow 18, UI-26, step 4)*
 - **Edit,** on the user's own sites only, opens the site form (DESIGN.md section 8.2). *(flow 31, UI-28, step 5)*
 
