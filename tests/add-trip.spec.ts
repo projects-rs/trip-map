@@ -89,9 +89,9 @@ async function pasteTrip(page: Page, text: string): Promise<void> {
 /**
  * What: A valid trip file opens: one pin per site, and it is still there after the app is opened again.
  * How: Tap "Add local trip", pick a two-site trip; expect two pins and no report. Reload; expect two pins.
- *      Tap a pin; expect its name.
+ *      Tap a pin; expect its card with its name.
  * Interface: UI "Add local trip" → add-trip.AddTrip → check-in-background → check-worker → format/check-trip
- *            → pins.TripPins, trip-store
+ *            → pins.TripPins → site-card.SiteCard, trip-store
  * Specifics: A made-up trip file.
  */
 test("a valid trip opens, shows its pins, and is kept", async ({ page }) => {
@@ -103,8 +103,8 @@ test("a valid trip opens, shows its pins, and is kept", async ({ page }) => {
   await endStartScreen(page);
   await expect(page.locator(".site-pin")).toHaveCount(2);
   await expect(page.locator("#trip-name")).toHaveText("Test trip");
-  await page.locator(".site-pin").first().tap({ force: true });
-  await expect(page.locator(".leaflet-popup-content")).toHaveText(/Museum A|Café B/);
+  await page.locator(".site-pin").first().tap();
+  await expect(page.locator("#card-name")).toHaveText(/Museum A|Café B/);
 });
 
 /**

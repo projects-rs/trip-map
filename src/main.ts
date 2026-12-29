@@ -16,9 +16,11 @@ import type { ListedTrip } from "./trip-places.ts";
 import { PasteTrip } from "./paste-trip.ts";
 import { TripsView } from "./trips-view.ts";
 import { Tray } from "./tray.ts";
+import { SiteCard } from "./site-card.ts";
 import { checkInBackground } from "./check-in-background.ts";
 import { loadKeptTrip, saveTripText } from "./trip-store.ts";
 import type { Legend, Trip } from "./format/trip.ts";
+import type { Leaflet } from "./leaflet.ts";
 
 /** How long a message stays on the screen, in milliseconds. */
 const MESSAGE_TIME_MS = 6000;
@@ -110,6 +112,22 @@ const legendParts = {
   hideAllButton: requireElement("legend-hide-all", HTMLButtonElement),
   body: document.body,
 };
+const cardParts = {
+  name: requireElement("card-name", HTMLHeadingElement),
+  kind: requireElement("card-kind", HTMLParagraphElement),
+  status: requireElement("card-status", HTMLParagraphElement),
+  address: requireElement("card-address", HTMLButtonElement),
+  labels: requireElement("card-labels", HTMLDivElement),
+  navigateButton: requireElement("card-navigate", HTMLButtonElement),
+  copyButton: requireElement("card-copy", HTMLButtonElement),
+  websiteLink: requireElement("card-website", HTMLAnchorElement),
+  callLink: requireElement("card-call", HTMLAnchorElement),
+  emailLink: requireElement("card-email", HTMLAnchorElement),
+  desc: requireElement("card-desc", HTMLParagraphElement),
+  note: requireElement("card-note", HTMLParagraphElement),
+  noteText: requireElement("card-note-text", HTMLSpanElement),
+  hours: requireElement("card-hours", HTMLUListElement),
+};
 const sheet = requireElement("tray-sheet", HTMLElement);
 const trayParts = {
   sheet,
@@ -169,20 +187,36 @@ function endStartScreen(): void {
   startScreen.classList.add("is-done");
 }
 
+/**
+ * The open trip on the map: its pins, the legend's chips, and the site card a pin's tap opens, joined.
+ * Split from start() only to keep it under 50 lines (AGENTS.md, "Structure").
+ *
+ * @returns  What shows a newly opened trip on the map.
+ */
+function tripOnMap(map: Leaflet.Map, tray: Tray, storage: Storage | null): (trip: Trip) => void {
+  // Every change of the legend draws the pins again (docs/GUI.md, screens 1 and 6)
+  const onChange = (shown: Legend | undefined, hidden: ReadonlySet<string>): void => pins.draw(shown, hidden);
+  const legend = new LegendFilter({ ...legendParts, storage, onChange });
+  const openCard = (): void => tray.openAtHalf("card");
+  const card = new SiteCard({ ...cardParts, showMessage, openCard, onLabel: legend.showEntry });
+  const pins = new TripPins(map, card.show);
+  return (trip: Trip): void => {
+    pins.show(trip);
+    card.setTrip(trip);
+    legend.load(trip);
+  };
+}
+
 /** Start-up, part 2: creates the map, shows the kept trip, and connects the buttons. */
 function start(): void {
   const map = createMap("map");
   new MyLocation(map, button, showMessage);
-  const pins = new TripPins(map);
-  const storage = browserStorage();
-  // Every change of the legend draws the pins again (docs/GUI.md, screens 1 and 6)
-  const onChange = (shown: Legend | undefined, hidden: ReadonlySet<string>): void => pins.draw(shown, hidden);
-  const legend = new LegendFilter({ ...legendParts, storage, onChange });
   const tray = new Tray({ ...trayParts, showMessage });
+  const storage = browserStorage();
+  const showOnMap = tripOnMap(map, tray, storage);
   map.on("click", tray.close); // a tap on the map closes the tray (docs/GUI.md, section 2)
   const show = (trip: Trip): void => {
-    pins.show(trip);
-    legend.load(trip);
+    showOnMap(trip);
     trips.showTrip(trip);
   };
 

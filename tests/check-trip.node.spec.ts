@@ -98,14 +98,17 @@ test("rule I1: not a trip object", () => {
 });
 
 /**
- * What: Rule I2: format 3.x opens; a newer major needs a newer app; an older major is obsolete.
- * How: formatVersion "3.1", "4.0", "2.0"; expect no problem, then one I2 error each.
+ * What: Rule I2: format 3.x opens, an older or newer minor too; a newer major needs a newer app; an older major
+ *       is obsolete.
+ * How: formatVersion "3.0", "3.1", "3.2"; expect no problem. Then "4.0" and "2.0"; expect one I2 error each.
  * Interface: check-trip.checkTrip ↔ format/trip.FORMAT_MAJOR
  */
 test("rule I2: the format version", () => {
   const trip = goodTrip();
-  trip["formatVersion"] = "3.1";
-  expect(check(trip).problems).toEqual([]);
+  for (const version of ["3.0", "3.1", "3.2"]) {
+    trip["formatVersion"] = version;
+    expect(check(trip).problems, version).toEqual([]);
+  }
   trip["formatVersion"] = "4.0";
   expect(check(trip).problems[0]?.message).toBe("This trip needs a newer version of the app.");
   trip["formatVersion"] = "2.0";
@@ -130,7 +133,7 @@ function expectEachRefused(cases: BrokenCase[]): void {
 
 /**
  * What: Rules I3, I4, I5 (the schema), said in plain words that name the site.
- * How: Remove a site's lat; set lat 141, hours "9-18", lat as text, a country "Spain", a long description,
+ * How: Remove a site's lat; set lat 141, hours "9-18", lat as text, a country "Spain", a long description and note,
  *      501 sites; expect one problem each, with its rule and message. Wrong hours give one message, not three.
  * Interface: check-trip.checkTrip → trip-shape (Ajv's compiled schema) → shape-messages.shapeProblems
  */
@@ -163,6 +166,11 @@ test("rules I3 to I5: the schema, in plain words", () => {
       breakIt: (trip) => (firstSite(trip)["desc"] = "x".repeat(2001)),
       rule: "I5",
       message: 'Site "Museum A": "desc" is too long; the most is 2000 characters.',
+    },
+    {
+      breakIt: (trip) => (firstSite(trip)["note"] = "x".repeat(2001)),
+      rule: "I5",
+      message: 'Site "Museum A": "note" is too long; the most is 2000 characters.',
     },
     {
       breakIt: (trip) => (trip["sites"] = manySites),
@@ -220,21 +228,24 @@ test("rule I9: icons from the icon set", () => {
 });
 
 /**
- * What: Rules I10 and I11 apply to a public trip only: copyright and license, and no group-only site.
- *       A group trip may keep its group-only site, such as the apartment.
- * How: A trip with no license and a group-only site: as an own trip and as a group trip, no problem;
- *      as public, both refused; with a license and no group-only site, public passes.
+ * What: Rules I10 and I11 apply to a public trip only: copyright and license, no group-only site, and no
+ *       note. A group trip may keep its group-only site, such as the apartment, and an own trip its notes.
+ * How: A trip with no license, a group-only site, and a note: as an own trip and as a group trip, no
+ *      problem; as public, all refused; with a license, no group-only site, and an empty note, public passes.
  * Interface: check-trip.checkTrip (context)
  */
 test("rules I10 and I11: public trips only", () => {
   const trip = goodTrip();
   firstSite(trip)["groupOnly"] = true;
+  firstSite(trip)["note"] = "Door code 4471";
   expect(check(trip, "own").problems).toEqual([]);
   expect(check(trip, "group").problems).toEqual([]);
-  expect(rulesOf(check(trip, "public"))).toEqual(["I10 error", "I10 error", "I11 error"]); // no copyright, no license
+  const refused = rulesOf(check(trip, "public"));
+  expect(refused).toEqual(["I10 error", "I10 error", "I11 error", "I11 error"]); // no copyright, no license
   trip["copyright"] = "© 2026 Test";
   trip["license"] = "CC-BY-4.0";
   firstSite(trip)["groupOnly"] = false;
+  firstSite(trip)["note"] = " ";
   expect(check(trip, "public").problems).toEqual([]);
 });
 
@@ -322,7 +333,7 @@ test("link rule R6: lookalike addresses are asked about", () => {
 
 /**
  * What: Rules S1 and S2: no markup or hidden characters, in any text, also in unknown fields and field names.
- * How: An <img onerror> name, <script> in an unknown field, javascript: as a field name, a zero-width space,
+ * How: An <img onerror> name, <script> in an unknown field and in a note, javascript: as a field name, a zero-width space,
  *      and a right-to-left override; expect each refused, with the S rule first.
  * Interface: check-trip.checkTrip → check-trip.checkTexts
  * Threat: script injection (XSS) through a trip's text; a name that reads differently than it is.
@@ -332,6 +343,7 @@ test("rules S1 and S2: harmful text anywhere", () => {
   const changes: [(trip: Dictionary) => void, string][] = [
     [(trip) => (firstSite(trip)["name"] = "<img src=x onerror=alert(1)>"), "S1"],
     [(trip) => (firstSite(trip)["notes"] = "<script>alert(1)</script>"), "S1"],
+    [(trip) => (firstSite(trip)["note"] = "<script>alert(1)</script>"), "S1"],
     [(trip) => (trip["javascript:alert(1)"] = 1), "S1"],
     [(trip) => (firstSite(trip)["url"] = "javascript:alert(1)"), "S1"],
     [(trip) => (firstSite(trip)["name"] = "Museum\u200BA"), "S2"],

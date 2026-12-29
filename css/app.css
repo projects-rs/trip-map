@@ -174,6 +174,34 @@ body {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
+/* A closed site's red X, or a closing one's yellow X, at the pin's lower right (DESIGN.md section 5.2). */
+.pin-mark {
+  position: absolute;
+  bottom: -5px;
+  right: -7px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  box-sizing: border-box;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+.pin-mark::before {
+  content: "✕";
+  display: block;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 12px;
+  text-align: center;
+}
+.pin-mark.closed {
+  background: #e03131;
+}
+.pin-mark.closing {
+  background: #f59f00;
+}
+
 /* The top bar: the trip's title (UI-01), which only shows the name (docs/GUI.md, section 5). */
 .trip-bar {
   position: fixed;
@@ -321,6 +349,14 @@ body[data-chips="shown"] {
   .tray-sheet {
     transition: none;
   }
+}
+
+/* The site card hides the button row, and the sheet takes its place (docs/GUI.md, screen 8). */
+body[data-view="card"] {
+  --tray-buttons: env(safe-area-inset-bottom, 0px);
+}
+body[data-view="card"] .tray-buttons {
+  display: none;
 }
 
 /* The handle (UI-12): a wide target with a short bar; the finger's drag is the app's, not the page's. */
@@ -601,4 +637,90 @@ body[data-tray="full"] #message {
   border-color: var(--active);
   background: var(--active);
   color: #ffffff;
+}
+
+/* The site card (docs/GUI.md, screen 8; DESIGN.md section 6). */
+.site-card p {
+  margin: 0 0 6px;
+}
+.card-kind {
+  color: #6c757d;
+  font-size: 13px;
+}
+.card-status {
+  font-weight: 600;
+}
+.card-status[data-kind="open"],
+.card-status[data-kind="always"] {
+  color: #2f9e44;
+}
+.card-status[data-kind="closing"] {
+  color: #e67700;
+}
+.card-status[data-kind="closed"] {
+  color: #e03131;
+}
+.view .card-address {
+  display: block;
+  min-height: 0;
+  margin: 0 0 8px;
+  padding: 0;
+  border: none;
+  color: #495057;
+  text-align: left;
+}
+.card-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.view .card-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  margin: 0;
+  padding: 0 10px;
+  border-color: #dee2e6;
+  font-size: 13px;
+}
+.card-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.view .card-action {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 4px;
+  border: none;
+  border-radius: 12px;
+  background: #f1f3f5;
+  color: var(--active);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.view .card-action[hidden] {
+  display: none;
+}
+/* Navigate and Copy until plan PR 13: grey, in their places (docs/GUI.md, section 5). */
+.view .card-action.soon {
+  opacity: 0.4;
+}
+.card-desc,
+.card-note {
+  white-space: pre-line;
+}
+.card-hours {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  color: #495057;
+  font-size: 14px;
 }

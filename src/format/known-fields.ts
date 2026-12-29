@@ -2,7 +2,7 @@
 // Copyright (c) 2026 The Trip Map authors
 //
 // Rule I12 (DESIGN.md section 10.2): a field the format does not know is noted, often a misspelling
-// such as "adress". It is never refused, so a trip in a newer format (3.1) still opens (section 11.1).
+// such as "adress". It is never refused, so a trip in a newer format (3.2) still opens (section 11.1).
 // The known fields are read from the schema by the build (tools/compile-schema.ts), from the schema
 // of FORMAT_VERSION in src/format/trip.ts, so the list never drifts from the schema or the version.
 

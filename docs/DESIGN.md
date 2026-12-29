@@ -289,7 +289,7 @@ A trip made with an AI's help arrives as a file or as pasted text (rows 3 and 4;
 
 | # | Way | To | How | Details | iPhone |
 | --- | --- | --- | --- | --- | --- |
-| 9 | Save trip to phone | A place the user chooses on the phone | "Save trip to phone" → the trip only, or with my local sites → warning → choose the place | Below, 14.2 | Through "Save to Files" |
+| 9 | Save trip to phone | A place the user chooses on the phone | "Save trip to phone" → the trip only, or with my local sites and notes → warning → choose the place | Below, 14.2 | Through "Save to Files" |
 | 10 | Suggest a trip or a fix | A maintainer, who may add it to `trip-db` | Outside the app: save the file, then send it, for example by WhatsApp. Not for a group trip | 8.5 | – |
 | 11 | Report this trip | The app owner | A message through the share menu | 13.5 | – |
 | 12 | Group trip sharing | The group's members | Automatic, through Firebase | 9.4, 9.5 | – |
@@ -310,7 +310,7 @@ A trip made with an AI's help arrives as a file or as pasted text (rows 3 and 4;
 
 **Rules for trip files** (rows 3, 4, 9, and 13)
 
-- **A saved file** follows the format of section 10, so an AI or a JSON editor can work on it directly. The user chooses: the trip only, or the trip with their local sites. Before saving, the app warns: "This file holds the whole trip, including your own sites. Anyone who gets the file can read it." (section 14.2).
+- **A saved file** follows the format of section 10, so an AI or a JSON editor can work on it directly. The user chooses: the trip only, or the trip with their local sites and notes. "The trip only" leaves out every note, so a file sent to a maintainer never carries one into `trip-db`. Before saving, the app warns: "This file holds the whole trip, including your own sites. Anyone who gets the file can read it." (section 14.2).
 - **A saved file never includes** the group's key, ID, write token, or manager token, even for a group trip.
 - **An added file is checked first** (section 10.2). A file with errors is not added, and the app lists what is wrong in plain words.
 - **A trip from a file stays on this phone only,** separate from every other copy, and never changes by itself (goal 8).
@@ -393,6 +393,7 @@ The rules in chapters 5 and 6 are also rules for AI agents that write trips; the
 - The pin keeps its icon and color, so the site stays recognizable.
 - Open sites, sites always open, and sites with unknown hours show the normal pin.
 - The status is the same one the site card shows (section 6).
+- The marks change by themselves: one timer waits for the next moment a site opens, closes, or starts closing soon, and draws the pins again then. There is no polling, and no timer while the app is hidden; when it comes back, the marks are brought up to date (section 13.8).
 
 ### 5.3 Legends
 
@@ -460,13 +461,15 @@ A short tap on a pin opens its card:
 
 1. **Icon title:** the name of the site's icon, for example "History / monument".
 2. **Address,** or the GPS position when the site has no street address.
-3. **Description:** free text.
-4. **Webpage link.**
-5. **Phone and e-mail:** a public place's number, with a **Call** button that opens the dialer; its e-mail address, with an **E-mail** button that opens the mail app with the address filled in. The app builds these `tel:` and `mailto:` links itself, from the checked number or address only, never with extras such as `?cc=` or `body=`, so a trip cannot make the mail app copy its author or fill in a message.
-6. **Opening hours,** for any site that has them. The current status ("Open now, closes 19:00", "Closing soon, closes in 25 min", "Closed, opens Tue 10:00") and the weekly hours; "Always open" for a site that never closes. Open or closed is worked out from the site's hours and the current time **at the trip's location**, not in the phone's time zone.
-7. **Legend entries:** every entry the site belongs to, in every legend, each with its color (section 5.1).
+3. **The walk** (release B), on its own line under the address: the walking route's distance and time, such as "450 m · 6 min walk". The card opens at once with everything else; the app then asks the routing server (section 7) for the route and adds the line when the answer comes. With no connection, no location, or no answer, the line is left out. Never a straight-line guess: the owner's decision, as in Google Maps and Apple Maps. Whether every card asks is decided in release B (section 15, question 17).
+4. **Description:** free text.
+5. **Note:** the trip users' note on the site (`note`, section 10), such as "Tickets for 10:00 are in the shared folder". In a group trip every member sees it. A note is private: it is never in a public trip (rule I11). A trip written outside the app can carry it from plan PR 12; writing and editing it in the app comes in step 5.
+6. **Webpage link.**
+7. **Phone and e-mail:** a public place's number, with a **Call** button that opens the dialer; its e-mail address, with an **E-mail** button that opens the mail app with the address filled in. The app builds these `tel:` and `mailto:` links itself, from the checked number or address only, never with extras such as `?cc=` or `body=`, so a trip cannot make the mail app copy its author or fill in a message.
+8. **Opening hours,** for any site that has them. The current status ("Open now, closes 19:00", "Closing soon, closes in 25 min", "Closed, opens Tue 10:00") and the weekly hours; "Always open" for a site that never closes. Open or closed is worked out from the site's hours and the current time **at the trip's location**, not in the phone's time zone.
+9. **Legend entries:** every entry the site belongs to, in every legend, each with its color (section 5.1).
 
-A line the site has no value for is hidden.
+A line the site has no value for is hidden. So is its button: **Navigate** and **Copy** are always shown, first, so they never move; **Website**, **Call**, and **E-mail** are shown only when the site has a link, a number, or an address, as in Google Maps and Apple Maps. They are hidden, not grey, because a grey button in the app means a step not built yet (GUI.md, section 5).
 
 ### 6.1 Interactions
 
@@ -474,6 +477,7 @@ A line the site has no value for is hidden.
 | --- | --- |
 | Long press on any text | The phone's own behavior: select and copy all or part of it; each field is copied on its own |
 | Long press on the link | The phone's own link menu (Copy link, Open, …) |
+| Tap on **Copy** | Copies the name, the address, the website, and the phone number, each on its own line; a line the site has none for is left out. A short "Copied" message shows for about 2 seconds |
 | Short tap on the address | Opens the navigation panel (section 7.1) |
 | Short tap on the link | Opens the page in the phone's default browser |
 
@@ -894,11 +898,11 @@ As checked on 2026-11-23, the free plan allows about 50,000 reads and 20,000 wri
 
 ## 10. Trip file format
 
-One JSON file per trip. Its exact rules, kept forever, are the schema `schema/trip-3.0.json`; the app's types are in `src/format/trip.ts`. The current format is **3.0**.
+One JSON file per trip. Its exact rules, kept forever, are the schema `schema/trip-3.1.json`; the app's types are in `src/format/trip.ts`. The current format is **3.1**.
 
 ```json
 {
-  "formatVersion": "3.0",
+  "formatVersion": "3.1",
   "iconSetVersion": "1.0",
   "revision": 7,
   "uid": "6f1c2a9e-4b7d-4e21-9a3f-2c8d5e7b1a40",
@@ -921,6 +925,7 @@ One JSON file per trip. Its exact rules, kept forever, are the schema `schema/tr
       "icon": "architecture",
       "address": "Carrer de Mallorca 401, 08013 Barcelona",
       "desc": "Book ahead; tower included.",
+      "note": "Tickets for 10:00 are in the shared folder.",
       "url": "https://sagradafamilia.org",
       "phone": "+34 900 000 000",
       "hours": {
@@ -971,6 +976,7 @@ One JSON file per trip. Its exact rules, kept forever, are the schema `schema/tr
 | --- | --- |
 | `address` | The street address. Empty: the card shows `lat, lng` |
 | `desc` | A free-text description |
+| `note` | A note on the site by the trip's users, such as "Tickets for 10:00 are in the shared folder"; shown on the card (section 6). In a group trip every member sees it. Private: it stays on the phone and in a group, never in `trip-db`. Refused in a public trip (rule I11), and left out when a trip is saved to send (section 3.4). Written in the trip's JSON (format 3.1); in the app from step 5 |
 | `url` | The site's webpage |
 | `phone` | **A public place's** phone number (a restaurant, a museum, a hotel), with digits, spaces, dashes, brackets, and a leading `+` (`"+34 900 000 000"`). The card's **Call** button opens the dialer with it; the app calls no one itself |
 | `email` | **A public place's** e-mail address. Plain address characters only (letters, digits, `.`, `_`, `+`, `-`, `@`, and a domain), so it carries no extras such as `?cc=me@evil.com`. The card's **E-mail** button opens the mail app with it |
@@ -1023,7 +1029,7 @@ A "Home / accommodation" site marks where the user stays, such as a hotel, so it
 8. Within a major version, fields are only added, and optional: never renamed, removed, or changed in type (section 11.1).
 9. A file nests at most 12 levels.
 
-For format 3.0 the schema enforces rules 4, 5, and 6, and that everything has an `id`; the checker enforces unique IDs (rule I6). The others are kept by reviewing every format change.
+For format 3 (3.0 and 3.1) the schema enforces rules 4, 5, and 6, and that everything has an `id`; the checker enforces unique IDs (rule I6). The others are kept by reviewing every format change.
 
 ### 10.1 Trip files written outside the app
 
@@ -1065,7 +1071,7 @@ Every rule has its own test.
 | --- | --- | --- |
 | `own` | A trip kept on this phone only ("Add local trip", "Paste trip", a trip from the trip list) | — |
 | `group` | A group trip, and every change another member sends (release C) | The privacy rules except P6 (a group trip may keep group-only sites) |
-| `public` | A trip for the Trips repository, checked on every pull request and when published (section 12.1) | I10, I11, the privacy rules |
+| `public` | A trip for the Trips repository, checked on every pull request and when published (section 12.1) | I10, I11 (no group-only site, no note), the privacy rules |
 
 The user's own trip stays on the phone, so the privacy rules never run for `own`.
 
@@ -1083,7 +1089,7 @@ The user's own trip stays on the phone, so the privacy rules never run for `own`
 | I8 | No site listed twice in the same entry; nothing refers to itself | Error | "sagrada" twice in "Day 1" | Entry "Day 1" lists site "sagrada" twice. |
 | I9 | Every icon is in the icon set the trip names | Error | `"icon": "castle-x"` | Site "Castle" uses icon "castle-x", which is not in icon set 1.0. |
 | I10 | A public trip has a non-empty `copyright`, and a `license` that is `CC-BY-4.0` or `ODbL-1.0` | Error (public) | No `license`; `"license": "whatever"` | A public trip's license must be CC-BY-4.0 or ODbL-1.0, not "whatever". |
-| I11 | No group-only site in a public trip | Error (public) | `"groupOnly": true` | Site "Apartment" is for the group only and cannot be public. |
+| I11 | No group-only site and no note in a public trip | Error (public) | `"groupOnly": true`; `"note": "Door code 4471"` | Site "Apartment" is for the group only and cannot be public. Site "Apartment" has a note. Notes are private and cannot be in a public trip. |
 | I12 | A site in no legend entry; an empty entry; a field the format does not know | Note | `"adress"` (misspelled) | Site "Café X" has a field "adress" that the app does not use. Did you mean "address"? |
 | I13 | Every link passes the link check | — | — | The link rules R1 to R6, where each runs, and when it is built: section 14.3.2 |
 
@@ -1177,7 +1183,7 @@ Written `major.minor`, for example `"3.0"`.
 3. **Public trips are converted on GitHub,** once, in a `trip-db` pull request the owner reviews; phones then download the new version.
 4. **Trips that live only on a phone** (local and group trips) are converted by the app when opened, if the conversion was proven; the original is kept until the converted trip passes the checker and is saved. If the conversion cannot be made reliable, the old format becomes obsolete: the app does not open such a trip, and says "This trip was made for an older version of ZiziTripo and can't be opened any more. Download it again from the trip list, or open a backup file." The file stays on the phone, untouched.
 
-Format 3.0 is the first format in use, so no conversion exists yet. A conversion is one small step from one major to the next (`src/format/convert/3-to-4.ts`), kept with the old version's schema and its tests: real old files and the exact files they must become. The AI's trip guide states the current format version, and an AI always writes it.
+Format 3 is the first major version in use, so no conversion exists yet. A conversion is one small step from one major to the next (`src/format/convert/3-to-4.ts`), kept with the old version's schema and its tests: real old files and the exact files they must become. The AI's trip guide states the current format version, and an AI always writes it.
 
 **Format history**
 
@@ -1185,6 +1191,7 @@ Format 3.0 is the first format in use, so no conversion exists yet. A conversion
 | --- | --- | --- | --- |
 | 1.0 | 2026-11-14 | First format: sites carry `category` and `day`; legends hold colors | First version |
 | 2.0 | 2026-11-14 | Sites own an `icon`; legends are lists of groups, each with a `color`, that refer to site IDs; `id`, `iconSetVersion`, `revision`, `timezone`, `start`, `address`, `url`, `hours` added | Major: the legend structure changed |
+| 3.1 | 2026-12-27 | `note` on a site, shown on its card; the schema `schema/trip-3.1.json` (plan PR 12) | Minor: a new optional field, which older apps ignore |
 | 3.0 | 2026-12-03 | Each legend's `groups` renamed to `entries`; `timezone` moved into the new `place`; optional `created` and `changed`, and no dates of travel; the limits; the schema `schema/trip-3.0.json` | Major: a field renamed and one moved. No conversion: no file was in users' hands |
 
 ### 11.2 Trip revision
@@ -1432,7 +1439,7 @@ Notes to part A1:
 | Step | Build | Try on the phone | Pull requests |
 | --- | --- | --- | --- |
 | 5a. Offline maps | • The offline region catalog, with a Barcelona region built by the automatic check<br>• Choosing the area, shown in km² and MB; at most 2 areas on the phone<br>• "Download map for offline use", and the offline map display<br>• Settings → Offline maps<br>• The direction and distance to a site without a connection (section 7.4) | • In airplane mode, the Barcelona trip shows streets and street names everywhere in its area, all pins and cards, and the blue dot | 14. The region catalog, and choosing the area<br>15. Download and offline display; Settings → Offline maps<br>16. Direction and distance offline (shared with step 7) |
-| 5. My trips and local sites | • Several trips, switching between them, and each trip's saved view<br>• Protecting the user's data (section 3.3): persistent storage, a restore link, a one-tap backup locked with the backup password, and recovery after the phone is wiped<br>• "Add site", with search (section 8.4)<br>• Local sites, and local legends and legend entries<br>• "Save trip to phone", with its warning (section 14.2)<br>• "Make a copy"<br>• A trip already on the phone, from the trip list or a file: replaced when unchanged, otherwise "Replace, keep both, or cancel?", where "keep both" makes the user's copy their own (section 3.4)<br>• The harmful-site check on the phone (note 1)<br>• "Far from the trip": a note when "My location" finds every site of the open trip more than 75 km away (section 4.1) | • Searching "Sagrada Família" in Add site fills in its name, address, and location<br>• Searching the user's own trip finds its sites | 17. Several trips and saved views<br>18. Data protections and the backup<br>19. Add site and search<br>20. Local sites and legends<br>21. "Save trip to phone", "Make a copy", and the "Add local trip" choices<br>30. The harmful-site check on the phone (note 1) |
+| 5. My trips and local sites | • Several trips, switching between them, and each trip's saved view<br>• Protecting the user's data (section 3.3): persistent storage, a restore link, a one-tap backup locked with the backup password, and recovery after the phone is wiped<br>• "Add site", with search (section 8.4)<br>• Writing and editing a site's note on its card (section 6)<br>• Local sites, and local legends and legend entries<br>• "Save trip to phone", with its warning (section 14.2)<br>• "Make a copy"<br>• A trip already on the phone, from the trip list or a file: replaced when unchanged, otherwise "Replace, keep both, or cancel?", where "keep both" makes the user's copy their own (section 3.4)<br>• The harmful-site check on the phone (note 1)<br>• "Far from the trip": a note when "My location" finds every site of the open trip more than 75 km away (section 4.1) | • Searching "Sagrada Família" in Add site fills in its name, address, and location<br>• Searching the user's own trip finds its sites | 17. Several trips and saved views<br>18. Data protections and the backup<br>19. Add site and search<br>20. Local sites and legends<br>21. "Save trip to phone", "Make a copy", and the "Add local trip" choices<br>30. The harmful-site check on the phone (note 1) |
 | 7. Feedback and field test | • Settings → About, with the notices list and the privacy notice (section 14.2)<br>• "Send feedback", first form: a prepared message through the phone's share menu, with its warning (sections 13.5, 14.2)<br>• A walk-through of the whole app<br>• Install help on iPhone (note 2) | • "Send feedback" reaches the app owner<br>• The app owner walks a route in their own city with the app, on both phone types | 16. Settings → About, and "Send feedback" (shared with step 5a)<br>27. Install help on iPhone: the picture guide, and "Open in Safari" in in-app browsers (sections 3.1.2, 3.1.3; note 2) |
 
 Notes to part A2:
@@ -1452,7 +1459,7 @@ Target: field-tested before the March 2027 trip (see the fallback above).
 
 | Step | Build | Try on the phone | Pull requests |
 | --- | --- | --- | --- |
-| 8. Route | • A walking route on the app's map, with distance and time, from the "In this app" choice | • A route is drawn from the blue dot to a site | 22. The route on the map |
+| 8. Route | • A walking route on the app's map, with distance and time, from the "In this app" choice<br>• The walk line on the site card (section 6) | • A route is drawn from the blue dot to a site | 22. The route on the map |
 | 9. Turn by turn | • Follow mode<br>• The turn-by-turn banner, and the list of steps<br>• Re-routing<br>• The arrival message<br>• Keeping the screen on | • On a real walk, the banner gives the right turns<br>• Leaving the route triggers a new one | 23. Follow mode, the banner, and the list of steps<br>24. Re-routing, arrival, screen kept on (shared with step 10) |
 | 10. Voice | • Spoken directions, with an on/off button | • Directions are spoken on both phone types, with the screen on | 24. Spoken directions (shared with step 9) |
 
@@ -1745,7 +1752,7 @@ No trip that others see holds private information. What counts as private, and t
 
 | Layer | What it does |
 | --- | --- |
-| The format | No fields for personal data: no private phone, e-mail, or names, and no dates of travel. `phone` and `email` hold a public place's number and address |
+| The format | No fields for personal data: no private phone, e-mail, or names, and no dates of travel. `phone` and `email` hold a public place's number and address. A site's `note` may hold private text, so it stays on the phone and in a group, and a public trip may not have one (rule I11) |
 | The user's own details | Before a trip is shared, the user may type their phone and e-mail, so the checker finds them for certain (P1, P2); used once, never kept |
 | The checker | In a group or public trip, the privacy rules block or ask; `trip-db`'s check runs them again for every public trip |
 | Review before sharing | Before a trip is shared with the group, the app shows all its text and the findings, and the person confirms: it catches what no rule can, such as someone's own home or a name |
@@ -1757,7 +1764,7 @@ No trip that others see holds private information. What counts as private, and t
 
 The user's GPS position stays on the phone, with four exceptions, explained in the app's privacy notice under Settings → About (the phone's own permission prompt asks for location; the app adds no screen of its own):
 
-- **In-app walking routes** send the start point (the user's position) and the destination to the routing server, which keeps the request in its log.
+- **In-app walking routes** send the start point (the user's position) and the destination to the routing server, which keeps the request in its log. From release B, so does opening a site card while the location is on, for its walk line (section 6).
 - **Map images** are requested from the map server (today OpenStreetMap's) for the area being viewed. Each request carries the area and the phone's internet address, so the server can tell roughly where the user is looking; after "My location", that is the area around the user. Every online map works this way. An offline map (section 7.4) sends no such requests.
 - **Searching OpenStreetMap** sends the search words and the visible map area (section 8.4).
 - **"In another app"** hands the destination, and that app's own location access, to Google Maps, Apple Maps, or the chosen app, under its company's privacy terms.
@@ -1965,3 +1972,4 @@ Only questions still open are listed. Decided questions are written in the secti
 14. **More sources for the positions of restaurants, bars, cafés, and shops.** They are used once their licenses are checked and fit. OpenStreetMap often lacks such places, and AI-made trips (question 4) will need them most. Two sources allow keeping and publishing positions: Overture Maps (CDLA-Permissive-2.0) and Foursquare Open Places (Apache-2.0), both with credit; Google, Apple, Bing, and HERE do not. Their positions are sometimes guessed from the address, so they would be a second source only, for changing places only (section 10.1), taken only when: two independent sources agree within about 30 meters; the source's address is the site's, and OpenStreetMap finds that exact building close by; and the source's confidence is high and the place is not marked closed. A site that fails is left out. **Open:** a tool to read their data (large files by area, not a search service); whether their licenses fit the trip's license, and how they are credited; the exact distances.
 15. **The language of public trips.** For now public trips are in English only (section 12.1). **To decide:** trips in other languages (the place's or the user's), how a trip in several languages is stored (a name in another language is a new, separate field, section 10), and how the trip list shows a trip's language.
 16. **The maintainer app** (section 12.6): one command, or an app with screens, and what it does beyond checking a trip, giving it its `uid`, and placing its file. Designed in release E.
+17. **The walk line on site cards: decide in release B.** From release B, opening a site card while the location is on asks the routing server for the walk (section 6), which sends the user's position and the site's (section 14.2). **To decide:** every card asks, or only when a setting such as "Show walking time on site cards" is on.
