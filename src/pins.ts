@@ -4,7 +4,8 @@
 // The open trip's sites on the map (DESIGN.md section 5.1): each pin shows its site's icon in
 // white on its groups' colors in the active legend, split into slices for a site in several
 // groups, with a red or yellow mark when it is closed or closing soon (section 5.2). A tap opens the
-// site's card. A site whose groups are all hidden has no pin (docs/GUI.md, screen 1).
+// site's card, and the tapped pin becomes a drop while its card is open (section 5.1). A site whose groups
+// are all hidden has no pin (docs/GUI.md, screen 1).
 
 import { L, type Leaflet } from "./leaflet.ts";
 import type { Legend, Site, Trip } from "./format/trip.ts";
@@ -20,6 +21,9 @@ const PIN_SIZE = 30;
 
 /** Where a tapped pin goes, as a share of the map's height from its top: above the card at half height. */
 const TAPPED_PIN_HEIGHT = 0.25;
+
+/** Lifts the chosen pin above the others, so no pin nearby covers its drop (Leaflet's z-index units). */
+const CHOSEN_ABOVE = 1000;
 
 /** The statuses that put a mark on the pin (DESIGN.md section 5.2): red when closed, yellow when closing soon. */
 const MARKED: ReadonlySet<StatusKind> = new Set<StatusKind>(["closed", "closing"]);
@@ -39,6 +43,8 @@ export class TripPins {
   private legend: Legend | undefined;
   private hidden: ReadonlySet<string> = new Set<string>();
   private changeTimer: number | undefined;
+  /** The site whose pin was tapped last: drawn as a drop while its card is open (css/app.css). */
+  private chosenId: string | undefined;
 
   /** @param onTap  Opens a site's card (src/site-card.ts). */
   constructor(
@@ -55,6 +61,7 @@ export class TripPins {
    */
   show(trip: Trip): void {
     this.trip = trip;
+    this.chosenId = undefined; // a site of the last trip is never the chosen one of a new trip
     if (trip.start !== undefined) {
       this.map.setView([trip.start.lat, trip.start.lng], trip.start.zoom);
       return;
@@ -82,17 +89,25 @@ export class TripPins {
       if (slices === null) continue; // all its groups are hidden
       const status = hoursStatus(site.hours, now, timeZone);
       nextChange = sooner(nextChange, status);
-      const icon = pinIcon(site.icon, slices, status?.kind);
-      const pin = L.marker([site.lat, site.lng], { icon, keyboard: false });
+      const isChosen = site.id === this.chosenId;
+      const icon = pinIcon(site.icon, slices, status?.kind, isChosen);
+      const zIndexOffset = isChosen ? CHOSEN_ABOVE : 0;
+      const pin = L.marker([site.lat, site.lng], { icon, keyboard: false, zIndexOffset });
       pin.on("click", () => this.tapPin(site));
       pin.addTo(this.layer);
     }
     this.waitForChange(nextChange, now);
   }
 
-  /** Opens the site's card, and moves the map so the pin stays in sight above it (docs/GUI.md, section 2). */
+  /**
+   * Opens the site's card, marks its pin as the chosen one, and moves the map so the pin stays in sight
+   * above the card (docs/GUI.md, section 2). The pins are drawn again to move the mark: it runs only on a
+   * tap, and a trip has at most a few hundred sites.
+   */
   private tapPin(site: Site): void {
     this.onTap(site);
+    this.chosenId = site.id;
+    this.redraw();
     const size = this.map.getSize();
     const point = this.map.latLngToContainerPoint([site.lat, site.lng]);
     this.map.panBy([point.x - size.x / 2, point.y - size.y * TAPPED_PIN_HEIGHT]);
@@ -132,10 +147,16 @@ function sooner(minutes: number | null, status: HoursStatus | null): number | nu
 
 /**
  * A pin's picture: a disc of its slices, the site's icon in white on it, "+N" when groups are left out,
- * and a mark when it is closed or closing soon. Built as elements, never as HTML text, so nothing from
- * the trip is read as HTML.
+ * and a mark when it is closed or closing soon. The chosen pin gets the class "chosen", which the CSS
+ * draws as a drop while the card is open. Built as elements, never as HTML text, so nothing from the
+ * trip is read as HTML.
  */
-function pinIcon(iconId: string, slices: PinSlices, status: StatusKind | undefined): Leaflet.DivIcon {
+function pinIcon(
+  iconId: string,
+  slices: PinSlices,
+  status: StatusKind | undefined,
+  isChosen: boolean,
+): Leaflet.DivIcon {
   const disc = document.createElement("div");
   disc.className = "pin-disc";
   disc.style.background = pieBackground(slices.colors);
@@ -160,5 +181,6 @@ function pinIcon(iconId: string, slices: PinSlices, status: StatusKind | undefin
     mark.setAttribute("aria-label", status === "closed" ? "Closed" : "Closing soon");
     disc.append(mark);
   }
-  return L.divIcon({ html: disc, className: "site-pin", iconSize: [PIN_SIZE, PIN_SIZE] });
+  const className = isChosen ? "site-pin chosen" : "site-pin";
+  return L.divIcon({ html: disc, className, iconSize: [PIN_SIZE, PIN_SIZE] });
 }
