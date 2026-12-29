@@ -386,6 +386,12 @@ The rules in chapters 5 and 6 are also rules for AI agents that write trips; the
 - The site card lists every entry the site belongs to, in every legend, each with its color. The pin shows only the active legend.
 - The "Add site" form shows a hint, without blocking, when a site is ticked into more than three entries of one legend: "This site is in 4 Category entries. Its pin will show 3 colors and +1."
 
+**The chosen pin: a drop.** While a site's card is open, its pin becomes an upside-down drop, as in Google Maps, so the user sees which site was chosen (the owner's decision):
+
+- The drop is bigger than a round pin, with the same colors, icon, and marks, and a shadow. Its tip is on the site.
+- It stays above the pins around it.
+- Only one pin at a time: tapping another pin moves the drop to it. When the card closes, the pin is round again.
+
 ### 5.2 Closed sites
 
 - A site that is closed right now shows a red X on its pin.

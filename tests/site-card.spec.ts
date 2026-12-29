@@ -128,6 +128,30 @@ test("a pin's tap opens its card with everything the site has", async ({ page })
 });
 
 /**
+ * What: The tapped pin becomes a bigger drop while its card is open, so the user sees which site was chosen;
+ *       only one pin at a time, and it is round again once the card closes (DESIGN.md section 5.1).
+ * How: Tap the café; expect one chosen pin, the café's, taller than a round pin. Close the card; expect it
+ *      round. Tap the museum; expect the museum's pin to be the only chosen one.
+ * Interface: UI-05 pin → pins.TripPins (chosen pin) → css/app.css, while tray.Tray shows the card
+ */
+test("the tapped pin is a drop while its card is open", async ({ page }) => {
+  await openTrip(page);
+  await tapPin(page, 1);
+  const chosen = page.locator(".site-pin.chosen");
+  await expect(chosen).toHaveCount(1);
+  await expect(page.locator(".site-pin").nth(1)).toHaveClass(/chosen/);
+  const dropBox = await chosen.locator(".pin-disc").boundingBox();
+  expect(dropBox?.height ?? 0).toBeGreaterThan(40); // a round pin is 30 pixels
+  await page.locator("#tray-handle").tap(); // half to full
+  await page.locator("#tray-handle").tap(); // full to small: the card closes
+  const roundBox = await chosen.locator(".pin-disc").boundingBox();
+  expect(roundBox?.height).toBe(30);
+  await tapPin(page, 0); // still in sight above the card: the café's tap moved the map to it
+  await expect(chosen).toHaveCount(1);
+  await expect(page.locator(".site-pin").nth(0)).toHaveClass(/chosen/);
+});
+
+/**
  * What: A site with no website, phone, e-mail, hours, address, description, or note shows none of them: its
  *       links are hidden, not grey; the address line shows its position; Navigate and Copy stay, first.
  * How: Tap the café's pin. Expect its name, its position as

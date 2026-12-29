@@ -293,7 +293,7 @@ The rules for writing tests are in DESIGN.md section 13.4 and the skill `writing
 | `install-help.spec.ts` | phones (mostly Android) | The Android install help card |
 | `legend.spec.ts` | phones | The legend chips, the Legend view, Show all and Hide all |
 | `main-screen.spec.ts` | phones | The map and "My location" |
-| `site-card.spec.ts` | phones | The site card, and the pins' closed and closing-soon marks |
+| `site-card.spec.ts` | phones | The site card, the chosen pin's drop, and the pins' closed and closing-soon marks |
 | `report-choices.spec.ts` | phones | The report's choices ("Remove the link", "Open anyway") |
 | `tray.spec.ts` | phones | The tray: buttons, views, ‹ and Back, the handle's heights |
 | `trip-list.spec.ts` | phones | The trip list by place |

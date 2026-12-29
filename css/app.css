@@ -150,6 +150,21 @@ body {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
+/* The chosen pin, while its card is open (DESIGN.md section 5.1): a bigger upside-down drop in the same
+   colors, its tip on the site. The disc's corner with no rounding is turned to point down; the drop is
+   44px, so its tip is 31px (44 / √2) below its center, and the move puts that tip on the pin's center.
+   Its icon and marks are turned back upright. */
+body[data-view="card"] .site-pin.chosen .pin-disc {
+  width: 44px;
+  height: 44px;
+  border-radius: 50% 50% 50% 0;
+  transform: translate(-7px, -38px) rotate(-45deg);
+  box-shadow: -2px 2px 6px rgba(0, 0, 0, 0.5);
+}
+body[data-view="card"] .site-pin.chosen .pin-disc > * {
+  transform: rotate(45deg);
+}
+
 /* The site's icon, white, filling the disc inside its ring. */
 .pin-symbol {
   display: block;

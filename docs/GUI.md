@@ -91,7 +91,7 @@ What the user can do here:
 - **My location** works as in section 2. *(flow 16, UI-08, step 1)*
 - **Tapping a chip** shows or hides that entry's sites; a hidden entry's chip is greyed out. A site stays visible while any of its entries in the active legend is shown. *(flow 18, UI-03, step 3)*
 - **A long press on a chip** shows only that entry; a second long press shows all of them again. *(flow 18, UI-04, step 3)*
-- **Tapping a pin** opens its card (screen 8), and the map moves so the card does not hide the pin. *(flow 20, UI-05, step 4)*
+- **Tapping a pin** opens its card (screen 8), and the map moves so the card does not hide the pin. While the card is open, the pin is a drop, so the chosen site stands out (DESIGN.md section 5.1). *(flow 20, UI-05, step 4)*
 - **A long press on the map** opens the site form at that point. *(flow 31, UI-07, step 5)*
 
 **With no trip on the phone:** there are no chips, and Trips opens by itself on "Add trip" (screen 3).
@@ -191,7 +191,7 @@ Each entry shows its color, name, and number of sites. The map stays in sight ab
 
 What the card shows is DESIGN.md section 6. It takes the whole tray: the button row hides until the card closes.
 
-- **Tapping a pin** slides the card up by itself to half height: the name, the status, the address, the legend labels, the buttons, and the first lines of the description, with the pin in sight above it (the owner's decision). The user swipes up for more. Tapping another pin while a card is open does the same: the card shows that site, at half height. The walk line, under the address, comes a moment later, from release B (DESIGN.md section 6).
+- **Tapping a pin** slides the card up by itself to half height: the name, the status, the address, the legend labels, the buttons, and the first lines of the description, with the pin in sight above it, drawn as a drop (the owner's decision; DESIGN.md section 5.1). The user swipes up for more. Tapping another pin while a card is open does the same: the card shows that site, at half height. The walk line, under the address, comes a moment later, from release B (DESIGN.md section 6).
 - **Swiping down** goes one step at a time: from full to half, and from half to closed, as in Google Maps and Apple Maps (the owner's decision). *(flow 20, UI-20, step 4)*
 - **Swiping up** shows the full card: the weekly hours, all its legend entries, and the whole description. *(flow 20, UI-21, step 4)*
 - **A long press on any text** uses the phone's own text selection, to copy all or part of it (DESIGN.md section 6.1). *(flow 21, UI-22, step 4)*
