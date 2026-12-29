@@ -13,7 +13,7 @@
 // S2 of section 10.2: no markup or script, no hidden characters, in every text of the file, also in fields
 // the format does not know, so nothing can hide there.
 
-import { FORMAT_MAJOR, FORMAT_VERSION, type Trip } from "./trip.ts";
+import { FORMAT_MAJOR, FORMAT_VERSION, type Site, type Trip } from "./trip.ts";
 import checkShape from "./trip-shape.cjs";
 import { ownerOf, pointerPart, quote, shapeProblems } from "./shape-messages.ts";
 import { unknownFields } from "./known-fields.ts";
@@ -41,7 +41,7 @@ export type CheckResult = { trip: Trip | null; problems: Problem[] };
  * it is right: "own", a trip kept on this phone only; "group", a group trip, or a change to one sent by
  * another member; "public", a trip for the Trips repository, checked on GitHub when it is published or
  * changed, and on the phone before a request to publish it is sent. Today only rules I10 and I11
- * depend on it: public only, so a group trip may keep its apartment.
+ * depend on it: public only, so a group trip may keep its apartment, and an own or group trip its notes.
  */
 export type CheckContext = "own" | "group" | "public";
 
@@ -188,7 +188,10 @@ function checkIcons(trip: Trip, problems: Problem[]): void {
  */
 const TRIP_LICENSES = ["CC-BY-4.0", "ODbL-1.0"];
 
-/** Rules I10 and I11, for a trip for the Trips repository only: credit and license, and no group-only site. */
+/**
+ * Rules I10 and I11, for a trip for the Trips repository only: credit and license, no group-only site, and no
+ * note. A note is private: it stays on the phone and in a group, never in trip-db (DESIGN.md section 10.2).
+ */
 function checkPublic(trip: Trip, problems: Problem[]): void {
   const copyright = trip.copyright?.trim() ?? "";
   if (copyright === "") {
@@ -199,10 +202,20 @@ function checkPublic(trip: Trip, problems: Problem[]): void {
     const message = `A public trip's license must be ${TRIP_LICENSES.join(" or ")}, not "${quote(license)}".`;
     problems.push(fileError("I10", message));
   }
-  for (const [index, site] of trip.sites.entries()) {
-    if (site.groupOnly !== true) continue;
+  for (const [index, site] of trip.sites.entries()) checkPublicSite(site, `/sites/${index}`, problems);
+}
+
+/** Rule I11 for one site of a public trip: not group-only, and no note (its own function: complexity limit). */
+function checkPublicSite(site: Site, where: string, problems: Problem[]): void {
+  if (site.groupOnly === true) {
     const message = `Site "${quote(site.name)}" is for the group only and cannot be public.`;
-    problems.push({ rule: "I11", level: "error", where: `/sites/${index}`, message });
+    problems.push({ rule: "I11", level: "error", where, message });
+  }
+  // An empty note holds nothing private, so only a note with text is refused.
+  const note = site.note?.trim() ?? "";
+  if (note !== "") {
+    const message = `Site "${quote(site.name)}" has a note. Notes are private and cannot be in a public trip.`;
+    problems.push({ rule: "I11", level: "error", where, message });
   }
 }
 

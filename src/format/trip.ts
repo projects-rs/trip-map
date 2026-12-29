@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The Trip Map authors
 //
-// The trip file, format 3.0 (DESIGN.md section 10), as TypeScript types: the same fields as
-// schema/trip-3.0.json, so the compiler catches a misspelled field in the app's own code.
+// The trip file, format 3.1 (DESIGN.md section 10), as TypeScript types: the same fields as
+// schema/trip-3.1.json, so the compiler catches a misspelled field in the app's own code.
 // Plain data, never classes (AGENTS.md, question 2). A file read from outside is checked by
 // the trip checker before it is treated as a Trip (section 10.2).
 
@@ -11,7 +11,7 @@
  * A new version changes this line, adds its schema file (schema/trip-<version>.json), and updates DESIGN.md's
  * example; the format test fails until all three agree.
  */
-export const FORMAT_VERSION = "3.0";
+export const FORMAT_VERSION = "3.1";
 
 /** Its major part: a file of the same major opens, a newer major does not. */
 export const FORMAT_MAJOR = Number(FORMAT_VERSION.split(".")[0]);
@@ -58,6 +58,8 @@ export type Site = {
   icon: string;
   address?: string;
   desc?: string;
+  /** A note by the trip's users, shown on the card; in a group trip every member sees it (format 3.1). */
+  note?: string;
   /** Only https links (section 14.3.2). */
   url?: string;
   /** A public place's phone number, such as "+34 900 000 000"; the card calls it (never on a home site). */

@@ -113,6 +113,13 @@ export class Tray {
     this.show(view);
   }
 
+  /** Opens a view as the first step at half height, whatever the height was: the site card (docs/GUI.md, screen 8). */
+  openAtHalf = (view: string): void => {
+    this.open(view);
+    this.height = "half";
+    this.render();
+  };
+
   /** One step back (UI-17, and the phone's Back button); the first step's back closes the tray. */
   back = (): void => {
     this.steps.pop();
@@ -231,6 +238,7 @@ export class Tray {
     for (const view of this.parts.views) view.hidden = view.dataset["view"] !== shown;
     this.parts.sheet.dataset["height"] = this.height;
     this.parts.body.dataset["tray"] = this.height;
+    this.parts.body.dataset["view"] = shown ?? ""; // the card hides the button row (docs/GUI.md, screen 8)
     const root = this.steps[0];
     for (const mainButton of this.parts.mainButtons) {
       // prettier-ignore

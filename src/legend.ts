@@ -189,6 +189,16 @@ export class LegendFilter {
     clearTimeout(this.pressTimer);
   };
 
+  /** A legend label on the site card (UI-26): makes its legend active, with only that entry shown. */
+  showEntry = (legend: Legend, entryId: string): void => {
+    if (this.trip === undefined) return;
+    const others: string[] = [];
+    for (const group of legendGroups(this.trip, legend)) {
+      if (group.id !== entryId) others.push(group.id);
+    }
+    this.choose(legend, others);
+  };
+
   /** Shows or hides one group (UI-03, UI-18). */
   private toggle(id: string): void {
     if (this.hidden.has(id)) this.hidden.delete(id);

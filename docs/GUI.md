@@ -191,10 +191,12 @@ Each entry shows its color, name, and number of sites. The map stays in sight ab
 
 What the card shows is DESIGN.md section 6. It takes the whole tray: the button row hides until the card closes.
 
-- **Swiping down** closes the card. *(flow 20, UI-20, step 4)*
+- **Tapping a pin** slides the card up by itself to half height: the name, the status, the address, the legend labels, the buttons, and the first lines of the description, with the pin in sight above it (the owner's decision). The user swipes up for more. Tapping another pin while a card is open does the same: the card shows that site, at half height. The walk line, under the address, comes a moment later, from release B (DESIGN.md section 6).
+- **Swiping down** goes one step at a time: from full to half, and from half to closed, as in Google Maps and Apple Maps (the owner's decision). *(flow 20, UI-20, step 4)*
 - **Swiping up** shows the full card: the weekly hours, all its legend entries, and the whole description. *(flow 20, UI-21, step 4)*
 - **A long press on any text** uses the phone's own text selection, to copy all or part of it (DESIGN.md section 6.1). *(flow 21, UI-22, step 4)*
-- **Copy** copies the name and the address. *(flow 21, UI-36, step 4)*
+- **The buttons:** Navigate and Copy are always shown, first; Website, Call, and E-mail only when the site has one, hidden otherwise (DESIGN.md section 6).
+- **Copy** copies the name, the address, the website, and the phone number, each on its own line; a line the site has none for is left out, and a short "Copied" message shows for about 2 seconds (the owner's decision). *(flow 21, UI-36, step 4)*
 - **Navigate,** or a tap on the address, opens screen 10. *(flow 24, UI-29 and UI-23, step 4)*
 - **Tapping the website** opens it in the phone's browser; **a long press** opens the phone's own link menu (copy, open). *(flow 22, UI-24 and UI-25, step 4)*
 - **Call or E-mail** opens the phone's dialer or mail app, for public places only (DESIGN.md section 6). *(flow 22, UI-35, step 4)*
@@ -245,7 +247,7 @@ Until release B, "In this app" works only without a connection (screen 11); with
 An item whose step is not built yet is not shown.
 
 - **"Offline map"** shows an adjustable rectangle around the trip's sites, with its size, live ("12.4 km² · 38 MB", at most 150 MB), and "Best on Wi-Fi". **Download** fetches it, with a progress bar and **Cancel**; it goes on if the user returns to the map, and the trip then shows "Offline map ready". If 2 areas are already stored, the app first asks which one to delete. If no region covers the area, it offers to request one (DESIGN.md section 7.4). *(flow 34, UI-33, step 5a)*
-- **"Save trip to phone"** asks: the trip only, or with my local sites; shows the warning; then the phone's own save (DESIGN.md sections 3.3, 3.4). *(flow 33, UI-47, step 5)*
+- **"Save trip to phone"** asks: the trip only, or with my local sites and notes ("the trip only" leaves out every note); shows the warning; then the phone's own save (DESIGN.md sections 3.3, 3.4). *(flow 33, UI-47, step 5)*
 - **"Group"** offers to start a group, invite, share my location, or leave (DESIGN.md section 9). *(flows 41–44, UI-48, release C)*
 - **"Send feedback"** works as in DESIGN.md section 13.5. *(flow 38, UI-38, step 5a)*
 - **"Settings and About"** holds the settings, the notices list, and the privacy notice (DESIGN.md sections 14.1, 14.2). *(flow 39, UI-39, step 5a)*
@@ -294,11 +296,11 @@ Every flow that needs the screen, in one list, with the screen where it starts, 
 | 16 | My location, follow me | 1 | Step 1 | ✅ Done |
 | 46 | Far from the trip: My location finds every site of the open trip more than 75 km away | 14 | Step 5 | Not yet |
 | 17 | Switch legend | 6 | Step 3 | ✅ Done |
-| 18 | Show or hide entries | 1, 6 | Step 3 | ✅ Done: chips and switches; the site card's labels come in step 4 |
+| 18 | Show or hide entries | 1, 6 | Step 3 | ✅ Done: chips and switches; the site card's labels (plan PR 12) |
 | 19 | Every entry of a legend | 6 | Step 3 | ✅ Done |
-| 20 | The site card | 1, or 7 → 8 | Step 4 | Not yet |
+| 20 | The site card | 1, or 7 → 8 | Step 4 | ✅ Done (plan PR 12): opening hours and the pins' marks; Navigate and Copy grey until plan PR 13 |
 | 21 | Copy from a card | 8, 9 | Step 4 | Not yet |
-| 22 | Website, call, or e-mail a place | 8 | Step 4 | Not yet |
+| 22 | Website, call, or e-mail a place | 8 | Step 4 | ✅ Done (plan PR 12) |
 | 23 | Search | 7 → 9 | Step 5 | Not yet |
 | | **Navigation** | | | |
 | 24 | Navigate in another app | 8, 9 → 10 | Step 4 | Not yet |
