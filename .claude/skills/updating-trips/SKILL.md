@@ -39,6 +39,7 @@ Before the file is placed, make sure the trip says where it really is. Use OpenS
 - **Leave out a site whose exact place is not found**: a large area (a park, a beach) with no single point, a walkway, or a match of another kind (a memorial at the address instead of the café). List the sites left out for the owner.
 - A public trip needs `copyright` and `license` (CC-BY-4.0, or ODbL-1.0 when built mostly from OpenStreetMap's data), and, when positions come from OpenStreetMap, "© OpenStreetMap contributors" in `credits`.
 - Descriptions are written in your own words; never copy text from a website.
+- Never copy a rating, a star number, or a review from Google Maps, Tripadvisor, or any review site, even with credit. A description may say what visitors think in your own words ("very popular with locals") only when you checked it now, not from memory (DESIGN.md sections 8.6 and 14.1).
 - Write the trip's text in English: public trips are in English only, for now (DESIGN.md section 12.1).
 
 ## 4. Check before pushing

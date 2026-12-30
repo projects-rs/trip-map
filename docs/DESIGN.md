@@ -474,6 +474,8 @@ A short tap on a pin opens its card:
 7. **Phone, WhatsApp, and e-mail:** a public place's number, shown as text under the address so the user sees where a tap leads, with a **Call** button that opens the dialer; its WhatsApp number, shown the same way when it is not the phone number again, with a **WhatsApp** button that opens a chat with it in WhatsApp (or WhatsApp's web page when the app is not installed); its e-mail address, with an **E-mail** button that opens the mail app with the address filled in. The app builds these `tel:`, `https://wa.me/`, and `mailto:` links itself, from the checked number or address only, never with extras such as `?cc=`, `body=`, or `?text=`, so a trip cannot make the mail app copy its author or fill in a message. A WhatsApp value of any other shape, such as one with `?text=` after the number, gets no button. The WhatsApp button is plain text, without WhatsApp's logo. WhatsApp learns of the chat only when the user taps it.
 8. **Opening hours,** for any site that has them. The current status ("Open now, closes 19:00", "Closing soon, closes in 25 min", "Closed, opens Tue 10:00") and the weekly hours; "Always open" for a site that never closes. Open or closed is worked out from the site's hours and the current time **at the trip's location**, not in the phone's time zone.
 9. **Legend entries:** every entry the site belongs to, in every legend, each with its color (section 5.1).
+10. **Rating** (step 15): the trip author's own rating of the site, how much it is worth a visit. The field and how the card shows it are decided when step 15 is designed (section 8.6).
+11. **See on Google Maps** (step 15): a link that opens Google Maps' own page for the site, in the phone's browser or Google Maps app, where the user sees its current ratings and reviews. The app builds it from the site's name and position only, with Google's public map links (no key, no cost); nothing from Google is copied into the trip or shown in the app (section 14.1). It is shown only on a trip's sites, never on the user's own sites or a group's, so Google never learns a private place. Google learns of the site only when the user taps it (section 14.2).
 
 A line the site has no value for is hidden. So is its button: **Navigate** and **Copy** are always shown, first, so they never move; **Website**, **Call**, **WhatsApp**, and **E-mail** are shown only when the site has a link, a number, or an address, as in Google Maps and Apple Maps. They are hidden, not grey, because a grey button in the app means a step not built yet (GUI.md, section 5).
 
@@ -669,6 +671,13 @@ What already exists is not part of this design: the trip schema, the rule that p
 - **Finding the toolkit:** `llms.txt`, `robots.txt`, `sitemap.xml`, a real HTML page with a clear title, and the repository's description and topics. The "Copy request for AI" line stays the reliable way.
 - **Checking what the AI made:** an AI can get positions, addresses, and hours wrong, so every AI-made site is marked "not yet verified" until the user checks it (by dragging the pin or searching the address).
 - **No built-in AI** in this version: someone would pay for every request, which conflicts with goal 15.
+
+**Decided by the owner** (to build in step 15):
+
+- **Richer descriptions.** The trip guide asks the AI for more than one line per site: why it is worth a visit, what to see, how long to plan, and a tip. Always in the AI's own words (section 14.1).
+- **What visitors think, in the AI's own words.** A description may say, for example, "Very popular with locals; book ahead at weekends" or "Highly recommended by visitors", never naming a review site as the source. No star numbers, review quotes, or reviewers' names. Only a claim checked when the trip is written; an AI's memory can be old or wrong, so an unchecked claim is left out, and the maintainer's review catches a doubtful one.
+- **The author's rating.** Each site may carry the trip author's own rating, for example 1 to 5 stars for how much it is worth a visit, written by the AI or the person making the trip (section 6, item 10). It needs a new optional field in the trip format, a minor version (section 11.1); its name and scale are decided with this design.
+- **Google's and Tripadvisor's ratings are never copied** into a trip, not even one number with credit: their terms forbid storing them (section 14.1). The card links to Google Maps' own page instead (section 6, item 11).
 
 ## 9. Group trips (release C)
 
@@ -1506,7 +1515,7 @@ Checks before release C starts: Claude checks by web search, and the app owner c
 
 | Step | Build | Check | Pull requests |
 | --- | --- | --- | --- |
-| 15. AI-aided trip generation | • First its design, from scratch (section 8.6)<br>• Then all of it in this one step: the trip guide, the trip-author skill, and the example trips (plan PR 9), and whatever the design adds<br>• The maintainer app (section 12.6), designed with it, with the place checks as tools (the city in the trip's country, the time zone one of the country's, a site far from the city as a note, the file placed in its folder) that `trip-db`'s check also runs (moved from step 2, plan PR 37)<br>• The format converter (section 11) | • Decided with the design | Planned when the design is written |
+| 15. AI-aided trip generation | • First its design, from scratch (section 8.6)<br>• Then all of it in this one step: the trip guide, the trip-author skill, and the example trips (plan PR 9), and whatever the design adds<br>• The maintainer app (section 12.6), designed with it, with the place checks as tools (the city in the trip's country, the time zone one of the country's, a site far from the city as a note, the file placed in its folder) that `trip-db`'s check also runs (moved from step 2, plan PR 37)<br>• The format converter (section 11)<br>• The owner's decisions in section 8.6: richer descriptions, what visitors think in the AI's own words, the author's rating (a new optional field), and the card's "See on Google Maps" link (section 6, items 10 and 11) | • Decided with the design | Planned when the design is written |
 
 #### Release F: big screens
 
@@ -1721,6 +1730,7 @@ The app uses only components and data whose licenses allow it, follows every con
 
 - **Descriptions are written in the author's own words,** never copied from websites, guidebooks, or review sites.
 - **Nothing is copied from Google Maps:** no place data, descriptions, reviews, opening hours, or photos.
+- **No ratings or reviews are copied** from Google Maps, Tripadvisor, or any review site, not even one star number with credit: their terms forbid storing them, and a copied number goes stale. A description may say in its own words what visitors think, when that was checked at the time of writing (section 8.6). A link to the site's page on Google Maps is allowed: it copies nothing (section 6, item 11).
 - **OpenStreetMap facts** (addresses, opening hours) may be used, with the credit "© OpenStreetMap contributors"; a public trip built substantially from OpenStreetMap data may have to be shared under the ODbL.
 - **No photos** are part of the trip format, so no image rights arise.
 - **Public trips** are published under **CC BY 4.0**: anyone may reuse them, with credit. The maintainer confirms they have the right to share the content; the notice is in the trip's `copyright`, `license`, and `credits` (section 10).
@@ -1773,6 +1783,7 @@ No trip that others see holds private information. What counts as private, and t
 
 The user's GPS position stays on the phone, with four exceptions, explained in the app's privacy notice under Settings → About (the phone's own permission prompt asks for location; the app adds no screen of its own):
 
+- **"See on Google Maps"** (step 15) sends the site's name and position to Google when the user taps it; it is shown only on a trip's sites, never on the user's own or a group's (section 6, item 11).
 - **The WhatsApp button** tells WhatsApp (Meta) the place's number when the user taps it; nothing is sent before the tap (section 6).
 - **In-app walking routes** send the start point (the user's position) and the destination to the routing server, which keeps the request in its log. From release B, so does opening a site card while the location is on, for its walk line (section 6).
 - **Map images** are requested from the map server (today OpenStreetMap's) for the area being viewed. Each request carries the area and the phone's internet address, so the server can tell roughly where the user is looking; after "My location", that is the area around the user. Every online map works this way. An offline map (section 7.4) sends no such requests.
