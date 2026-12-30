@@ -471,11 +471,11 @@ A short tap on a pin opens its card:
 4. **Description:** free text.
 5. **Note:** the trip users' note on the site (`note`, section 10), such as "Tickets for 10:00 are in the shared folder". In a group trip every member sees it. A note is private: it is never in a public trip (rule I11). A trip written outside the app can carry it from plan PR 12; writing and editing it in the app comes in step 5.
 6. **Webpage link.**
-7. **Phone and e-mail:** a public place's number, with a **Call** button that opens the dialer; its e-mail address, with an **E-mail** button that opens the mail app with the address filled in. The app builds these `tel:` and `mailto:` links itself, from the checked number or address only, never with extras such as `?cc=` or `body=`, so a trip cannot make the mail app copy its author or fill in a message.
+7. **Phone, WhatsApp, and e-mail:** a public place's number, shown as text under the address so the user sees where a tap leads, with a **Call** button that opens the dialer; its WhatsApp number, shown the same way when it is not the phone number again, with a **WhatsApp** button that opens a chat with it in WhatsApp (or WhatsApp's web page when the app is not installed); its e-mail address, with an **E-mail** button that opens the mail app with the address filled in. The app builds these `tel:`, `https://wa.me/`, and `mailto:` links itself, from the checked number or address only, never with extras such as `?cc=`, `body=`, or `?text=`, so a trip cannot make the mail app copy its author or fill in a message. A WhatsApp value of any other shape, such as one with `?text=` after the number, gets no button. The WhatsApp button is plain text, without WhatsApp's logo. WhatsApp learns of the chat only when the user taps it.
 8. **Opening hours,** for any site that has them. The current status ("Open now, closes 19:00", "Closing soon, closes in 25 min", "Closed, opens Tue 10:00") and the weekly hours; "Always open" for a site that never closes. Open or closed is worked out from the site's hours and the current time **at the trip's location**, not in the phone's time zone.
 9. **Legend entries:** every entry the site belongs to, in every legend, each with its color (section 5.1).
 
-A line the site has no value for is hidden. So is its button: **Navigate** and **Copy** are always shown, first, so they never move; **Website**, **Call**, and **E-mail** are shown only when the site has a link, a number, or an address, as in Google Maps and Apple Maps. They are hidden, not grey, because a grey button in the app means a step not built yet (GUI.md, section 5).
+A line the site has no value for is hidden. So is its button: **Navigate** and **Copy** are always shown, first, so they never move; **Website**, **Call**, **WhatsApp**, and **E-mail** are shown only when the site has a link, a number, or an address, as in Google Maps and Apple Maps. They are hidden, not grey, because a grey button in the app means a step not built yet (GUI.md, section 5).
 
 ### 6.1 Interactions
 
@@ -484,7 +484,8 @@ A line the site has no value for is hidden. So is its button: **Navigate** and *
 | Long press on any text | The phone's own behavior: select and copy all or part of it; each field is copied on its own |
 | Long press on the link | The phone's own link menu (Copy link, Open, …) |
 | Tap on **Copy** | Copies the name, the address, the website, and the phone number, each on its own line; a line the site has none for is left out. A short "Copied" message shows for about 2 seconds |
-| Short tap on the address | Opens the navigation panel (section 7.1) |
+| Short tap on the address | Opens the navigation panel (section 7.1), from step 5a; until then it says "Coming soon", as Navigate does |
+| Tap on **WhatsApp** | Opens a chat with the place in WhatsApp, or WhatsApp's web page when the app is not installed |
 | Short tap on the link | Opens the page in the phone's default browser |
 
 ## 7. Navigation
@@ -493,11 +494,11 @@ A line the site has no value for is hidden. So is its button: **Navigate** and *
 
 A short tap on the address opens **"Navigate to <site>"**:
 
-- **In this app:** route, turn-by-turn directions, and voice, on the app's map.
-- **In another app:** Google Maps, Apple Maps (iPhone), or any installed navigation app (Android).
+- **In this app:** route, turn-by-turn directions, and voice, on the app's map (release B); without a connection, the direction and distance to the site (section 7.4, step 5a).
+- **In another app** (release F, the owner's decision): Google Maps, Apple Maps (iPhone), or any installed navigation app (Android).
 - **Cancel.**
 
-Both choices are equally prominent, and the panel appears every time: there is no "Remember my choice".
+The panel comes with its first working choice, the offline direction of step 5a; until then, Navigate and a tap on the address say "Coming soon". Until release F, the way to use Google Maps is **Copy**: the site's details pasted into it (section 6.1). From release F, both choices are equally prominent, and the panel appears every time: there is no "Remember my choice".
 
 ### 7.2 In-app navigation
 
@@ -519,7 +520,7 @@ A web app runs only while it is on screen. When the phone is locked, or another 
 | The user switches app or locks the phone | Navigation pauses. The route, the destination, and the walked part are kept |
 | The user comes back | Navigation continues at once: "Finding your position…" for the few seconds GPS needs, then "Navigation resumed", and a new route if the user left it (this needs a connection; without one, the direction and distance to the site, section 7.4) |
 | The phone closed the app in the background (more common on iPhone) | The app saved the destination, route, and progress, and offers "Continue navigation to <site>?"; one tap resumes |
-| The user wants guidance with the phone in a pocket | "In another app" (section 7.1): Google Maps and Apple Maps keep speaking in the background |
+| The user wants guidance with the phone in a pocket | "In another app" (section 7.1, release F): Google Maps and Apple Maps keep speaking in the background. Until then, Copy, then paste into Google Maps |
 
 New routes need a connection; the map itself works offline in the trip's area (section 7.4).
 
@@ -547,7 +548,7 @@ A trip's map works fully without an internet connection, in an area the user dow
 | Your position (the blue dot) | **Always works**: GPS needs no internet. Outside the offline area, the dot and the pins are shown on a blank background |
 | The map, with streets and names | Works in the downloaded area |
 | Direction and straight-line distance to a site | Works: "850 m, north-east" |
-| A walking route and turn-by-turn | Needs a connection. Offline, the app shows the direction instead; "In another app" can use Google Maps' own offline areas |
+| A walking route and turn-by-turn | Needs a connection. Offline, the app shows the direction instead; "In another app" (release F) can use Google Maps' own offline areas |
 | Searching new places | Needs a connection; searching within the trip works |
 
 **Offline regions.** The app owner keeps a catalog of regions, for example "Barcelona and surroundings". Each region is one map file published next to the app.
@@ -904,11 +905,11 @@ As checked on 2026-11-23, the free plan allows about 50,000 reads and 20,000 wri
 
 ## 10. Trip file format
 
-One JSON file per trip. Its exact rules, kept forever, are the schema `schema/trip-3.1.json`; the app's types are in `src/format/trip.ts`. The current format is **3.1**.
+One JSON file per trip. Its exact rules, kept forever, are the schema `schema/trip-3.2.json`; the app's types are in `src/format/trip.ts`. The current format is **3.2**.
 
 ```json
 {
-  "formatVersion": "3.1",
+  "formatVersion": "3.2",
   "iconSetVersion": "1.0",
   "revision": 7,
   "uid": "6f1c2a9e-4b7d-4e21-9a3f-2c8d5e7b1a40",
@@ -931,9 +932,9 @@ One JSON file per trip. Its exact rules, kept forever, are the schema `schema/tr
       "icon": "architecture",
       "address": "Carrer de Mallorca 401, 08013 Barcelona",
       "desc": "Book ahead; tower included.",
-      "note": "Tickets for 10:00 are in the shared folder.",
       "url": "https://sagradafamilia.org",
       "phone": "+34 900 000 000",
+      "whatsapp": "+34 600 000 000",
       "hours": {
         "mon": "09:00-18:00", "tue": "09:00-18:00", "wed": "09:00-18:00",
         "thu": "09:00-18:00", "fri": "09:00-18:00", "sat": "09:00-18:00",
@@ -985,6 +986,7 @@ One JSON file per trip. Its exact rules, kept forever, are the schema `schema/tr
 | `note` | A note on the site by the trip's users, such as "Tickets for 10:00 are in the shared folder"; shown on the card (section 6). In a group trip every member sees it. Private: it stays on the phone and in a group, never in `trip-db`. Refused in a public trip (rule I11), and left out when a trip is saved to send (section 3.4). Written in the trip's JSON (format 3.1); in the app from step 5 |
 | `url` | The site's webpage |
 | `phone` | **A public place's** phone number (a restaurant, a museum, a hotel), with digits, spaces, dashes, brackets, and a leading `+` (`"+34 900 000 000"`). The card's **Call** button opens the dialer with it; the app calls no one itself |
+| `whatsapp` | **A public place's** WhatsApp number, in international form with its country code and a leading `+` (`"+34 600 000 000"`), often not its `phone`. The card's **WhatsApp** button opens a chat with it (format 3.2) |
 | `email` | **A public place's** e-mail address. Plain address characters only (letters, digits, `.`, `_`, `+`, `-`, `@`, and a domain), so it carries no extras such as `?cc=me@evil.com`. The card's **E-mail** button opens the mail app with it |
 | `hours` | Opening hours. A day left out is closed. Two periods: `"09:00-13:00, 16:00-20:00"`. A period ending earlier than it starts runs past midnight: `"19:00-02:00"` on Friday means open until 02:00 on Saturday. `closedDates` lists single closed days. `"always"` marks a site that never closes (the card shows "Always open"). No `hours`: the hours are unknown, and the card shows none |
 | `verified` | `false` marks a site made by AI and not yet checked; the card shows "not yet verified" (section 8.6). Left out, the site counts as checked |
@@ -1035,7 +1037,7 @@ A "Home / accommodation" site marks where the user stays, such as a hotel, so it
 8. Within a major version, fields are only added, and optional: never renamed, removed, or changed in type (section 11.1).
 9. A file nests at most 12 levels.
 
-For format 3 (3.0 and 3.1) the schema enforces rules 4, 5, and 6, and that everything has an `id`; the checker enforces unique IDs (rule I6). The others are kept by reviewing every format change.
+For format 3 (3.0 to 3.2) the schema enforces rules 4, 5, and 6, and that everything has an `id`; the checker enforces unique IDs (rule I6). The others are kept by reviewing every format change.
 
 ### 10.1 Trip files written outside the app
 
@@ -1198,6 +1200,7 @@ Format 3 is the first major version in use, so no conversion exists yet. A conve
 | 1.0 | 2026-11-14 | First format: sites carry `category` and `day`; legends hold colors | First version |
 | 2.0 | 2026-11-14 | Sites own an `icon`; legends are lists of groups, each with a `color`, that refer to site IDs; `id`, `iconSetVersion`, `revision`, `timezone`, `start`, `address`, `url`, `hours` added | Major: the legend structure changed |
 | 3.1 | 2026-12-27 | `note` on a site, shown on its card; the schema `schema/trip-3.1.json` (plan PR 12) | Minor: a new optional field, which older apps ignore |
+| 3.2 | 2026-12-30 | `whatsapp` on a site, with the card's WhatsApp button; the schema `schema/trip-3.2.json` (plan PR 13) | Minor: a new optional field, which older apps ignore |
 | 3.0 | 2026-12-03 | Each legend's `groups` renamed to `entries`; `timezone` moved into the new `place`; optional `created` and `changed`, and no dates of travel; the limits; the schema `schema/trip-3.0.json` | Major: a field renamed and one moved. No conversion: no file was in users' hands |
 
 ### 11.2 Trip revision
@@ -1418,7 +1421,7 @@ Release A is split into three parts, each usable and testable on the phone on it
 
 #### Part A1: map and the trip (target: before the March 2027 trip)
 
-Enough to use on the trip: the Barcelona trip added from a trip file saved on the phone ("Add local trip"), with pins, legends, site cards, opening hours, and navigation in Google Maps or Apple Maps.
+Enough to use on the trip: the Barcelona trip added from a trip file saved on the phone ("Add local trip"), with pins, legends, site cards, and opening hours. A site's details are copied with one tap, to paste into Google Maps or a message; navigation from the app comes in release B, and "In another app" in release F (the owner's decision).
 
 | Step | Build | Try on the phone | Pull requests |
 | --- | --- | --- | --- |
@@ -1428,7 +1431,7 @@ Enough to use on the trip: the Barcelona trip added from a trip file saved on th
 | 2. Trip files and the checker | • The trip format 3.0 and its schema (section 10)<br>• The trip checker (section 10.2)<br>• "Add local trip": open a trip file, see the checker's report, simple pins, the trip kept on the phone<br>• "Download a trip" from `trip-db`, such as the Haifa and Caesarea test trips (note 4)<br>• "Paste trip": a trip's text pasted from anywhere, checked and opened like a file<br>• `tools/check-coordinates.ts`, which checks every site's position against OpenStreetMap (section 10.1) | • "Add local trip" opens a test trip<br>• A file with a deliberate mistake shows a clear report | 6. The trip format 3.0 and its schema<br>7. The checker and its tests<br>28. "Add local trip" and "Download a trip" from `trip-db`: the report, simple pins, keeping the trip (notes 4, 5)<br>32. GUI design: every screen, its flows, and its controls, documents and drawings only, in `docs/GUI.md` (note 6)<br>33. GUI basics: the tray, the shared frame every later feature uses (note 6)<br>34. The report's choices for a question (level Ask): "Remove the link" next to "Open anyway", and the kept trip checked again after each app update through the same report, so a new rule's question is never skipped (security review of plan PR 28, finding 2)<br>35. "Paste trip": a box on "Add trip" for a trip's text from anywhere, a message, a note, or an AI chat, checked and opened like a file (GUI.md flow 13)<br>31. Tools for `trip-db`, in `trip-map`: `tools/trip-db-tools.ts`, which checks trips and writes the registry; `tools/check-coordinates.ts`, which checks positions against OpenStreetMap; the country table; the skill `updating-trips` (sections 10.1 and 12.1)<br>36. `trip-db`: its check on pull requests and its publish job, which writes the registry; the trips moved to region and country folders; Tel Aviv in 4 days and Madrid in 5 days, at least 50 sites each, every position from OpenStreetMap (section 12.1)<br>25. The trip list by place, region → country → trips, or all trips in one list (GUI.md screen 4); moved here from step 6 (the owner's decision). Last in the step |
 | 3. Pins and legends | • The icon set file<br>• Pin colors from the legend entry<br>• Pie-chart pins, for a site in several entries<br>• The "Other" chip<br>• The Legend view: the legend switch, each entry on or off, Show all and Hide all (UI-02, UI-18, UI-13; GUI.md, screen 6)<br>• Filtering by chips | • Switching legends recolors the pins<br>• A site in two legend entries shows a split pin<br>• Turning a chip off hides its sites | 10. The icon set, pin colors, and split pins<br>11. The Legend view, chips, and "Other" |
 | 3b. Cleanup and project documents | • Fixes left from earlier reviews<br>• The app's name, ZiziTripo, on the phone: the home screen, the trip's title, and a start screen (section 15, question 1)<br>• CI documentation in its own document, [docs/CI.md](CI.md): every workflow file, which checks and tests run at each stage, how to run and debug each one, and how a merge is published<br>• DESIGN.md rewritten in plain English as one coherent document: no contradictions, each rule in one place with references elsewhere, the build moved to docs/CI.md, and the version history in its own file, [design-history.md](design-history.md) | The name ZiziTripo under the icon, in the title, and on the start screen | Fixes from reviews (#47 and a second pull request); the name (#48, #49); the CI document and the DESIGN.md rewrite, one pull request in two commits. Before step 4 (the owner's decision) |
-| 4. Site card and opening hours | • The site card: text shown only as plain text, links limited to https, and a public place's phone and e-mail with Call and E-mail buttons<br>• Opening hours, with open, closing-soon, and closed marks<br>• Copying, with the phone's own copy menu<br>• The navigation panel, with "In another app" (Google Maps, Apple Maps); the "In this app" choice comes in release B | • The status text and pin marks are right at different times of day<br>• Copying works<br>• Navigation opens in Google Maps or Apple Maps | 12. The site card and opening hours<br>13. Copying and the navigation panel |
+| 4. Site card and opening hours | • The site card: text shown only as plain text, links limited to https, and a public place's phone, WhatsApp, and e-mail with Call, WhatsApp, and E-mail buttons<br>• Opening hours, with open, closing-soon, and closed marks<br>• Copy: the site's details with one tap, and the phone's own copy menu<br>• The navigation panel moved: it comes with step 5a and release B, "In another app" with release F (the owner's decision) | • The status text and pin marks are right at different times of day<br>• Copy puts the site's details on the clipboard<br>• WhatsApp opens a chat with the place | 12. The site card and opening hours<br>13. Copy, and the WhatsApp button (trip format 3.2) |
 
 Notes to part A1:
 
@@ -1455,7 +1458,7 @@ Notes to part A2:
 
 Not in release A: in-app turn-by-turn navigation (release B), error reports, AI-aided trip generation and the maintainer app, and group trips.
 
-Fallback: part A1 is the minimum for the trip; part A2 and release B are additions. If release B is not field-tested a week before the trip, the trip uses navigation through "In another app" (Google Maps, Apple Maps), and release B continues after the trip. If part A2 is not ready, local sites and offline maps wait until after the trip. If part A1 is not field-tested a week before the trip, the trip uses version 1 and the trip already published for it.
+Fallback: part A1 is the minimum for the trip; part A2 and release B are additions. If release B is not field-tested a week before the trip, the trip uses Copy to take each site's details into Google Maps, and release B continues after the trip. If part A2 is not ready, local sites and offline maps wait until after the trip. If part A1 is not field-tested a week before the trip, the trip uses version 1 and the trip already published for it.
 
 On the trip, each member adds their own sites locally (part A2), on their own phone. Sites from several members come together in one shared trip with group trips (release C).
 
@@ -1511,7 +1514,7 @@ Decided: built only after the phone versions of the earlier releases work and ar
 
 | Step | Build | Try it | Pull requests |
 | --- | --- | --- | --- |
-| 16. Big screens | • The two-pane layout for wide windows<br>• Mouse and keyboard<br>• Dragging files into the window<br>• Hiding navigation, location, and offline maps<br>• Installing on a laptop | • On a laptop, plan a trip, start a group, and join it from a phone: every change appears on both<br>• On the phone, nothing has changed | Planned when the release starts |
+| 16. Big screens | • The two-pane layout for wide windows<br>• Mouse and keyboard<br>• Dragging files into the window<br>• Hiding navigation, location, and offline maps<br>• Installing on a laptop<br>• "In another app" in the navigation panel: Google Maps, Apple Maps, or another navigation app (section 7.1; moved here from step 4, the owner's decision) | • On a laptop, plan a trip, start a group, and join it from a phone: every change appears on both<br>• On the phone, nothing has changed | Planned when the release starts |
 
 Rough effort for releases C to F together: about four to five weeks, mostly set by testing on real phones, plus the app owner's one-time Firebase setup before release C. These are planning estimates, not promises.
 
@@ -1648,7 +1651,7 @@ Each item has a known license or terms, and each online service a known fallback
 | Library | Firebase's JavaScript library | Talking to Firebase | Apache 2.0 |
 | Library | A QR maker, for example *qrcode-generator*; a QR reader, for example *jsQR* | Invite QR codes (section 9.3) | MIT; Apache 2.0 |
 | Library | Ajv's compiled checker, with `ucs2length` and `fast-deep-equal` | The trip checker on the phone (section 10.2). Ajv itself runs only in the build, because it builds code at run time, which the security policy forbids (section 14.3); the phone gets only its compiled output (45 KB, 4.7 KB compressed), with no code built at run time, no `innerHTML`, no network calls | MIT |
-| Other apps | WhatsApp or another messaging app; Google Maps, Apple Maps | Invite links, feedback (sections 9, 13.5); "In another app" (section 7.1). Used only through the share menu or a link; nothing is copied from them | — |
+| Other apps | WhatsApp or another messaging app; Google Maps, Apple Maps | Invite links, feedback (sections 9, 13.5); the WhatsApp button (section 6); "In another app" (section 7.1, release F). Used only through the share menu or a link; nothing is copied from them | — |
 | Browser features | Location, speech, keeping the screen on, encryption, offline storage, the share menu | GPS, spoken directions, group trips, saved trips, sending messages | Standard web features |
 | Development tools | Playwright, Firebase's emulator, TypeScript, esbuild, ESLint, Prettier | Building and testing ([CI.md](CI.md)) | Apache 2.0, MIT |
 | Development tool | Claude | Writing code, tests, and documents | Anthropic's terms; a paid subscription |
@@ -1770,10 +1773,11 @@ No trip that others see holds private information. What counts as private, and t
 
 The user's GPS position stays on the phone, with four exceptions, explained in the app's privacy notice under Settings → About (the phone's own permission prompt asks for location; the app adds no screen of its own):
 
+- **The WhatsApp button** tells WhatsApp (Meta) the place's number when the user taps it; nothing is sent before the tap (section 6).
 - **In-app walking routes** send the start point (the user's position) and the destination to the routing server, which keeps the request in its log. From release B, so does opening a site card while the location is on, for its walk line (section 6).
 - **Map images** are requested from the map server (today OpenStreetMap's) for the area being viewed. Each request carries the area and the phone's internet address, so the server can tell roughly where the user is looking; after "My location", that is the area around the user. Every online map works this way. An offline map (section 7.4) sends no such requests.
 - **Searching OpenStreetMap** sends the search words and the visible map area (section 8.4).
-- **"In another app"** hands the destination, and that app's own location access, to Google Maps, Apple Maps, or the chosen app, under its company's privacy terms.
+- **"In another app"** (release F) hands the destination, and that app's own location access, to Google Maps, Apple Maps, or the chosen app, under its company's privacy terms.
 
 Nothing else about the user, their trips, or their group is sent anywhere, except what the user sends themselves through a messaging app (an invite, feedback, a report), and group trips, which go through Firebase, locked (section 9.5).
 
@@ -1843,7 +1847,7 @@ Phone tests plant a script in the page and check that the browser refuses it, ch
 | L2 | Camera | Low | Only while the QR scanner is open; frames are read on the phone, never kept or sent (section 9.3) |
 | L3 | Voice directions | Bystanders hear the destination | Off by default; earphones suggested when turned on |
 | L4 | Screen | Shoulder-surfing, photos | "Show this only to the person joining" on the QR screen; QR codes hold no key |
-| L5 | Clipboard | Other apps can read what is copied | Keys, tokens, and group IDs are never copied; "Paste trip" and "Paste invite" read only when the user taps Paste |
+| L5 | Clipboard | Other apps can read what is copied | Keys, tokens, and group IDs are never copied; the card's Copy writes only a site's name, address, website, and phone, when the user taps it (section 6.1); "Paste trip" and "Paste invite" read only when the user taps Paste |
 | L6 | Share menu and files | Sent to the wrong person | The warnings of section 14.2; backups locked (threat 6) |
 | L7 | Screen kept on | Battery | Only during turn-by-turn navigation |
 | L8 | Microphone, contacts, photos, Bluetooth, notifications | None | Never asked for |

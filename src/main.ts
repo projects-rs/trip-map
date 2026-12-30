@@ -117,11 +117,14 @@ const cardParts = {
   kind: requireElement("card-kind", HTMLParagraphElement),
   status: requireElement("card-status", HTMLParagraphElement),
   address: requireElement("card-address", HTMLButtonElement),
+  phone: requireElement("card-phone", HTMLParagraphElement),
+  whatsappNumber: requireElement("card-whatsapp-number", HTMLParagraphElement),
   labels: requireElement("card-labels", HTMLDivElement),
   navigateButton: requireElement("card-navigate", HTMLButtonElement),
   copyButton: requireElement("card-copy", HTMLButtonElement),
   websiteLink: requireElement("card-website", HTMLAnchorElement),
   callLink: requireElement("card-call", HTMLAnchorElement),
+  whatsappLink: requireElement("card-whatsapp", HTMLAnchorElement),
   emailLink: requireElement("card-email", HTMLAnchorElement),
   desc: requireElement("card-desc", HTMLParagraphElement),
   note: requireElement("card-note", HTMLParagraphElement),
@@ -148,14 +151,15 @@ new InstallHelp(installParts);
  * The text is set as plain text, never as HTML (DESIGN.md section 14.3, threat 1).
  *
  * @param text  The message.
+ * @param shownMs  How long it shows, in milliseconds: shorter for "Copied" (DESIGN.md section 6.1).
  */
-function showMessage(text: string): void {
+function showMessage(text: string, shownMs = MESSAGE_TIME_MS): void {
   messageBox.textContent = text;
   messageBox.hidden = false;
   clearTimeout(messageTimer);
   messageTimer = setTimeout(() => {
     messageBox.hidden = true;
-  }, MESSAGE_TIME_MS);
+  }, shownMs);
 }
 
 /** Checks a trip's text as the user's own trip, in the background (DESIGN.md section 10.2). */

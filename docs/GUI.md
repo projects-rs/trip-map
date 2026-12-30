@@ -195,11 +195,13 @@ What the card shows is DESIGN.md section 6. It takes the whole tray: the button 
 - **Swiping down** goes one step at a time: from full to half, and from half to closed, as in Google Maps and Apple Maps (the owner's decision). *(flow 20, UI-20, step 4)*
 - **Swiping up** shows the full card: the weekly hours, all its legend entries, and the whole description. *(flow 20, UI-21, step 4)*
 - **A long press on any text** uses the phone's own text selection, to copy all or part of it (DESIGN.md section 6.1). *(flow 21, UI-22, step 4)*
-- **The buttons:** Navigate and Copy are always shown, first; Website, Call, and E-mail only when the site has one, hidden otherwise (DESIGN.md section 6).
+- **The numbers:** the phone number, and the WhatsApp number when it is another one, are shown as text under the address, so the user sees where Call and WhatsApp lead (DESIGN.md section 6). *(flow 22, step 4)*
+- **The buttons:** Navigate and Copy are always shown, first; Website, Call, WhatsApp, and E-mail only when the site has one, hidden otherwise (DESIGN.md section 6).
 - **Copy** copies the name, the address, the website, and the phone number, each on its own line; a line the site has none for is left out, and a short "Copied" message shows for about 2 seconds (the owner's decision). *(flow 21, UI-36, step 4)*
-- **Navigate,** or a tap on the address, opens screen 10. *(flow 24, UI-29 and UI-23, step 4)*
+- **Navigate,** or a tap on the address, opens screen 10. Until step 5a it says "Coming soon" (DESIGN.md section 7.1). *(flow 24, UI-29 and UI-23, step 5a)*
 - **Tapping the website** opens it in the phone's browser; **a long press** opens the phone's own link menu (copy, open). *(flow 22, UI-24 and UI-25, step 4)*
 - **Call or E-mail** opens the phone's dialer or mail app, for public places only (DESIGN.md section 6). *(flow 22, UI-35, step 4)*
+- **WhatsApp** opens a chat with the place in WhatsApp, or WhatsApp's web page when it is not installed; public places only (DESIGN.md section 6). *(flow 22, step 4)*
 - **Tapping a legend entry's label** switches to that legend and shows only that entry, as a long press on a chip does (UI-04). *(flow 18, UI-26, step 4)*
 - **Edit,** on the user's own sites only, opens the site form (DESIGN.md section 8.2). *(flow 31, UI-28, step 5)*
 
@@ -217,12 +219,12 @@ A place found by Search that is not one of the trip's sites, marked on the map w
 
 <img alt="Navigate" src="images/gui-10-navigate.svg" width="300">
 
-The navigation panel (DESIGN.md section 7.1), opened from a site card or a place card. It shows the walking distance and time, and two choices of the same size. *(flows 24–27, UI-40, step 4)*
+The navigation panel (DESIGN.md section 7.1), opened from a site card or a place card. It shows the walking distance and time, and two choices of the same size. *(flows 24–27, UI-40, step 5a)*
 
 - **"In this app"** starts navigation inside the app (DESIGN.md section 7.2); without a connection, it opens screen 11. *(flows 26 and 27, UI-41: release B; offline, step 5a)*
-- **"In another app"** opens Google Maps or Apple Maps with the place as the destination. *(flow 24, UI-42, step 4)*
+- **"In another app"** opens Google Maps or Apple Maps with the place as the destination. *(flow 24, UI-42, release F: the owner's decision)*
 
-Until release B, "In this app" works only without a connection (screen 11); with one, it is grey.
+Until release B, "In this app" works only without a connection (screen 11); with one, it is grey. Until release F, "In another app" is grey.
 
 ### Screen 11. Direction and distance, offline
 
@@ -298,12 +300,12 @@ Every flow that needs the screen, in one list, with the screen where it starts, 
 | 17 | Switch legend | 6 | Step 3 | ✅ Done |
 | 18 | Show or hide entries | 1, 6 | Step 3 | ✅ Done: chips and switches; the site card's labels (plan PR 12) |
 | 19 | Every entry of a legend | 6 | Step 3 | ✅ Done |
-| 20 | The site card | 1, or 7 → 8 | Step 4 | ✅ Done (plan PR 12): opening hours and the pins' marks; Navigate and Copy grey until plan PR 13 |
-| 21 | Copy from a card | 8, 9 | Step 4 | Not yet |
-| 22 | Website, call, or e-mail a place | 8 | Step 4 | ✅ Done (plan PR 12) |
+| 20 | The site card | 1, or 7 → 8 | Step 4 | ✅ Done (plan PR 12): opening hours and the pins' marks; Navigate grey until step 5a |
+| 21 | Copy from a card | 8, 9 | Step 4 | ✅ Done (plan PR 13): the site card; the place card in step 5 |
+| 22 | Website, call, WhatsApp, or e-mail a place | 8 | Step 4 | ✅ Done (plans PR 12 and 13) |
 | 23 | Search | 7 → 9 | Step 5 | Not yet |
 | | **Navigation** | | | |
-| 24 | Navigate in another app | 8, 9 → 10 | Step 4 | Not yet |
+| 24 | Navigate in another app | 8, 9 → 10 | Release F (the owner's decision) | Not yet |
 | 25 | Direction and distance offline | 10 → 11 | Step 5a | Not yet |
 | 26 | A walking route in the app | 10 | Release B | Not yet |
 | 27 | Turn by turn, with voice | 10 | Release B | Not yet, not drawn |

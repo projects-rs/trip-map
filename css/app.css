@@ -684,6 +684,11 @@ body[data-tray="full"] #message {
   color: #495057;
   text-align: left;
 }
+/* The phone and WhatsApp numbers, shown so the user sees where Call and WhatsApp lead (DESIGN.md section 6). */
+.card-number {
+  margin: 0 0 4px;
+  color: #495057;
+}
 .card-labels {
   display: flex;
   flex-wrap: wrap;
@@ -724,7 +729,7 @@ body[data-tray="full"] #message {
 .view .card-action[hidden] {
   display: none;
 }
-/* Navigate and Copy until plan PR 13: grey, in their places (docs/GUI.md, section 5). */
+/* Navigate until step 5a: grey, in its place (docs/GUI.md, section 5). */
 .view .card-action.soon {
   opacity: 0.4;
 }

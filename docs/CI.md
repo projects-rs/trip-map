@@ -215,7 +215,7 @@ Checks that `version` in `package.json`, the app's version (DESIGN.md section 11
 
 Three steps, in order:
 
-1. **The trip schema becomes code.** `tools/compile-schema.ts` has Ajv turn the trip schema of the current format, `schema/trip-3.1.json`, into plain JavaScript, `src/format/trip-shape.cjs`, which the trip checker uses (DESIGN.md section 10.2). Ajv normally builds that code while the app runs, which the app's security policy forbids on the phone (DESIGN.md section 14.3), so it is built here instead. The file is rebuilt on every build and never committed.
+1. **The trip schema becomes code.** `tools/compile-schema.ts` has Ajv turn the trip schema of the current format, `schema/trip-3.2.json`, into plain JavaScript, `src/format/trip-shape.cjs`, which the trip checker uses (DESIGN.md section 10.2). Ajv normally builds that code while the app runs, which the app's security policy forbids on the phone (DESIGN.md section 14.3), so it is built here instead. The file is rebuilt on every build and never committed.
 2. **Type check.** `tsc` checks every file in `src/` with the strict settings of `tsconfig.json`, and every call into Leaflet against `@types/leaflet`. It writes nothing. A type error stops the build here, so `site/js/` never holds code that did not pass.
 3. **Pack.** esbuild (`npm run bundle`) starts at `src/main.ts` and `src/check-worker.ts`, follows their imports, and writes `site/js/main.js`, `site/js/check-worker.js`, and `site/js/main.css`, with Leaflet, its styles, and its images (`site/js/images/`) packed in, and a source map for each. Our code is not minified, and each library's license comments are kept.
 
@@ -293,7 +293,7 @@ The rules for writing tests are in DESIGN.md section 13.4 and the skill `writing
 | `install-help.spec.ts` | phones (mostly Android) | The Android install help card |
 | `legend.spec.ts` | phones | The legend chips, the Legend view, Show all and Hide all |
 | `main-screen.spec.ts` | phones | The map and "My location" |
-| `site-card.spec.ts` | phones | The site card, the chosen pin's drop, and the pins' closed and closing-soon marks |
+| `site-card.spec.ts` | phones | The site card, Copy, the chosen pin's drop, and the pins' closed and closing-soon marks |
 | `report-choices.spec.ts` | phones | The report's choices ("Remove the link", "Open anyway") |
 | `tray.spec.ts` | phones | The tray: buttons, views, ‹ and Back, the handle's heights |
 | `trip-list.spec.ts` | phones | The trip list by place |
@@ -309,7 +309,7 @@ The rules for writing tests are in DESIGN.md section 13.4 and the skill `writing
 | `trip-db-tools.node.spec.ts` | Node | `trip-db`'s check and trip list, on a fake `trip-db` |
 | `legend-choice.node.spec.ts` | Node | The legend choice kept on the phone |
 | `paste-trip.node.spec.ts` | Node | Finding a trip in pasted text |
-| `site-card-links.node.spec.ts` | Node | The card's links, with harmful values |
+| `site-card-links.node.spec.ts` | Node | The card's links, with harmful values, and Copy's text |
 | `opening-hours.node.spec.ts` | Node | Open, closing soon, or closed at the trip's place |
 | `pin-slices.node.spec.ts` | Node | A pin's color slices |
 | `report-choices.node.spec.ts` | Node | Which links "Remove the link" removes |

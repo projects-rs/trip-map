@@ -20,7 +20,7 @@ const MONDAY_NOON = new Date(Date.UTC(2027, 0, 4, 11, 0));
  * none of the optional ones; the bar closes at 12:20, so it is closing soon at noon. Legends: Kind and Day.
  */
 const TRIP = {
-  formatVersion: "3.1",
+  formatVersion: "3.2",
   iconSetVersion: "1.0",
   revision: 1,
   id: "card-test",
@@ -39,6 +39,7 @@ const TRIP = {
       note: "Tickets are in the shared folder",
       url: "https://example.com/museum",
       phone: "+34 (900) 000-000",
+      whatsapp: "+34 600 000 000",
       email: "info@example.com",
       hours: { mon: "09:00-18:00", tue: "10:00-14:00" },
     },
@@ -114,11 +115,14 @@ test("a pin's tap opens its card with everything the site has", async ({ page })
   await expect(page.locator("#card-status")).toHaveText("Open now, closes 18:00");
   await expect(page.locator("#card-status")).toHaveAttribute("data-kind", "open");
   await expect(page.locator("#card-address")).toHaveText("1 Test Street");
+  await expect(page.locator("#card-phone")).toHaveText("Phone +34 (900) 000-000");
+  await expect(page.locator("#card-whatsapp-number")).toHaveText("WhatsApp +34 600 000 000");
   await expect(page.locator(".card-label")).toHaveText(["Museums", "Day 1"]);
   await expect(page.locator("#card-desc")).toHaveText("Line one\nLine two");
   await expect(page.locator("#card-note-text")).toHaveText("Tickets are in the shared folder");
   await expect(page.locator("#card-website")).toHaveAttribute("href", "https://example.com/museum");
   await expect(page.locator("#card-call")).toHaveAttribute("href", "tel:+34900000000");
+  await expect(page.locator("#card-whatsapp")).toHaveAttribute("href", "https://wa.me/34600000000");
   await expect(page.locator("#card-email")).toHaveAttribute("href", "mailto:info@example.com");
   await expect(page.locator("#card-hours li")).toHaveCount(7);
   await expect(page.locator("#card-hours li").first()).toHaveText("Mon 09:00-18:00");
@@ -165,16 +169,23 @@ test("a site without a value has no line and no button for it", async ({ page })
   await expect(page.locator("#card-name")).toHaveText("Café B");
   await expect(page.locator("#card-address")).toHaveText("41.41, 2.18");
   await expect(page.locator(".card-action:visible")).toHaveText(["Navigate", "Copy"]);
-  for (const id of ["#card-status", "#card-desc", "#card-note", "#card-hours"]) {
+  for (const id of [
+    "#card-status",
+    "#card-phone",
+    "#card-whatsapp-number",
+    "#card-desc",
+    "#card-note",
+    "#card-hours",
+  ]) {
     await expect(page.locator(id), id).toBeHidden();
   }
 });
 
 /**
- * What: Navigate and Copy are grey until plan PR 13 and say "Coming soon"; a legend label switches to its
- *       legend and shows only its entry (UI-26).
+ * What: Navigate is grey until step 5a and says "Coming soon"; a legend label switches to its legend and shows
+ *       only its entry (UI-26).
  * How: Tap Navigate; expect "Coming soon". Tap the museum's "Museums" label; expect only the museum's pin.
- * Interface: UI-29, UI-36 → site-card.SiteCard; UI-26 → legend.LegendFilter.showEntry → pins.TripPins.draw
+ * Interface: UI-29 → site-card.SiteCard; UI-26 → legend.LegendFilter.showEntry → pins.TripPins.draw
  */
 test("grey buttons say Coming soon; a label shows only its entry", async ({ page }) => {
   await openTrip(page);
@@ -183,6 +194,52 @@ test("grey buttons say Coming soon; a label shows only its entry", async ({ page
   await expect(page.locator("#message")).toHaveText("Coming soon");
   await page.locator(".card-label", { hasText: "Museums" }).tap();
   await expect(page.locator(".site-pin")).toHaveCount(1);
+});
+
+/**
+ * Replaces the phone's clipboard with a fake one before the page starts: the copied text is kept on the page's
+ * root element, where the test reads it; with refuse, every copy is refused, as a browser without permission does.
+ */
+async function fakeClipboard(page: Page, refuse: boolean): Promise<void> {
+  await page.addInitScript((isRefused: boolean) => {
+    const writeText = async (text: string): Promise<void> => {
+      if (isRefused) throw new Error("refused");
+      document.documentElement.dataset["copied"] = text;
+    };
+    Object.defineProperty(navigator, "clipboard", { value: { writeText } });
+  }, refuse);
+}
+
+/**
+ * What: Copy puts the site's name, address, website, and phone on the clipboard, one per line, and says "Copied"
+ *       (DESIGN.md section 6.1).
+ * How: With a fake clipboard, tap the museum, then Copy; expect the four lines and "Copied".
+ * Interface: UI-36 Copy → site-card.SiteCard → navigator.clipboard.writeText
+ * Specifics: A fake clipboard, so the test never touches the computer's real one.
+ */
+test("Copy puts the site's details on the clipboard", async ({ page }) => {
+  await fakeClipboard(page, false);
+  await openTrip(page);
+  await tapPin(page, 0);
+  await page.locator("#card-copy").tap();
+  await expect(page.locator("#message")).toHaveText("Copied");
+  const copied = "Museum A\n1 Test Street\nhttps://example.com/museum\n+34 (900) 000-000";
+  await expect(page.locator("html")).toHaveAttribute("data-copied", copied);
+});
+
+/**
+ * What: When the browser refuses the clipboard, Copy copies nothing and says how to copy by hand.
+ * How: With a clipboard that refuses, tap the museum, then Copy; expect the message and no copied text.
+ * Interface: UI-36 Copy → site-card.SiteCard → navigator.clipboard.writeText (refused)
+ * Specifics: A fake clipboard that refuses every copy.
+ */
+test("a refused copy says how to copy by hand", async ({ page }) => {
+  await fakeClipboard(page, true);
+  await openTrip(page);
+  await tapPin(page, 0);
+  await page.locator("#card-copy").tap();
+  await expect(page.locator("#message")).toHaveText("Could not copy. Press and hold a line to copy it.");
+  await expect(page.locator("html")).not.toHaveAttribute("data-copied", /./);
 });
 
 /**
