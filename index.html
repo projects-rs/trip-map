@@ -142,18 +142,21 @@
       </section>
 
       <!-- The site card (screen 8, DESIGN.md section 6): its text is set by src/site-card.ts, always as plain text.
-           Website, Call, and E-mail show only when the site has them; Navigate and Copy are grey until plan PR 13. -->
+           Website, Call, WhatsApp, and E-mail show only when the site has them; Navigate is grey until step 5a. -->
       <section id="view-card" class="view site-card" data-view="card" aria-labelledby="card-name" hidden>
         <h2 id="card-name"></h2>
         <p id="card-kind" class="card-kind"></p>
         <p id="card-status" class="card-status"></p>
         <button id="card-address" class="card-address" type="button"></button>
+        <p id="card-phone" class="card-number" hidden></p>
+        <p id="card-whatsapp-number" class="card-number" hidden></p>
         <div id="card-labels" class="card-labels" role="group" aria-label="Legend entries"></div>
         <div class="card-actions">
           <button id="card-navigate" class="card-action soon" type="button">Navigate</button>
-          <button id="card-copy" class="card-action soon" type="button">Copy</button>
+          <button id="card-copy" class="card-action" type="button">Copy</button>
           <a id="card-website" class="card-action" target="_blank" rel="noopener noreferrer" hidden>Website</a>
           <a id="card-call" class="card-action" hidden>Call</a>
+          <a id="card-whatsapp" class="card-action" target="_blank" rel="noopener noreferrer" hidden>WhatsApp</a>
           <a id="card-email" class="card-action" hidden>E-mail</a>
         </div>
         <p id="card-desc" class="card-desc"></p>

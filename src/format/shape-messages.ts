@@ -31,6 +31,7 @@ const LOOKS_LIKE: Record<string, string> = {
   formatVersion: `"${FORMAT_VERSION}"`, // the versions from their one source each: trip.ts, icons.json
   iconSetVersion: `"${iconSet.iconSetVersion}"`,
   phone: '"+34 900 000 000"',
+  whatsapp: '"+34 600 000 000", with its country code',
   email: '"info@example.com"',
   created: '"2026-12-02T18:30:00Z"',
   changed: '"2026-12-02T18:30:00Z"',

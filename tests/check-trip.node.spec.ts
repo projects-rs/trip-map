@@ -71,14 +71,17 @@ function rulesOf(result: CheckResult): string[] {
 }
 
 /**
- * What: A valid trip passes with no problem, and comes back as a trip.
- * How: Check the made-up trip; expect no problems and the trip's title.
+ * What: A valid trip passes with no problem, and comes back as a trip; so does a site's WhatsApp number (3.2).
+ * How: Check the made-up trip; expect no problems and the trip's title. Add a WhatsApp number; still no problem.
  * Interface: check-trip.checkTrip
  */
 test("a valid trip passes", () => {
-  const result = check(goodTrip());
+  const trip = goodTrip();
+  const result = check(trip);
   expect(result.problems).toEqual([]);
   expect(result.trip?.title).toBe("Test trip");
+  firstSite(trip)["whatsapp"] = "+34 600 000 000";
+  expect(check(trip).problems).toEqual([]);
 });
 
 /**
@@ -100,12 +103,12 @@ test("rule I1: not a trip object", () => {
 /**
  * What: Rule I2: format 3.x opens, an older or newer minor too; a newer major needs a newer app; an older major
  *       is obsolete.
- * How: formatVersion "3.0", "3.1", "3.2"; expect no problem. Then "4.0" and "2.0"; expect one I2 error each.
+ * How: formatVersion "3.0", "3.1", "3.2", "3.3"; expect no problem. Then "4.0" and "2.0"; expect one I2 error each.
  * Interface: check-trip.checkTrip ↔ format/trip.FORMAT_MAJOR
  */
 test("rule I2: the format version", () => {
   const trip = goodTrip();
-  for (const version of ["3.0", "3.1", "3.2"]) {
+  for (const version of ["3.0", "3.1", "3.2", "3.3"]) {
     trip["formatVersion"] = version;
     expect(check(trip).problems, version).toEqual([]);
   }
@@ -134,7 +137,7 @@ function expectEachRefused(cases: BrokenCase[]): void {
 /**
  * What: Rules I3, I4, I5 (the schema), said in plain words that name the site.
  * How: Remove a site's lat; set lat 141, hours "9-18", lat as text, a country "Spain", a long description and note,
- *      501 sites; expect one problem each, with its rule and message. Wrong hours give one message, not three.
+ *      a WhatsApp number with no country code, 501 sites; expect one problem each, with its rule and message. Wrong hours give one message, not three.
  * Interface: check-trip.checkTrip → trip-shape (Ajv's compiled schema) → shape-messages.shapeProblems
  */
 test("rules I3 to I5: the schema, in plain words", () => {
@@ -171,6 +174,11 @@ test("rules I3 to I5: the schema, in plain words", () => {
       breakIt: (trip) => (firstSite(trip)["note"] = "x".repeat(2001)),
       rule: "I5",
       message: 'Site "Museum A": "note" is too long; the most is 2000 characters.',
+    },
+    {
+      breakIt: (trip) => (firstSite(trip)["whatsapp"] = "600 000 000"),
+      rule: "I4",
+      message: 'Site "Museum A": "whatsapp" should look like "+34 600 000 000", with its country code.',
     },
     {
       breakIt: (trip) => (trip["sites"] = manySites),
