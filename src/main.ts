@@ -17,6 +17,7 @@ import { PasteTrip } from "./paste-trip.ts";
 import { TripsView } from "./trips-view.ts";
 import { Tray } from "./tray.ts";
 import { SiteCard } from "./site-card.ts";
+import { connectAbout } from "./about.ts";
 import { checkInBackground } from "./check-in-background.ts";
 import { loadKeptTrip, saveTripText } from "./trip-store.ts";
 import type { Legend, Trip } from "./format/trip.ts";
@@ -131,6 +132,12 @@ const cardParts = {
   noteText: requireElement("card-note-text", HTMLSpanElement),
   hours: requireElement("card-hours", HTMLUListElement),
 };
+const aboutParts = {
+  aboutChoice: requireElement("more-about", HTMLButtonElement),
+  version: requireElement("about-version", HTMLSpanElement),
+  privacyChoice: requireElement("about-privacy", HTMLButtonElement),
+  noticesChoice: requireElement("about-notices", HTMLButtonElement),
+};
 const sheet = requireElement("tray-sheet", HTMLElement);
 const trayParts = {
   sheet,
@@ -219,6 +226,7 @@ function start(): void {
   const storage = browserStorage();
   const showOnMap = tripOnMap(map, tray, storage);
   map.on("click", tray.close); // a tap on the map closes the tray (docs/GUI.md, section 2)
+  connectAbout({ ...aboutParts, showView: tray.show });
   const show = (trip: Trip): void => {
     showOnMap(trip);
     trips.showTrip(trip);

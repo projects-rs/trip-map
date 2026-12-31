@@ -251,7 +251,7 @@ An item whose step is not built yet is not shown.
 - **"Offline map"** shows an adjustable rectangle around the trip's sites, with its size, live ("12.4 km² · 38 MB", at most 150 MB), and "Best on Wi-Fi". **Download** fetches it, with a progress bar and **Cancel**; it goes on if the user returns to the map, and the trip then shows "Offline map ready". If 2 areas are already stored, the app first asks which one to delete. If no region covers the area, it offers to request one (DESIGN.md section 7.4). *(flow 34, UI-33, step 5a)*
 - **"Save trip to phone"** asks: the trip only, or with my local sites and notes ("the trip only" leaves out every note); shows the warning; then the phone's own save (DESIGN.md sections 3.3, 3.4). *(flow 33, UI-47, step 5)*
 - **"Group"** offers to start a group, invite, share my location, or leave (DESIGN.md section 9). *(flows 41–44, UI-48, release C)*
-- **"Send feedback"** works as in DESIGN.md section 13.5. *(flow 38, UI-38, release B)*
+- **"Send feedback"** works as in DESIGN.md section 13.5. *(flow 38, UI-38, release D)*
 - **"Settings and About"** holds the settings, the notices list, and the privacy notice (DESIGN.md sections 14.1, 14.2). *(flow 39, UI-39, release B)*
 - **Settings → "Offline maps"** shows the 2 slots, each with its trip, its size in km² and MB, and its date. Tapping one shows its area on the map. **Change area** reopens the offline map's rectangle for that trip (UI-33); **Delete** frees the slot after asking. An area with a newer version shows **Update**, asked first (DESIGN.md section 3.1). *(flow 35, UI-34, step 5a)*
 
@@ -321,8 +321,8 @@ Every flow that needs the screen, in one list, with the screen where it starts, 
 | | **Updates, feedback, settings** | | | |
 | 36 | An app update offered | 14 | Plan PR 4 | Not yet |
 | 37 | A harmful link blocked | 14 | Step 5 | Not yet |
-| 38 | Send feedback | 13 | Release B (step 7) | Not yet |
-| 39 | Settings and About | 13 | Release B (step 7) | Not yet |
+| 38 | Send feedback | 13 | Release D (step 14) | Not yet |
+| 39 | Settings and About | 13 | Release B (step 7) | ✅ Done (plan PR 38): the version, the privacy notice, and the notices; no settings yet |
 | 40 | The Back button | Every screen (section 2) | Steps 2–4 | Not yet |
 | | **Groups (outline only)** | | | |
 | 41 | Start a group | 13, 2 | Release C | Not yet |
@@ -346,7 +346,7 @@ What each step adds to the frame, and which buttons work after it:
 - **Step 2 (plan PR 33):** the whole frame, in its final look; Trips with "Add trip" (Trip list, Add local trip) and the checker's report; plan PR 35 adds "Paste trip". Working: Trips.
 - **Step 3:** the Legend view, and the chips in the closed tray. Working: Trips and Legend.
 - **Step 4:** the site card and Navigate, in the tray. Working: Trips and Legend.
-- **Release B (steps 7 to 10):** the navigation panel, and the More view with feedback and settings. Working: Trips, Legend, and More.
+- **Release B (steps 7 to 10):** the More view with Settings and About (plan PR 38), and the navigation panel. Working: Trips, Legend, and More.
 - **Step 5:** the Search and Add views, My trips as a full list, and the place card. Working: all five.
 - **Step 5a:** the offline map, in the More view.
 
