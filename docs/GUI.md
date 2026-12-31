@@ -72,7 +72,7 @@ flowchart LR
 - **Legend** opens screen 6. *(UI-15)*
 - **Search** opens screen 7. *(UI-09)*
 - **Add** opens screen 12. *(UI-16)*
-- **More** opens screen 13; until step 5a it is grey and says "Coming soon" (section 5). *(UI-10)*
+- **More** opens screen 13; until release B it is grey and says "Coming soon" (section 5). *(UI-10)*
 - **‹**, at the top of a view, goes one step back, like Back. *(UI-17)*
 
 Every control has an ID. The architecture description ([ARCHITECTURE.md](ARCHITECTURE.md)) names, for each ID, the code that handles it, and each automated test names the IDs it checks. A new control gets a new ID here first; an ID is never reused (UI-27, the site card's old Share button, stays unused).
@@ -198,7 +198,7 @@ What the card shows is DESIGN.md section 6. It takes the whole tray: the button 
 - **The numbers:** the phone number, and the WhatsApp number when it is another one, are shown as text under the address, so the user sees where Call and WhatsApp lead (DESIGN.md section 6). *(flow 22, step 4)*
 - **The buttons:** Navigate and Copy are always shown, first; Website, Call, WhatsApp, and E-mail only when the site has one, hidden otherwise (DESIGN.md section 6).
 - **Copy** copies the name, the address, the website, and the phone number, each on its own line; a line the site has none for is left out, and a short "Copied" message shows for about 2 seconds (the owner's decision). *(flow 21, UI-36, step 4)*
-- **Navigate,** or a tap on the address, opens screen 10. Until step 5a it says "Coming soon" (DESIGN.md section 7.1). *(flow 24, UI-29 and UI-23, step 5a)*
+- **Navigate,** or a tap on the address, opens screen 10. Until release B it says "Coming soon" (DESIGN.md section 7.1). *(flow 24, UI-29 and UI-23, release B)*
 - **Tapping the website** opens it in the phone's browser; **a long press** opens the phone's own link menu (copy, open). *(flow 22, UI-24 and UI-25, step 4)*
 - **Call or E-mail** opens the phone's dialer or mail app, for public places only (DESIGN.md section 6). *(flow 22, UI-35, step 4)*
 - **WhatsApp** opens a chat with the place in WhatsApp, or WhatsApp's web page when it is not installed; public places only (DESIGN.md section 6). *(flow 22, step 4)*
@@ -220,12 +220,11 @@ A place found by Search that is not one of the trip's sites, marked on the map w
 
 <img alt="Navigate" src="images/gui-10-navigate.svg" width="300">
 
-The navigation panel (DESIGN.md section 7.1), opened from a site card or a place card. It shows the walking distance and time, and two choices of the same size. *(flows 24–27, UI-40, step 5a)*
+The navigation panel (DESIGN.md section 7.1), opened from a site card or a place card. It shows the walking distance and time, and one choice: navigation stays inside the app (the owner's decision). *(flows 24–27, UI-40, release B)*
 
-- **"In this app"** starts navigation inside the app (DESIGN.md section 7.2); without a connection, it opens screen 11. *(flows 26 and 27, UI-41: release B; offline, step 5a)*
-- **"In another app"** opens Google Maps or Apple Maps with the place as the destination. *(flow 24, UI-42, release F: the owner's decision)*
+- **Start** starts navigation inside the app (DESIGN.md section 7.2); without a connection, it opens screen 11. *(flows 26 and 27, UI-41: release B; offline, step 5a)*
 
-Until release B, "In this app" works only without a connection (screen 11); with one, it is grey. Until release F, "In another app" is grey.
+Until step 5a, Start without a connection says that navigation needs one.
 
 ### Screen 11. Direction and distance, offline
 
@@ -252,8 +251,8 @@ An item whose step is not built yet is not shown.
 - **"Offline map"** shows an adjustable rectangle around the trip's sites, with its size, live ("12.4 km² · 38 MB", at most 150 MB), and "Best on Wi-Fi". **Download** fetches it, with a progress bar and **Cancel**; it goes on if the user returns to the map, and the trip then shows "Offline map ready". If 2 areas are already stored, the app first asks which one to delete. If no region covers the area, it offers to request one (DESIGN.md section 7.4). *(flow 34, UI-33, step 5a)*
 - **"Save trip to phone"** asks: the trip only, or with my local sites and notes ("the trip only" leaves out every note); shows the warning; then the phone's own save (DESIGN.md sections 3.3, 3.4). *(flow 33, UI-47, step 5)*
 - **"Group"** offers to start a group, invite, share my location, or leave (DESIGN.md section 9). *(flows 41–44, UI-48, release C)*
-- **"Send feedback"** works as in DESIGN.md section 13.5. *(flow 38, UI-38, step 5a)*
-- **"Settings and About"** holds the settings, the notices list, and the privacy notice (DESIGN.md sections 14.1, 14.2). *(flow 39, UI-39, step 5a)*
+- **"Send feedback"** works as in DESIGN.md section 13.5. *(flow 38, UI-38, release B)*
+- **"Settings and About"** holds the settings, the notices list, and the privacy notice (DESIGN.md sections 14.1, 14.2). *(flow 39, UI-39, release B)*
 - **Settings → "Offline maps"** shows the 2 slots, each with its trip, its size in km² and MB, and its date. Tapping one shows its area on the map. **Change area** reopens the offline map's rectangle for that trip (UI-33); **Delete** frees the slot after asking. An area with a newer version shows **Update**, asked first (DESIGN.md section 3.1). *(flow 35, UI-34, step 5a)*
 
 ### Screen 14. A note from the app
@@ -301,12 +300,12 @@ Every flow that needs the screen, in one list, with the screen where it starts, 
 | 17 | Switch legend | 6 | Step 3 | ✅ Done |
 | 18 | Show or hide entries | 1, 6 | Step 3 | ✅ Done: chips and switches; the site card's labels (plan PR 12) |
 | 19 | Every entry of a legend | 6 | Step 3 | ✅ Done |
-| 20 | The site card | 1, or 7 → 8 | Step 4 | ✅ Done (plan PR 12): opening hours and the pins' marks; Navigate grey until step 5a |
+| 20 | The site card | 1, or 7 → 8 | Step 4 | ✅ Done (plan PR 12): opening hours and the pins' marks; Navigate grey until release B |
 | 21 | Copy from a card | 8, 9 | Step 4 | ✅ Done (plan PR 13): the site card; the place card in step 5 |
 | 22 | Website, call, WhatsApp, or e-mail a place | 8 | Step 4 | ✅ Done (plans PR 12 and 13) |
 | 23 | Search | 7 → 9 | Step 5 | Not yet |
 | | **Navigation** | | | |
-| 24 | Navigate in another app | 8, 9 → 10 | Release F (the owner's decision) | Not yet |
+| 24 | Open the navigation panel | 8, 9 → 10 | Release B | Not yet |
 | 25 | Direction and distance offline | 10 → 11 | Step 5a | Not yet |
 | 26 | A walking route in the app | 10 | Release B | Not yet |
 | 27 | Turn by turn, with voice | 10 | Release B | Not yet, not drawn |
@@ -322,8 +321,8 @@ Every flow that needs the screen, in one list, with the screen where it starts, 
 | | **Updates, feedback, settings** | | | |
 | 36 | An app update offered | 14 | Plan PR 4 | Not yet |
 | 37 | A harmful link blocked | 14 | Step 5 | Not yet |
-| 38 | Send feedback | 13 | Step 5a | Not yet |
-| 39 | Settings and About | 13 | Step 5a | Not yet |
+| 38 | Send feedback | 13 | Release B (step 7) | Not yet |
+| 39 | Settings and About | 13 | Release B (step 7) | Not yet |
 | 40 | The Back button | Every screen (section 2) | Steps 2–4 | Not yet |
 | | **Groups (outline only)** | | | |
 | 41 | Start a group | 13, 2 | Release C | Not yet |
@@ -347,8 +346,9 @@ What each step adds to the frame, and which buttons work after it:
 - **Step 2 (plan PR 33):** the whole frame, in its final look; Trips with "Add trip" (Trip list, Add local trip) and the checker's report; plan PR 35 adds "Paste trip". Working: Trips.
 - **Step 3:** the Legend view, and the chips in the closed tray. Working: Trips and Legend.
 - **Step 4:** the site card and Navigate, in the tray. Working: Trips and Legend.
-- **Step 5:** the Search and Add views, My trips as a full list, and the place card. Working: Trips, Legend, Search, and Add.
-- **Step 5a:** the More view: offline map, feedback, and settings. Working: all five.
+- **Release B (steps 7 to 10):** the navigation panel, and the More view with feedback and settings. Working: Trips, Legend, and More.
+- **Step 5:** the Search and Add views, My trips as a full list, and the place card. Working: all five.
+- **Step 5a:** the offline map, in the More view.
 
 **A trip added while another is open replaces it, without asking** (the owner's decision), until "My trips" (plan PR 17), while the phone holds one trip. From plan PR 17, an added trip joins the others and nothing is replaced.
 

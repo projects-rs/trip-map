@@ -5,7 +5,7 @@
 // the tray at half height. Every text comes from the trip, so it is set only as plain text (section 14.3).
 // Website, Call, WhatsApp, and E-mail show only when the site has them; Navigate and Copy always, first.
 // Copy puts the site's details on the clipboard (section 6.1). Navigate is grey and says "Coming soon"
-// until step 5a brings the navigation panel (section 7.1; docs/GUI.md, section 5).
+// until release B brings the navigation panel (section 7.1; docs/GUI.md, section 5).
 
 import type { Legend, Site, Trip } from "./format/trip.ts";
 import iconSet from "../icons/icons.json" with { type: "json" };
@@ -154,7 +154,7 @@ export class SiteCard {
   constructor(private readonly parts: SiteCardParts) {
     parts.navigateButton.addEventListener("click", this.comingSoon);
     parts.copyButton.addEventListener("click", this.onCopy);
-    parts.address.addEventListener("click", this.comingSoon); // opens Navigate, from step 5a
+    parts.address.addEventListener("click", this.comingSoon); // opens Navigate, from release B
   }
 
   /** The trip whose sites the card shows: its time zone and legends. */
@@ -243,7 +243,7 @@ export class SiteCard {
     }
   };
 
-  /** Navigate, and a tap on the address, until step 5a (DESIGN.md section 7.1; docs/GUI.md, section 5). */
+  /** Navigate, and a tap on the address, until release B (DESIGN.md section 7.1; docs/GUI.md, section 5). */
   private comingSoon = (): void => {
     this.parts.showMessage(COMING_SOON);
   };
