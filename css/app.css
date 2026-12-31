@@ -729,7 +729,7 @@ body[data-tray="full"] #message {
 .view .card-action[hidden] {
   display: none;
 }
-/* Navigate until step 5a: grey, in its place (docs/GUI.md, section 5). */
+/* Navigate until release B: grey, in its place (docs/GUI.md, section 5). */
 .view .card-action.soon {
   opacity: 0.4;
 }

@@ -182,7 +182,7 @@ test("a site without a value has no line and no button for it", async ({ page })
 });
 
 /**
- * What: Navigate is grey until step 5a and says "Coming soon"; a legend label switches to its legend and shows
+ * What: Navigate is grey until release B and says "Coming soon"; a legend label switches to its legend and shows
  *       only its entry (UI-26).
  * How: Tap Navigate; expect "Coming soon". Tap the museum's "Museums" label; expect only the museum's pin.
  * Interface: UI-29 → site-card.SiteCard; UI-26 → legend.LegendFilter.showEntry → pins.TripPins.draw

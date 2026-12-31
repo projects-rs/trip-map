@@ -486,7 +486,7 @@ A line the site has no value for is hidden. So is its button: **Navigate** and *
 | Long press on any text | The phone's own behavior: select and copy all or part of it; each field is copied on its own |
 | Long press on the link | The phone's own link menu (Copy link, Open, …) |
 | Tap on **Copy** | Copies the name, the address, the website, and the phone number, each on its own line; a line the site has none for is left out. A short "Copied" message shows for about 2 seconds |
-| Short tap on the address | Opens the navigation panel (section 7.1), from step 5a; until then it says "Coming soon", as Navigate does |
+| Short tap on the address | Opens the navigation panel (section 7.1), from release B; until then it says "Coming soon", as Navigate does |
 | Tap on **WhatsApp** | Opens a chat with the place in WhatsApp, or WhatsApp's web page when the app is not installed |
 | Short tap on the link | Opens the page in the phone's default browser |
 
@@ -494,13 +494,12 @@ A line the site has no value for is hidden. So is its button: **Navigate** and *
 
 ### 7.1 Navigation panel
 
-A short tap on the address opens **"Navigate to <site>"**:
+**Navigate,** or a short tap on the address, opens **"Navigate to <site>"**, with the walking distance and time:
 
-- **In this app:** route, turn-by-turn directions, and voice, on the app's map (release B); without a connection, the direction and distance to the site (section 7.4, step 5a).
-- **In another app** (release F, the owner's decision): Google Maps, Apple Maps (iPhone), or any installed navigation app (Android).
+- **Start:** route, turn-by-turn directions, and voice, on the app's map (release B); without a connection, the direction and distance to the site (section 7.4, part A3).
 - **Cancel.**
 
-The panel comes with its first working choice, the offline direction of step 5a; until then, Navigate and a tap on the address say "Coming soon". Until release F, the way to use Google Maps is **Copy**: the site's details pasted into it (section 6.1). From release F, both choices are equally prominent, and the panel appears every time: there is no "Remember my choice".
+Navigation stays inside the app (the owner's decision): the panel offers no other navigation app. **Copy** still puts a site's details on the clipboard, to paste anywhere (section 6.1). The panel comes with release B; until then, Navigate and a tap on the address say "Coming soon".
 
 ### 7.2 In-app navigation
 
@@ -522,7 +521,7 @@ A web app runs only while it is on screen. When the phone is locked, or another 
 | The user switches app or locks the phone | Navigation pauses. The route, the destination, and the walked part are kept |
 | The user comes back | Navigation continues at once: "Finding your position…" for the few seconds GPS needs, then "Navigation resumed", and a new route if the user left it (this needs a connection; without one, the direction and distance to the site, section 7.4) |
 | The phone closed the app in the background (more common on iPhone) | The app saved the destination, route, and progress, and offers "Continue navigation to <site>?"; one tap resumes |
-| The user wants guidance with the phone in a pocket | "In another app" (section 7.1, release F): Google Maps and Apple Maps keep speaking in the background. Until then, Copy, then paste into Google Maps |
+| The user wants guidance with the phone in a pocket | Not possible in a web app: directions are spoken only while the app is on screen. "Keep screen on" keeps it there (section 7.3.1) |
 
 New routes need a connection; the map itself works offline in the trip's area (section 7.4).
 
@@ -536,7 +535,7 @@ Navigation uses more battery than a native app, mostly because the screen stays 
 | **"Keep screen on" switch** in the banner, on by default, suggested off on long walks. When the screen wakes, navigation resumes at once and the next turn is shown large | The screen is the biggest consumer |
 | **Less drawing:** the map is redrawn only when the position changes noticeably, without animations | Less work for the processor |
 | **The offline map** (section 7.4) | No mobile data for map images |
-| **Hints:** after 30 minutes, "Dim the screen to save battery"; on low battery, "Use the dark map, turn off Keep screen on, dim the screen, or continue in another app" | The user chooses, without being interrupted often |
+| **Hints:** after 30 minutes, "Dim the screen to save battery"; on low battery, "Use the dark map, turn off Keep screen on, or dim the screen" | The user chooses, without being interrupted often |
 
 Each hint is shown once per walk, as a small banner that closes by itself and never covers the directions. A web app cannot change the screen's brightness, so dimming is only suggested.
 
@@ -550,7 +549,7 @@ A trip's map works fully without an internet connection, in an area the user dow
 | Your position (the blue dot) | **Always works**: GPS needs no internet. Outside the offline area, the dot and the pins are shown on a blank background |
 | The map, with streets and names | Works in the downloaded area |
 | Direction and straight-line distance to a site | Works: "850 m, north-east" |
-| A walking route and turn-by-turn | Needs a connection. Offline, the app shows the direction instead; "In another app" (release F) can use Google Maps' own offline areas |
+| A walking route and turn-by-turn | Needs a connection. Offline, the app shows the direction instead |
 | Searching new places | Needs a connection; searching within the trip works |
 
 **Offline regions.** The app owner keeps a catalog of regions, for example "Barcelona and surroundings". Each region is one map file published next to the app.
@@ -1403,48 +1402,50 @@ There is no published test version. New code is tried by automated tests on GitH
 
 - **Who:** for now one tester, on one phone, Android or iPhone. The owner raises this as the team grows.
 - **Reports:** one comment on the merged pull request, saying which phone was used and that it works, and a GitHub issue for each problem, with a screenshot where possible, fixed in a new pull request.
-- **Until plan PR 4** (after the March 2027 trip), a merge reaches everyone who opens the app. That is acceptable while nobody else uses it, and during the trip, when only four known users do. **During the trip, merge carefully:** try each version on the owner's phone first, and merge nothing during a walk.
+- **Until plan PR 4** (after the June 2027 trip), a merge reaches everyone who opens the app. That is acceptable while nobody else uses it, and during the trip, when only six known users do. **During the trip, merge carefully:** try each version on the owner's phone first, and merge nothing during a walk.
 
 A step is done when its automated tests pass, it works in the real app on a real phone, and this document is updated where the step changed a decision.
 
 ### 13.3 Steps
 
-The releases in build order. Each is detailed below, with its steps and pull requests.
+The releases in build order (the owner's decision). Each is detailed below, with its steps and pull requests. **Lines** is a rough estimate of each release's code and tests, without comments or blank lines.
 
-| Order | Release | What it brings | Steps | When |
-| --- | --- | --- | --- | --- |
-| 1 | A1 | The map, a trip, legends, site cards, navigation in another app | 0 to 4 | Before the March 2027 trip |
-| 2 | A2 | Offline maps, **several trips** ("My trips"), your own sites, feedback | 5a, 5, 7 | Before the March 2027 trip |
-| 3 | B | Navigation inside Trip Map | 8 to 10 | Before the March 2027 trip, if field-tested in time |
-| 4 | A3 | The shared trip list, app updates | 6 | After the trip |
-| 5 | C | **Group trips** | 11 to 13 | After A3 |
-| 6 | D | Reports | 14 | After C |
-| 7 | E | AI-aided trip generation (not designed yet), the maintainer app | 15 | After D |
-| 8 | F | Laptops and tablets | 16 | After E |
+| Order | Release | What it brings | Steps | Lines | When |
+| --- | --- | --- | --- | --- | --- |
+| 1 | A1 | The map, a trip, legends, site cards, Copy, the WhatsApp button | 0 to 4 | ~6,600 | Done |
+| 2 | B | Navigation inside the app: route, turn by turn, voice; Settings → About and "Send feedback" | 7 (part), 8 to 10 | ~1,300 | Before the June 2027 trip |
+| 3 | A2 | Build your own trip: the backup, Add site and search, your own sites and legends, "Start a new trip", several trips; install help on iPhone | 5, 7 (part) | ~2,200 | Before the June 2027 trip |
+| 4 | A3 | Offline maps, and the direction to a site without a connection | 5a | ~1,100 | Before the June 2027 trip |
+| 5 | C1 | Share a trip with a group: invites by QR code or link, one shared map, every change shared; renewing the key, deleting the group, automatic deletion | 11, 12 and 13 (parts) | ~1,900, may reach ~2,400 | Before the June 2027 trip, if field-tested in time |
+| 6 | A4 | App updates | 6 | ~520 | After the trip |
+| 7 | C2 | Group extras: "Share my location", "Looks like the same place?", leaving, a new phone, handing over the manager | 12 and 13 (parts) | ~600 | After A4 |
+| 8 | D | Reports | 14 | ~1,500 | After C2 |
+| 9 | E | AI-aided trip generation (not designed yet), the maintainer app | 15 | ~1,000 | After D |
+| 10 | F | Laptops and tablets | 16 | ~500 | After E |
 
-#### Release A: trip-ready version, in three parts
+#### Release A: trip-ready version, in four parts
 
-The **Pull requests** column splits each step into small pull requests, numbered in build order across the whole release, so that each one can be reviewed on its own: one purpose each and not too many lines of code. Two steps can share one pull request where their parts belong together. Releases C to F are split when they start.
+The **Pull requests** column splits each step into small pull requests, numbered in build order across the whole release, so that each one can be reviewed on its own: one purpose each and not too many lines of code. Two steps can share one pull request where their parts belong together. Release C is split into two parts here, and into pull requests when it starts; releases D to F are split when they start.
 
-Release A is split into three parts, each usable and testable on the phone on its own. Parts A1 and A2 and release B are targeted for a trip in March 2027 (the owner's decision: the app was not ready for the Barcelona trip of December 10, 2026); part A3 comes after it. Rough effort with Claude building, if the app owner can test every day or two: about a week for A1, a few days for A2, and about a week for release B.
+Release A is split into four parts, each usable and testable on the phone on its own. Release B comes right after part A1, then parts A2 and A3, part C1, and part A4 (the owner's decision). Release B, parts A2 and A3, and part C1 are targeted for a trip in June 2027 of three couples who share one trip (the owner's decision: the app was not ready for the Barcelona trip of December 10, 2026, and the trip moved from March to June 2027); part A4 comes after it. Last before the trip, the app owner walks a route in their own city with the whole app, on both phone types (step 7).
 
-#### Part A1: map and the trip (target: before the March 2027 trip)
+#### Part A1: map and the trip (done)
 
-Enough to use on the trip: the Barcelona trip added from a trip file saved on the phone ("Add local trip"), with pins, legends, site cards, and opening hours. A site's details are copied with one tap, to paste into Google Maps or a message; navigation from the app comes in release B, and "In another app" in release F (the owner's decision).
+Enough to use on the trip: the Barcelona trip added from a trip file saved on the phone ("Add local trip"), with pins, legends, site cards, and opening hours. A site's details are copied with one tap, to paste into Google Maps or a message; navigation comes in release B, inside the app (the owner's decision).
 
 | Step | Build | Try on the phone | Pull requests |
 | --- | --- | --- | --- |
 | 0. Setup | • A GitHub account with two-step sign-in, the organization, and the App and test repositories (section 12.5)<br>• The Trips repository, `trip-db` (section 12.1)<br>• Before step 1: the test repository made private, and its GitHub Pages turned off (section 12.5)<br>• Claude connected to the App and test repositories, and to `trip-db`<br>• The notices file (section 14.1), added with the first code | • The test repository is private and not published | — (done) |
 | 0b. Test trips | • Two test trips in `trip-db`, made before any app code, so that every step is tried on the same known trips:<br>&nbsp;&nbsp;– `trips/test-trips/haifa-3-days.json`: 3 days, 39 sites; legends Day and Kind (Museums, Nature, Fun, Restaurants, Transportation, Bars)<br>&nbsp;&nbsp;– `trips/test-trips/caesarea-3-days.json`: 3 days, 17 sites; legends Day and Kind (Historical, Natural, Sports, Restaurants and cafés, Hotel)<br>• Phones, websites, and WhatsApp numbers on many sites, so the card's buttons can be tried<br>• Places the app owner visits, so walks and opening hours can be tried for real<br>• They include split pins, overlapping pins, and sites with no Day<br>• All sites are marked "not yet verified" until checked on the ground<br>• The automated tests use copies kept in the test repository (section 13.4)<br>• Trips broken on purpose are not in `trip-db`: they are in the checker's unit tests, and are tried on the phone by pasting their text (section 12.1) | • Each step from step 1 on is tried with both trips on the phone | — (done) |
-| 1. App, map, and updates | • A full-screen map with street names<br>• "My location"<br>• The app's icon and name for the home screen<br>• The browser security policy (section 14.3), from the start, so that every later step reaches the phones safely<br>• App updates: moved to part A3 (note 1) | • The map loads and moves smoothly<br>• The blue dot appears after allowing location<br>• The app can be added to the home screen | 1. Foundation files, and the map with "My location"<br>2. The home-screen icon and the security policy<br>3. Safer pull requests and reviews (note 2)<br>4. App updates: moved to part A3 (note 1)<br>5. Install help on Android (note 3) |
+| 1. App, map, and updates | • A full-screen map with street names<br>• "My location"<br>• The app's icon and name for the home screen<br>• The browser security policy (section 14.3), from the start, so that every later step reaches the phones safely<br>• App updates: moved to part A4 (note 1) | • The map loads and moves smoothly<br>• The blue dot appears after allowing location<br>• The app can be added to the home screen | 1. Foundation files, and the map with "My location"<br>2. The home-screen icon and the security policy<br>3. Safer pull requests and reviews (note 2)<br>4. App updates: moved to part A4 (note 1)<br>5. Install help on Android (note 3) |
 | 2. Trip files and the checker | • The trip format 3.0 and its schema (section 10)<br>• The trip checker (section 10.2)<br>• "Add local trip": open a trip file, see the checker's report, simple pins, the trip kept on the phone<br>• "Download a trip" from `trip-db`, such as the Haifa and Caesarea test trips (note 4)<br>• "Paste trip": a trip's text pasted from anywhere, checked and opened like a file<br>• `tools/check-coordinates.ts`, which checks every site's position against OpenStreetMap (section 10.1) | • "Add local trip" opens a test trip<br>• A file with a deliberate mistake shows a clear report | 6. The trip format 3.0 and its schema<br>7. The checker and its tests<br>28. "Add local trip" and "Download a trip" from `trip-db`: the report, simple pins, keeping the trip (notes 4, 5)<br>32. GUI design: every screen, its flows, and its controls, documents and drawings only, in `docs/GUI.md` (note 6)<br>33. GUI basics: the tray, the shared frame every later feature uses (note 6)<br>34. The report's choices for a question (level Ask): "Remove the link" next to "Open anyway", and the kept trip checked again after each app update through the same report, so a new rule's question is never skipped (security review of plan PR 28, finding 2)<br>35. "Paste trip": a box on "Add trip" for a trip's text from anywhere, a message, a note, or an AI chat, checked and opened like a file (GUI.md flow 13)<br>31. Tools for `trip-db`, in `trip-map`: `tools/trip-db-tools.ts`, which checks trips and writes the registry; `tools/check-coordinates.ts`, which checks positions against OpenStreetMap; the country table; the skill `updating-trips` (sections 10.1 and 12.1)<br>36. `trip-db`: its check on pull requests and its publish job, which writes the registry; the trips moved to region and country folders; Tel Aviv in 4 days and Madrid in 5 days, at least 50 sites each, every position from OpenStreetMap (section 12.1)<br>25. The trip list by place, region → country → trips, or all trips in one list (GUI.md screen 4); moved here from step 6 (the owner's decision). Last in the step |
 | 3. Pins and legends | • The icon set file<br>• Pin colors from the legend entry<br>• Pie-chart pins, for a site in several entries<br>• The "Other" chip<br>• The Legend view: the legend switch, each entry on or off, Show all and Hide all (UI-02, UI-18, UI-13; GUI.md, screen 6)<br>• Filtering by chips | • Switching legends recolors the pins<br>• A site in two legend entries shows a split pin<br>• Turning a chip off hides its sites | 10. The icon set, pin colors, and split pins<br>11. The Legend view, chips, and "Other" |
 | 3b. Cleanup and project documents | • Fixes left from earlier reviews<br>• The app's name, ZiziTripo, on the phone: the home screen, the trip's title, and a start screen (section 15, question 1)<br>• CI documentation in its own document, [docs/CI.md](CI.md): every workflow file, which checks and tests run at each stage, how to run and debug each one, and how a merge is published<br>• DESIGN.md rewritten in plain English as one coherent document: no contradictions, each rule in one place with references elsewhere, the build moved to docs/CI.md, and the version history in its own file, [design-history.md](design-history.md) | The name ZiziTripo under the icon, in the title, and on the start screen | Fixes from reviews (#47 and a second pull request); the name (#48, #49); the CI document and the DESIGN.md rewrite, one pull request in two commits. Before step 4 (the owner's decision) |
-| 4. Site card and opening hours | • The site card: text shown only as plain text, links limited to https, and a public place's phone, WhatsApp, and e-mail with Call, WhatsApp, and E-mail buttons<br>• Opening hours, with open, closing-soon, and closed marks<br>• Copy: the site's details with one tap, and the phone's own copy menu<br>• The navigation panel moved: it comes with step 5a and release B, "In another app" with release F (the owner's decision) | • The status text and pin marks are right at different times of day<br>• Copy puts the site's details on the clipboard<br>• WhatsApp opens a chat with the place | 12. The site card and opening hours<br>13. Copy, and the WhatsApp button (trip format 3.2) |
+| 4. Site card and opening hours | • The site card: text shown only as plain text, links limited to https, and a public place's phone, WhatsApp, and e-mail with Call, WhatsApp, and E-mail buttons<br>• Opening hours, with open, closing-soon, and closed marks<br>• Copy: the site's details with one tap, and the phone's own copy menu<br>• The navigation panel moved: it comes with release B (the owner's decision) | • The status text and pin marks are right at different times of day<br>• Copy puts the site's details on the clipboard<br>• WhatsApp opens a chat with the place | 12. The site card and opening hours<br>13. Copy, and the WhatsApp button (trip format 3.2) |
 
 Notes to part A1:
 
-1. Moved to part A3, after the March 2027 trip: app updates with the "New version available" notice, "Try new versions first", and the automatic backup before updating (section 3.2).
+1. Moved to part A4, after the June 2027 trip: app updates with the "New version available" notice, "Try new versions first", and the automatic backup before updating (section 3.2).
 2. Added from the security walk-through of plan PR 2: GitHub's dependency review, deps.dev before a new library, the security-review agent, the sensitive-files check, and the pull request template.
 3. Moved out of plan PR 2: an "Install ZiziTripo" button where Chrome allows it, a guide to the ⋮ menu's install item otherwise, and "Open in Chrome" in in-app browsers such as WhatsApp's (sections 3.1.2, 3.1.3). The iPhone part is plan PR 27, in step 2 (note 7).
 4. `trip-db` is published at the app's own address, so the security policy already allows downloading from it; this is a simple first form of the trip list of step 6.
@@ -1452,58 +1453,75 @@ Notes to part A1:
 6. Added from the review of plan PR 28 (the owner's decision), before step 3. **Plan PR 32, GUI design,** documents only: every screen, card, menu, and button by its UI number; what each shows in each state (no trip, one trip, a group trip), what opens and closes it, and the phone's Back button on each; the common rules that keep the screens coherent (where each kind of control sits, which layer is above which, nothing hides a pin); a drawing of every screen and a phone screenshot of it, approved before any code. It answers how menus and buttons work, before step 3. The UI parts each step adds are in GUI.md, section 5, not in a column of these tables (one place, not two). **Plan PR 33, GUI basics:** the shared frame, built once: the tray of GUI.md section 2, with its button row (buttons grey until their pull request), its three heights and handle, the steps inside a view, the Back button, and the layers.
 7. Install help on iPhone, plan PR 27, moved from step 2 to step 7 (part A2, note 2), the owner's decision.
 
-#### Part A2: offline maps, my trips, and local sites (target: before the March 2027 trip)
-
-| Step | Build | Try on the phone | Pull requests |
-| --- | --- | --- | --- |
-| 5a. Offline maps | • The offline region catalog, with a Barcelona region built by the automatic check<br>• Choosing the area, shown in km² and MB; at most 2 areas on the phone<br>• "Download map for offline use", and the offline map display<br>• Settings → Offline maps<br>• The direction and distance to a site without a connection (section 7.4) | • In airplane mode, the Barcelona trip shows streets and street names everywhere in its area, all pins and cards, and the blue dot | 14. The region catalog, and choosing the area<br>15. Download and offline display; Settings → Offline maps<br>16. Direction and distance offline (shared with step 7) |
-| 5. My trips and local sites | • Several trips, switching between them, and each trip's saved view<br>• Protecting the user's data (section 3.3): persistent storage, a restore link, a one-tap backup locked with the backup password, and recovery after the phone is wiped<br>• "Add site", with search (section 8.4)<br>• Writing and editing a site's note on its card (section 6)<br>• Local sites, and local legends and legend entries<br>• "Save trip to phone", with its warning (section 14.2)<br>• "Make a copy"<br>• A trip already on the phone, from the trip list or a file: replaced when unchanged, otherwise "Replace, keep both, or cancel?", where "keep both" makes the user's copy their own (section 3.4)<br>• The harmful-site check on the phone (note 1)<br>• "Far from the trip": a note when "My location" finds every site of the open trip more than 75 km away (section 4.1) | • Searching "Sagrada Família" in Add site fills in its name, address, and location<br>• Searching the user's own trip finds its sites | 17. Several trips and saved views<br>18. Data protections and the backup<br>19. Add site and search<br>20. Local sites and legends<br>21. "Save trip to phone", "Make a copy", and the "Add local trip" choices<br>30. The harmful-site check on the phone (note 1) |
-| 7. Feedback and field test | • Settings → About, with the notices list and the privacy notice (section 14.2)<br>• "Send feedback", first form: a prepared message through the phone's share menu, with its warning (sections 13.5, 14.2)<br>• A walk-through of the whole app<br>• Install help on iPhone (note 2) | • "Send feedback" reaches the app owner<br>• The app owner walks a route in their own city with the app, on both phone types | 16. Settings → About, and "Send feedback" (shared with step 5a)<br>27. Install help on iPhone: the picture guide, and "Open in Safari" in in-app browsers (sections 3.1.2, 3.1.3; note 2) |
-
-Notes to part A2:
-
-1. Layer 3 of section 14.3.2, which checks every link a user adds against Google Safe Browsing; built before release C, after open question 9 (section 15) is settled.
-2. Install help on iPhone, plan PR 27, moved from step 2 (the owner's decision): it is built when an iPhone user can help test it, and before the March 2027 trip, since people on it may use iPhones. Its frame, the app's notes (GUI.md, screen 14), is already built. Until then an iPhone user installs the app by themselves, with Safari's Share → "Add to Home Screen".
-
-Not in release A: in-app turn-by-turn navigation (release B), error reports, AI-aided trip generation and the maintainer app, and group trips.
-
-Fallback: part A1 is the minimum for the trip; part A2 and release B are additions. If release B is not field-tested a week before the trip, the trip uses Copy to take each site's details into Google Maps, and release B continues after the trip. If part A2 is not ready, local sites and offline maps wait until after the trip. If part A1 is not field-tested a week before the trip, the trip uses version 1 and the trip already published for it.
-
-On the trip, each member adds their own sites locally (part A2), on their own phone. Sites from several members come together in one shared trip with group trips (release C).
-
 #### Release B: in-app navigation
 
-Target: field-tested before the March 2027 trip (see the fallback above).
+Target: field-tested before the June 2027 trip (see the fallback below). It comes right after part A1 (the owner's decision): navigation stays inside the app (section 7.1), and walking tests need the most time.
 
 | Step | Build | Try on the phone | Pull requests |
 | --- | --- | --- | --- |
-| 8. Route | • A walking route on the app's map, with distance and time, from the "In this app" choice<br>• The walk line on the site card (section 6) | • A route is drawn from the blue dot to a site | 22. The route on the map |
+| 7. About and feedback | • Settings → About, with the notices list and the privacy notice (section 14.2), before the first route sends a position to the routing server<br>• "Send feedback", first form: a prepared message through the phone's share menu, with its warning (sections 13.5, 14.2) | • "Send feedback" reaches the app owner<br>• The privacy notice names the routing server | 38. Settings → About, and "Send feedback" (split from plan PR 16, the owner's decision) |
+| 8. Route | • The navigation panel (section 7.1), opened by Navigate and by a tap on the address<br>• A walking route on the app's map, with distance and time, from the panel's Start<br>• The walk line on the site card (section 6) | • A route is drawn from the blue dot to a site | 22. The navigation panel, and the route on the map |
 | 9. Turn by turn | • Follow mode<br>• The turn-by-turn banner, and the list of steps<br>• Re-routing<br>• The arrival message<br>• Keeping the screen on | • On a real walk, the banner gives the right turns<br>• Leaving the route triggers a new one | 23. Follow mode, the banner, and the list of steps<br>24. Re-routing, arrival, screen kept on (shared with step 10) |
 | 10. Voice | • Spoken directions, with an on/off button | • Directions are spoken on both phone types, with the screen on | 24. Spoken directions (shared with step 9) |
 
-#### Part A3: the trip list (after the trip)
+#### Part A2: build your own trip (target: before the June 2027 trip)
 
-Not needed for the March 2027 trip, which is added from a file saved on the phone. **App updates come here too** (plan PR 4): until the March 2027 trip nobody else uses the app, and during it only a few known users do, so a merge reaching everyone at once is an accepted risk until then (section 13.2). Install help is built before the trip: on Android in plan PR 5, on iPhone in plan PR 27 (step 7).
+It comes before offline maps and group trips (the owner's decision): adding, changing, and removing sites on one phone is what part C1 then shares with the group, so each site gets its lasting ID from the start (section 9.4, merging rules). Offline maps follow it because each offline area belongs to a trip in "My trips" (plan PR 17).
 
 | Step | Build | Try on the phone | Pull requests |
 | --- | --- | --- | --- |
-| 6. The trip list | • Download<br>• "Start a new trip", empty<br>• App updates (note 1) | • Each tester downloads the Barcelona trip from the trip list, also in the home-screen app on iPhone<br>• It then opens without a connection | 4. App updates, "Try new versions first", and the backup before updating (note 1)<br>26. "Start a new trip" |
+| 5. My trips and local sites | • "Start a new trip": an empty trip with a title and a place (section 8.1), moved here from step 6 (the owner's decision)<br>• Several trips, switching between them, and each trip's saved view<br>• Protecting the user's data (section 3.3): persistent storage, a restore link, a one-tap backup locked with the backup password, and recovery after the phone is wiped<br>• "Add site", with search (section 8.4)<br>• Writing and editing a site's note on its card (section 6)<br>• Local sites, and local legends and legend entries<br>• "Save trip to phone", with its warning (section 14.2)<br>• "Make a copy"<br>• A trip already on the phone, from the trip list or a file: replaced when unchanged, otherwise "Replace, keep both, or cancel?", where "keep both" makes the user's copy their own (section 3.4)<br>• The harmful-site check on the phone (note 1)<br>• "Far from the trip": a note when "My location" finds every site of the open trip more than 75 km away (section 4.1) | • Searching "Sagrada Família" in Add site fills in its name, address, and location<br>• Searching the user's own trip finds its sites | 18. Data protections and the backup<br>19. Add site and search<br>20. Local sites and legends<br>26. "Start a new trip"<br>17. Several trips and saved views<br>21. "Save trip to phone", "Make a copy", and the "Add local trip" choices<br>30. The harmful-site check on the phone (note 1) |
+| 7. Install help on iPhone | • Install help on iPhone (note 2) | • An iPhone user installs the app with the picture guide | 27. Install help on iPhone: the picture guide, and "Open in Safari" in in-app browsers (sections 3.1.2, 3.1.3; note 2) |
 
-Notes to part A3:
+Notes to part A2:
 
-1. Moved here from step 1.
+1. Layer 3 of section 14.3.2, which checks every link a user adds against Google Safe Browsing; built before part C1, after open question 9 (section 15) is settled.
+2. Install help on iPhone, plan PR 27, moved from step 2 (the owner's decision): it is built when an iPhone user can help test it, and before the June 2027 trip, since people on it may use iPhones. Its frame, the app's notes (GUI.md, screen 14), is already built. Until then an iPhone user installs the app by themselves, with Safari's Share → "Add to Home Screen".
 
-#### Release C: group trips
+#### Part A3: offline maps (target: before the June 2027 trip)
 
-Decision, confirmed by the app owner: group trips (section 9) are built right after releases A and B, as release C. Reports (release D), AI-aided trip generation with the maintainer app (release E), and the big-screen layout (release F) come after them. Requests from the app are not planned: public trips change only through maintainers (section 8.5; the owner's decision). Release C starts only after releases A and B are published.
+| Step | Build | Try on the phone | Pull requests |
+| --- | --- | --- | --- |
+| 5a. Offline maps | • The offline region catalog, with a Barcelona region built by the automatic check<br>• Choosing the area, shown in km² and MB; at most 2 areas on the phone<br>• "Download map for offline use", and the offline map display<br>• Settings → Offline maps<br>• The direction and distance to a site without a connection (section 7.4) | • In airplane mode, the Barcelona trip shows streets and street names everywhere in its area, all pins and cards, and the blue dot | 14. The region catalog, and choosing the area<br>15. Download and offline display; Settings → Offline maps<br>16. Direction and distance offline, in the navigation panel |
+
+Not in release A: in-app navigation (release B), group trips (release C), error reports, and AI-aided trip generation with the maintainer app.
+
+Fallback: part A1 is the minimum for the trip; release B, parts A2 and A3, and part C1 are additions. If release B is not field-tested a week before the trip, it continues after the trip, and the trip goes without in-app navigation. If part A3 is not ready, offline maps wait until after the trip, and the trip uses mobile data. If part C1 is not field-tested a week before the trip, one member builds the trip and sends it to the others as a file or as text for "Paste trip", again after each change.
+
+On the trip, each member can add their own sites locally (part A2), on their own phone. Sites from several members come together in one shared trip with group trips (part C1).
+
+#### Release C: group trips, in two parts
+
+Decision, confirmed by the app owner: group trips (section 9) are built as release C, in two parts. **Part C1** holds what a group needs on a trip: inviting people, one shared map of the trip, and every change shared, with the protections that must be there from the first shared trip: renewing the group key, deleting the group, and automatic deletion (sections 9.5, 9.6; from the security review of this plan). It comes after part A3 and before the June 2027 trip, for three couples who share one trip. **Part C2** comes after part A4. Reports (release D), AI-aided trip generation with the maintainer app (release E), and the big-screen layout (release F) come after them. Requests from the app are not planned: public trips change only through maintainers (section 8.5; the owner's decision). Part C1 starts only after part A3 is published.
 
 Checks before release C starts: Claude checks by web search, and the app owner confirms, (1) Firebase's current free-plan limits and what happens when they are reached (section 9.5), and (2) Firebase's terms of service and data-processing terms, including where the data is stored. The results are written into section 9.5.
+
+**Part C1: share a trip with a group** (target: before the June 2027 trip)
 
 | Step | Build | Try on the phone | Pull requests |
 | --- | --- | --- | --- |
 | 11. Firebase, starting, and joining | • The privacy checks (section 10.2), rethought first, before any trip is shared<br>• The app maker's one-time Firebase setup (section 9.5), and anonymous sign-in<br>• "Start a group", with "Choose the trip" and the check<br>• The group key, ID, write token, and manager token<br>• "Use a copy for the group", and the first upload<br>• Invites: QR codes and one-use links, both holding only a one-use code, with the typed name and the inviter's approval<br>• The group key sent through Firebase, locked for the new member<br>• Joining, declining, and rejecting<br>• The security rules | • A group of four is started<br>• Members join by QR code and by an invite link sent by e-mail, each approved by the inviter, and see the trip at once<br>• A photo of the QR code, used by another phone, is refused<br>• A second use of the same link is refused<br>• An app without the write token cannot change the group<br>• A person who declines leaves no trace | 8. The privacy checks (section 10.2), rethought first<br>The rest planned when the release starts |
-| 12. Sharing in the group | • Every change shared automatically through Firebase<br>• Transactions, live updates, and offline queueing<br>• Merging, and "Looks like the same place?"<br>• Taking or skipping new legend entries<br>• "Share my location", for 15 minutes<br>• The privacy checks | • Four phones, two of them offline for a while, end with the same trip<br>• Two phones changing the same site at once: the second is asked which version to keep<br>• A location appears on the others' open apps within seconds, and is gone after 15 minutes | Planned when the release starts |
-| 13. Leaving and after the trip | • "Leave group"<br>• "Renew the group key"<br>• A new phone, with a fresh invite<br>• "Delete the group", by the manager only<br>• "Hand over manager", by QR code; the manager token in the backup<br>• Automatic deletion<br>• Each phone keeps its full copy when Firebase cannot be reached | • A member who leaves keeps the trip as a local trip<br>• After deletion, nothing of the group is left in Firebase<br>• After the manager hands over, only the new manager can delete the group<br>• After "Renew the group key", a phone with the old key can read and write nothing new | Planned when the release starts |
+| 12. Sharing in the group | • Every change shared automatically through Firebase<br>• Transactions, live updates, and offline queueing<br>• The version check: two phones changing the same site at once, the second is asked which version to keep (section 9.4)<br>• The privacy checks | • Four phones, two of them offline for a while, end with the same trip<br>• Two phones changing the same site at once: the second is asked which version to keep | Planned when the release starts |
+| 13. Protecting and deleting the group | • "Renew the group key", for a lost phone or a member approved by mistake<br>• "Delete the group", by the manager only; the manager token in the backup<br>• Automatic deletion: invites after 15 minutes, a group 30 days after its last change (section 9.5)<br>• Each phone keeps its full copy when Firebase cannot be reached | • After deletion, nothing of the group is left in Firebase<br>• After "Renew the group key", a phone with the old key can read and write nothing new<br>• A manager restoring the backup on a new phone can still delete the group | Planned when the release starts |
+
+**Part C2: group extras** (after part A4)
+
+| Step | Build | Try on the phone | Pull requests |
+| --- | --- | --- | --- |
+| 12. Sharing in the group | • "Looks like the same place?"<br>• Taking or skipping new legend entries<br>• "Share my location", for 15 minutes | • Two members adding the same place are asked whether it is the same<br>• A location appears on the others' open apps within seconds, and is gone after 15 minutes | Planned when the release starts |
+| 13. Leaving | • "Leave group"<br>• A new phone, with a fresh invite<br>• "Hand over manager", by QR code | • A member who leaves keeps the trip as a local trip<br>• After the manager hands over, only the new manager can delete the group | Planned when the release starts |
+
+#### Part A4: app updates (after the trip)
+
+Not needed for the June 2027 trip. **App updates come here** (plan PR 4): until the June 2027 trip nobody else uses the app, and during it only the six travelers do, so a merge reaching everyone at once is an accepted risk until then (section 13.2). Install help is built before the trip: on Android in plan PR 5, on iPhone in plan PR 27 (part A2).
+
+| Step | Build | Try on the phone | Pull requests |
+| --- | --- | --- | --- |
+| 6. App updates | • App updates (note 1) | • A new version is offered, and installed only when the user agrees | 4. App updates, "Try new versions first", and the backup before updating (note 1) |
+
+Notes to part A4:
+
+1. Moved here from step 1. The rest of step 6 was built earlier or moved: the trip list and Download in step 2 (plan PRs 25 and 28), and "Start a new trip" (plan PR 26) in part A2 (the owner's decision).
 
 #### Release D: reports
 
@@ -1523,7 +1541,7 @@ Decided: built only after the phone versions of the earlier releases work and ar
 
 | Step | Build | Try it | Pull requests |
 | --- | --- | --- | --- |
-| 16. Big screens | • The two-pane layout for wide windows<br>• Mouse and keyboard<br>• Dragging files into the window<br>• Hiding navigation, location, and offline maps<br>• Installing on a laptop<br>• "In another app" in the navigation panel: Google Maps, Apple Maps, or another navigation app (section 7.1; moved here from step 4, the owner's decision) | • On a laptop, plan a trip, start a group, and join it from a phone: every change appears on both<br>• On the phone, nothing has changed | Planned when the release starts |
+| 16. Big screens | • The two-pane layout for wide windows<br>• Mouse and keyboard<br>• Dragging files into the window<br>• Hiding navigation, location, and offline maps<br>• Installing on a laptop | • On a laptop, plan a trip, start a group, and join it from a phone: every change appears on both<br>• On the phone, nothing has changed | Planned when the release starts |
 
 Rough effort for releases C to F together: about four to five weeks, mostly set by testing on real phones, plus the app owner's one-time Firebase setup before release C. These are planning estimates, not promises.
 
@@ -1660,7 +1678,7 @@ Each item has a known license or terms, and each online service a known fallback
 | Library | Firebase's JavaScript library | Talking to Firebase | Apache 2.0 |
 | Library | A QR maker, for example *qrcode-generator*; a QR reader, for example *jsQR* | Invite QR codes (section 9.3) | MIT; Apache 2.0 |
 | Library | Ajv's compiled checker, with `ucs2length` and `fast-deep-equal` | The trip checker on the phone (section 10.2). Ajv itself runs only in the build, because it builds code at run time, which the security policy forbids (section 14.3); the phone gets only its compiled output (45 KB, 4.7 KB compressed), with no code built at run time, no `innerHTML`, no network calls | MIT |
-| Other apps | WhatsApp or another messaging app; Google Maps, Apple Maps | Invite links, feedback (sections 9, 13.5); the WhatsApp button (section 6); "In another app" (section 7.1, release F). Used only through the share menu or a link; nothing is copied from them | — |
+| Other apps | WhatsApp or another messaging app | Invite links, feedback (sections 9, 13.5); the WhatsApp button (section 6). Used only through the share menu or a link; nothing is copied from them | — |
 | Browser features | Location, speech, keeping the screen on, encryption, offline storage, the share menu | GPS, spoken directions, group trips, saved trips, sending messages | Standard web features |
 | Development tools | Playwright, Firebase's emulator, TypeScript, esbuild, ESLint, Prettier | Building and testing ([CI.md](CI.md)) | Apache 2.0, MIT |
 | Development tool | Claude | Writing code, tests, and documents | Anthropic's terms; a paid subscription |
@@ -1788,7 +1806,6 @@ The user's GPS position stays on the phone, with four exceptions, explained in t
 - **In-app walking routes** send the start point (the user's position) and the destination to the routing server, which keeps the request in its log. From release B, so does opening a site card while the location is on, for its walk line (section 6).
 - **Map images** are requested from the map server (today OpenStreetMap's) for the area being viewed. Each request carries the area and the phone's internet address, so the server can tell roughly where the user is looking; after "My location", that is the area around the user. Every online map works this way. An offline map (section 7.4) sends no such requests.
 - **Searching OpenStreetMap** sends the search words and the visible map area (section 8.4).
-- **"In another app"** (release F) hands the destination, and that app's own location access, to Google Maps, Apple Maps, or the chosen app, under its company's privacy terms.
 
 Nothing else about the user, their trips, or their group is sent anywhere, except what the user sends themselves through a messaging app (an invite, feedback, a report), and group trips, which go through Firebase, locked (section 9.5).
 
