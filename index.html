@@ -105,6 +105,76 @@
       </section>
       <input id="trip-file" type="file" accept=".json,application/json" hidden />
 
+      <!-- More (screen 13): an item whose step is not built yet is not shown. -->
+      <section id="view-more" class="view" data-view="more" aria-labelledby="more-heading" hidden>
+        <h2 id="more-heading">More</h2>
+        <button id="more-about" class="choice" type="button">
+          <strong>Settings and About</strong><span>The app's version, privacy, and notices</span>
+        </button>
+      </section>
+
+      <!-- Settings and About (screen 13, UI-39): the version is set by src/about.ts; no settings yet. -->
+      <section id="view-about" class="view" data-view="about" aria-labelledby="about-heading" hidden>
+        <h2 id="about-heading"><button class="back" type="button" aria-label="Back">‹</button>Settings and About</h2>
+        <p class="about-name"><strong>ZiziTripo</strong> <span id="about-version"></span></p>
+        <button id="about-privacy" class="choice" type="button">
+          <strong>Privacy</strong><span>What leaves your phone, and to whom</span>
+        </button>
+        <button id="about-notices" class="choice" type="button">
+          <strong>Notices</strong><span>Libraries, icons, and map data</span>
+        </button>
+      </section>
+
+      <!-- The privacy notice (DESIGN.md section 14.2, "What leaves the phone"): what the app sends today.
+           A test checks that it names every outside server the security policy above allows. -->
+      <section id="view-privacy" class="view about-text" data-view="privacy" aria-labelledby="privacy-heading" hidden>
+        <h2 id="privacy-heading"><button class="back" type="button" aria-label="Back">‹</button>Privacy</h2>
+        <p>
+          Your trips, your notes, and your position stay on this phone. The app has no account and no server of its own.
+          Only this leaves the phone:
+        </p>
+        <ul id="privacy-list">
+          <li>
+            <strong>Map images</strong> come from OpenStreetMap's map server, tile.openstreetmap.org. Each request shows
+            it the area you look at and your phone's internet address; after "My location", that is the area around you.
+          </li>
+          <li>
+            <strong>The app and the trip list</strong> come from GitHub Pages, which sees your phone's internet address,
+            as any website does.
+          </li>
+          <li>
+            <strong>Website, Call, WhatsApp, and E-mail</strong> on a site's card open the site, the phone, WhatsApp, or
+            your e-mail app, only when you tap them. WhatsApp (Meta) then knows the place's number.
+          </li>
+        </ul>
+        <p>Nothing else is sent. When the app starts using a new service, such as walking routes, this page says so.</p>
+      </section>
+
+      <!-- Notices (DESIGN.md section 14.1): the same list as NOTICES.md; each license is published with the app. -->
+      <section id="view-notices" class="view about-text" data-view="notices" aria-labelledby="notices-heading" hidden>
+        <h2 id="notices-heading"><button class="back" type="button" aria-label="Back">‹</button>Notices</h2>
+        <ul id="notices-list">
+          <li>
+            <a href="licenses/leaflet.txt" target="_blank" rel="noopener">Leaflet</a>: BSD-2-Clause. © 2010–2023
+            Volodymyr Agafonkin, © 2010–2011 CloudMade
+          </li>
+          <li><a href="licenses/ajv.txt" target="_blank" rel="noopener">Ajv</a>: MIT. © 2015–2021 Evgeny Poberezkin</li>
+          <li>
+            <a href="licenses/fast-deep-equal.txt" target="_blank" rel="noopener">fast-deep-equal</a>: MIT. © 2017
+            Evgeny Poberezkin
+          </li>
+          <li>
+            <a href="licenses/icons.txt" target="_blank" rel="noopener">Material Design Icons</a> by Pictogrammers:
+            Apache-2.0 (<a href="licenses/icons-apache-2.0.txt" target="_blank" rel="noopener">full text</a>). ©
+            Pictogrammers. Changed by Trip Map: without their dark circle
+          </li>
+          <li>
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Map data</a>: ©
+            OpenStreetMap contributors, Open Database License
+          </li>
+        </ul>
+      </section>
+
       <!-- The trip list (screen 4): its buttons are made by src/download-trip.ts. -->
       <section id="trip-list" class="view" data-view="trip-list" aria-labelledby="trip-list-heading" hidden>
         <h2 id="trip-list-heading"><button class="back" type="button" aria-label="Back">‹</button>Trip list</h2>
@@ -206,7 +276,7 @@
         </svg>
         Add
       </button>
-      <button id="tray-more" class="soon" type="button" aria-pressed="false">
+      <button id="tray-more" type="button" data-view="more" aria-pressed="false">
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
           <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" />
         </svg>

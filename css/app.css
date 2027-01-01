@@ -556,6 +556,22 @@ body[data-tray="full"] #message {
 .choice:disabled {
   opacity: 0.45;
 }
+/* Settings and About (docs/GUI.md, screen 13): the name and version, then plain text with short lists. */
+.about-name {
+  margin: 0;
+  font-size: 17px;
+}
+.about-text p,
+.about-text li {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.about-text ul {
+  padding-left: 20px;
+}
+.about-text li {
+  margin-bottom: 8px;
+}
 /* Legend (docs/GUI.md, screen 6): the legends in a row, the active one pressed; then each group with its switch. */
 .legend-names {
   display: flex;

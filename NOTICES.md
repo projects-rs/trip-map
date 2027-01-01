@@ -4,7 +4,7 @@ Copyright (c) 2026 The Trip Map authors
 -->
 # Notices: what the app relies on
 
-Everything the app uses that it did not write itself, with its license and the credit it requires (DESIGN.md sections 13.6 and 14.1). The same list is shown in the app under Settings → About, once Settings exists (build step 7).
+Everything the app uses that it did not write itself, with its license and the credit it requires (DESIGN.md sections 13.6 and 14.1). The same list is shown in the app under More → Settings and About → Notices (plan PR 38), written in `index.html`: a change here is made there too, and a phone test checks that every published license is linked.
 
 | What | Used for | Version | License | Credit and notes |
 | --- | --- | --- | --- | --- |

@@ -1413,13 +1413,13 @@ The releases in build order (the owner's decision). Each is detailed below, with
 | Order | Release | What it brings | Steps | Lines | When |
 | --- | --- | --- | --- | --- | --- |
 | 1 | A1 | The map, a trip, legends, site cards, Copy, the WhatsApp button | 0 to 4 | ~6,600 | Done |
-| 2 | B | Navigation inside the app: route, turn by turn, voice; Settings → About and "Send feedback" | 7 (part), 8 to 10 | ~1,300 | Before the June 2027 trip |
+| 2 | B | Navigation inside the app: route, turn by turn, voice; Settings → About | 7 (part), 8 to 10 | ~1,220 | Before the June 2027 trip |
 | 3 | A2 | Build your own trip: the backup, Add site and search, your own sites and legends, "Start a new trip", several trips; install help on iPhone | 5, 7 (part) | ~2,200 | Before the June 2027 trip |
 | 4 | A3 | Offline maps, and the direction to a site without a connection | 5a | ~1,100 | Before the June 2027 trip |
 | 5 | C1 | Share a trip with a group: invites by QR code or link, one shared map, every change shared; renewing the key, deleting the group, automatic deletion | 11, 12 and 13 (parts) | ~1,900, may reach ~2,400 | Before the June 2027 trip, if field-tested in time |
 | 6 | A4 | App updates | 6 | ~520 | After the trip |
 | 7 | C2 | Group extras: "Share my location", "Looks like the same place?", leaving, a new phone, handing over the manager | 12 and 13 (parts) | ~600 | After A4 |
-| 8 | D | Reports | 14 | ~1,500 | After C2 |
+| 8 | D | Reports, and "Send feedback" | 14 | ~1,580 | After C2 |
 | 9 | E | AI-aided trip generation (not designed yet), the maintainer app | 15 | ~1,000 | After D |
 | 10 | F | Laptops and tablets | 16 | ~500 | After E |
 
@@ -1459,7 +1459,7 @@ Target: field-tested before the June 2027 trip (see the fallback below). It come
 
 | Step | Build | Try on the phone | Pull requests |
 | --- | --- | --- | --- |
-| 7. About and feedback | • Settings → About, with the notices list and the privacy notice (section 14.2), before the first route sends a position to the routing server<br>• "Send feedback", first form: a prepared message through the phone's share menu, with its warning (sections 13.5, 14.2) | • "Send feedback" reaches the app owner<br>• The privacy notice names the routing server | 38. Settings → About, and "Send feedback" (split from plan PR 16, the owner's decision) |
+| 7. About | • The More button, with Settings and About (docs/GUI.md, screen 13)<br>• Settings → About: the version, the notices list, and the privacy notice (section 14.2), before the first route sends a position to the routing server<br>• "Send feedback" moved to release D (the owner's decision): the app has no feedback address yet, and testers report problems to the app owner, who opens the issues | • More opens Settings and About, with the version<br>• The privacy notice names every server the app talks to | 38. Settings and About (split from plan PR 16, the owner's decision) |
 | 8. Route | • The navigation panel (section 7.1), opened by Navigate and by a tap on the address<br>• A walking route on the app's map, with distance and time, from the panel's Start<br>• The walk line on the site card (section 6) | • A route is drawn from the blue dot to a site | 22. The navigation panel, and the route on the map |
 | 9. Turn by turn | • Follow mode<br>• The turn-by-turn banner, and the list of steps<br>• Re-routing<br>• The arrival message<br>• Keeping the screen on | • On a real walk, the banner gives the right turns<br>• Leaving the route triggers a new one | 23. Follow mode, the banner, and the list of steps<br>24. Re-routing, arrival, screen kept on (shared with step 10) |
 | 10. Voice | • Spoken directions, with an on/off button | • Directions are spoken on both phone types, with the screen on | 24. Spoken directions (shared with step 9) |
@@ -1527,7 +1527,7 @@ Notes to part A4:
 
 | Step | Build | Try on the phone | Pull requests |
 | --- | --- | --- | --- |
-| 14. Reports | • Error reports, with consent, sent through the share menu (section 13.5)<br>• "Report this trip", a message to the app owner through the share menu (section 8.5) | • An error report reaches the app owner<br>• A report of a trip reaches the app owner | Planned when the release starts |
+| 14. Reports and feedback | • Error reports, with consent, sent through the share menu (section 13.5)<br>• "Send feedback", first form: a prepared message through the phone's share menu, with its warning (sections 13.5, 14.2); moved here from step 7 (the owner's decision)<br>• "Report this trip", a message to the app owner through the share menu (section 8.5) | • An error report reaches the app owner<br>• "Send feedback" reaches the app owner<br>• A report of a trip reaches the app owner | Planned when the release starts |
 
 #### Release E: AI-aided trip generation
 
@@ -1599,7 +1599,7 @@ Every test starts with a description block; a test without one fails the build's
 
 #### 13.5.1 Testing these channels
 
-Feedback and error reports are the only channels where the app itself prepares something that leaves the phone, so both are tested before first use (step 7 and release D) and security-tested.
+Feedback and error reports are the only channels where the app itself prepares something that leaves the phone, so both are tested before first use (release D) and security-tested.
 
 - **Arrives intact:** on both phone types, by WhatsApp and by e-mail, with the text unchanged, including Hebrew, emoji, and a very long message.
 - **Shown = sent:** what the user sees before sending is exactly what arrives.
