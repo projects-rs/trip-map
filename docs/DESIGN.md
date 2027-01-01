@@ -494,7 +494,7 @@ A line the site has no value for is hidden. So is its button: **Navigate** and *
 
 ### 7.1 Navigation panel
 
-**Navigate,** or a short tap on the address, opens **"Navigate to <site>"**, with the walking distance and time:
+**Navigate** on a site card, or a short tap on its address, opens **"Navigate to <site>"**, with the walking distance and time. So does **Navigate** on a search result's card, for any address, place, or latitude and longitude the user types (section 8.4):
 
 - **Start:** route, turn-by-turn directions, and voice, on the app's map (release B); without a connection, the direction and distance to the site (section 7.4, part A3).
 - **Cancel.**
@@ -614,13 +614,20 @@ A user can start a trip from anywhere: GPS is not needed, and the user need not 
 
 ### 8.4 Search
 
-The app searches two sources. The main use is choosing the place for a new site.
+Search has two uses, and one shared search behind them:
 
-| | Search my trip | Search OpenStreetMap |
-| --- | --- | --- |
-| Finds | Sites, entries, and addresses in the trip, local sites included | Any place, street, or address: "Sagrada Família", "pharmacy", "Carrer de Mallorca 401" |
-| Offline | Yes | No |
-| Service | None: nothing is sent | OpenStreetMap's search service, Nominatim |
+- **Finding a place to walk to** (release B, plan PR 39): the Search button, then Navigate on the result. It saves nothing.
+- **Finding a place to add as a site** (part A2, plan PR 19): "Add site", then the site form, filled in from the result.
+
+Both call the same search code, so it is written and tested once (the owner's decision). It looks in three places:
+
+| | A position | Search my trip | Search OpenStreetMap |
+| --- | --- | --- | --- |
+| Finds | Latitude and longitude typed as two numbers: "32.08530, 34.78180" or "32.08530 34.78180" | Sites, entries, and addresses in the trip, local sites included | Any place, street, or address: "Sagrada Família", "pharmacy", "Carrer de Mallorca 401" |
+| Offline | Yes | Yes | No |
+| Service | None: the app reads the numbers itself | None: nothing is sent | OpenStreetMap's search service, Nominatim |
+
+Only decimal degrees are read; degrees and minutes (32°05'07"N) are not, for now. A latitude outside −90 to 90, or a longitude outside −180 to 180, is not a position.
 
 **Adding a site from a search**
 
@@ -631,7 +638,7 @@ The app searches two sources. The main use is choosing the place for a new site.
 
 If nothing is found, the user can still long press on the map or use the current location.
 
-**Searching from the map.** The "Search" button opens a field over the map. Results from the trip come first; a "Search OpenStreetMap" line searches more widely. A trip site opens its card; an OpenStreetMap place shows a temporary pin with a small card: name, address, "Add as site", and "Navigate" (section 7.1).
+**Searching from the map** (release B). The "Search" button opens a field over the map. A typed position comes first, then results from the trip; a "Search OpenStreetMap" line searches more widely. A trip site opens its card. A position or an OpenStreetMap place shows a temporary grey pin with a small card: the name and address (for a position, its numbers), "Navigate" (section 7.1), and "Copy". "Add to trip" joins the card in part A2.
 
 **Rules for OpenStreetMap's search service** (its usage policy):
 
@@ -1413,8 +1420,8 @@ The releases in build order (the owner's decision). Each is detailed below, with
 | Order | Release | What it brings | Steps | Lines | When |
 | --- | --- | --- | --- | --- | --- |
 | 1 | A1 | The map, a trip, legends, site cards, Copy, the WhatsApp button | 0 to 4 | ~6,600 | Done |
-| 2 | B | Navigation inside the app: route, turn by turn, voice; Settings → About | 7 (part), 8 to 10 | ~1,220 | Before the June 2027 trip |
-| 3 | A2 | Build your own trip: the backup, Add site and search, your own sites and legends, "Start a new trip", several trips; install help on iPhone | 5, 7 (part) | ~2,200 | Before the June 2027 trip |
+| 2 | B | Navigation inside the app: route, turn by turn, voice; search for any address, place, or position to walk to; Settings → About | 7 (part), 8 to 10 | ~1,600 | Before the June 2027 trip |
+| 3 | A2 | Build your own trip: the backup, Add site (with release B's search), your own sites and legends, "Start a new trip", several trips; install help on iPhone | 5, 7 (part) | ~2,000 | Before the June 2027 trip |
 | 4 | A3 | Offline maps, and the direction to a site without a connection | 5a | ~1,100 | Before the June 2027 trip |
 | 5 | C1 | Share a trip with a group: invites by QR code or link, one shared map, every change shared; renewing the key, deleting the group, automatic deletion | 11, 12 and 13 (parts) | ~1,900, may reach ~2,400 | Before the June 2027 trip, if field-tested in time |
 | 6 | A4 | App updates | 6 | ~520 | After the trip |
@@ -1460,7 +1467,7 @@ Target: field-tested before the June 2027 trip (see the fallback below). It come
 | Step | Build | Try on the phone | Pull requests |
 | --- | --- | --- | --- |
 | 7. About | • The More button, with Settings and About (docs/GUI.md, screen 13)<br>• Settings → About: the version, the notices list, and the privacy notice (section 14.2), before the first route sends a position to the routing server<br>• "Send feedback" moved to release D (the owner's decision): the app has no feedback address yet, and testers report problems to the app owner, who opens the issues | • More opens Settings and About, with the version<br>• The privacy notice names every server the app talks to | 38. Settings and About (split from plan PR 16, the owner's decision) |
-| 8. Route | • The navigation panel (section 7.1), opened by Navigate and by a tap on the address<br>• A walking route on the app's map, with distance and time, from the panel's Start<br>• The walk line on the site card (section 6) | • A route is drawn from the blue dot to a site | 22. The navigation panel, and the route on the map |
+| 8. Route | • The navigation panel (section 7.1), opened by Navigate and by a tap on the address<br>• A walking route on the app's map, with distance and time, from the panel's Start<br>• The walk line on the site card (section 6)<br>• Search for any address, place, or latitude and longitude, with Navigate on the result (section 8.4), moved here from step 5 (the owner's decision): not every walk goes to a trip's site. The search code is shared with "Add site" in part A2 | • A route is drawn from the blue dot to a site<br>• Searching an address, or typing a latitude and longitude, then tapping Navigate, draws a route there | 22. The navigation panel, and the route on the map<br>39. Search and the place card, with Navigate and Copy |
 | 9. Turn by turn | • Follow mode<br>• The turn-by-turn banner, and the list of steps<br>• Re-routing<br>• The arrival message<br>• Keeping the screen on | • On a real walk, the banner gives the right turns<br>• Leaving the route triggers a new one | 23. Follow mode, the banner, and the list of steps<br>24. Re-routing, arrival, screen kept on (shared with step 10) |
 | 10. Voice | • Spoken directions, with an on/off button | • Directions are spoken on both phone types, with the screen on | 24. Spoken directions (shared with step 9) |
 
@@ -1470,7 +1477,7 @@ It comes before offline maps and group trips (the owner's decision): adding, cha
 
 | Step | Build | Try on the phone | Pull requests |
 | --- | --- | --- | --- |
-| 5. My trips and local sites | • "Start a new trip": an empty trip with a title and a place (section 8.1), moved here from step 6 (the owner's decision)<br>• Several trips, switching between them, and each trip's saved view<br>• Protecting the user's data (section 3.3): persistent storage, a restore link, a one-tap backup locked with the backup password, and recovery after the phone is wiped<br>• "Add site", with search (section 8.4)<br>• Writing and editing a site's note on its card (section 6)<br>• Local sites, and local legends and legend entries<br>• "Save trip to phone", with its warning (section 14.2)<br>• "Make a copy"<br>• A trip already on the phone, from the trip list or a file: replaced when unchanged, otherwise "Replace, keep both, or cancel?", where "keep both" makes the user's copy their own (section 3.4)<br>• The harmful-site check on the phone (note 1)<br>• "Far from the trip": a note when "My location" finds every site of the open trip more than 75 km away (section 4.1) | • Searching "Sagrada Família" in Add site fills in its name, address, and location<br>• Searching the user's own trip finds its sites | 18. Data protections and the backup<br>19. Add site and search<br>20. Local sites and legends<br>26. "Start a new trip"<br>17. Several trips and saved views<br>21. "Save trip to phone", "Make a copy", and the "Add local trip" choices<br>30. The harmful-site check on the phone (note 1) |
+| 5. My trips and local sites | • "Start a new trip": an empty trip with a title and a place (section 8.1), moved here from step 6 (the owner's decision)<br>• Several trips, switching between them, and each trip's saved view<br>• Protecting the user's data (section 3.3): persistent storage, a restore link, a one-tap backup locked with the backup password, and recovery after the phone is wiped<br>• "Add site", with the search from plan PR 39 (section 8.4)<br>• Writing and editing a site's note on its card (section 6)<br>• Local sites, and local legends and legend entries<br>• "Save trip to phone", with its warning (section 14.2)<br>• "Make a copy"<br>• A trip already on the phone, from the trip list or a file: replaced when unchanged, otherwise "Replace, keep both, or cancel?", where "keep both" makes the user's copy their own (section 3.4)<br>• The harmful-site check on the phone (note 1)<br>• "Far from the trip": a note when "My location" finds every site of the open trip more than 75 km away (section 4.1) | • Searching "Sagrada Família" in Add site fills in its name, address, and location<br>• Searching the user's own trip finds its sites | 18. Data protections and the backup<br>19. Add site, with the search from plan PR 39, and "Add to trip" on the place card<br>20. Local sites and legends<br>26. "Start a new trip"<br>17. Several trips and saved views<br>21. "Save trip to phone", "Make a copy", and the "Add local trip" choices<br>30. The harmful-site check on the phone (note 1) |
 | 7. Install help on iPhone | • Install help on iPhone (note 2) | • An iPhone user installs the app with the picture guide | 27. Install help on iPhone: the picture guide, and "Open in Safari" in in-app browsers (sections 3.1.2, 3.1.3; note 2) |
 
 Notes to part A2:
@@ -1805,7 +1812,7 @@ The user's GPS position stays on the phone, with four exceptions, explained in t
 - **The WhatsApp button** tells WhatsApp (Meta) the place's number when the user taps it; nothing is sent before the tap (section 6).
 - **In-app walking routes** send the start point (the user's position) and the destination to the routing server, which keeps the request in its log. From release B, so does opening a site card while the location is on, for its walk line (section 6).
 - **Map images** are requested from the map server (today OpenStreetMap's) for the area being viewed. Each request carries the area and the phone's internet address, so the server can tell roughly where the user is looking; after "My location", that is the area around the user. Every online map works this way. An offline map (section 7.4) sends no such requests.
-- **Searching OpenStreetMap** sends the search words and the visible map area (section 8.4).
+- **Searching OpenStreetMap** sends the search words and the visible map area (section 8.4), from release B. A typed latitude and longitude is read on the phone and sent nowhere.
 
 Nothing else about the user, their trips, or their group is sent anywhere, except what the user sends themselves through a messaging app (an invite, feedback, a report), and group trips, which go through Firebase, locked (section 9.5).
 

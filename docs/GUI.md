@@ -178,10 +178,13 @@ Each entry shows its color, name, and number of sites. The map stays in sight ab
 
 <img alt="Search" src="images/gui-07-search.svg" width="300">
 
-- **Typing** shows the trip's own sites that match, with their distance, filtered as the user types. They are on the phone, so nothing is sent. *(flow 23, UI-19, step 5)*
-- **Tapping Search** sends one question with the typed words to OpenStreetMap's search service; its places appear under the trip's sites, marked "Search by OpenStreetMap" (DESIGN.md section 8.4). *(flow 23, UI-61, step 5)*
-- **Tapping a site of the trip** moves the map to it and opens its card (screen 8). *(flow 20, UI-58, step 5)*
-- **Tapping another place** moves the map to it and opens its place card (screen 9). *(flow 23, UI-59, step 5)*
+Search finds a place to walk to. "Add site" uses the same search to add a place to the trip, in step 5 (DESIGN.md section 8.4).
+
+- **Typing a latitude and longitude,** such as "32.08530, 34.78180", shows that position first. The app reads the numbers itself, so nothing is sent. *(flow 23, UI-66, release B)*
+- **Typing** shows the trip's own sites that match, with their distance, filtered as the user types. They are on the phone, so nothing is sent. *(flow 23, UI-19, release B)*
+- **Tapping Search** sends one question with the typed words to OpenStreetMap's search service; its places appear under the trip's sites, marked "Search by OpenStreetMap" (DESIGN.md section 8.4). *(flow 23, UI-61, release B)*
+- **Tapping a site of the trip** moves the map to it and opens its card (screen 8). *(flow 20, UI-58, release B)*
+- **Tapping a position or another place** moves the map to it and opens its place card (screen 9). *(flow 23, UI-59, release B)*
 
 **OpenStreetMap is never asked on every letter,** only on a tap on Search: its free service allows no search-as-you-type, and an app that breaks its rules can be blocked for all its users (DESIGN.md section 8.4). Partial words are fine ("bahai cent"). **No list of past searches is kept:** it would be new data on the phone that can show where the user stays (DESIGN.md section 14.2).
 
@@ -210,11 +213,11 @@ What the card shows is DESIGN.md section 6. It takes the whole tray: the button 
 
 <img alt="Place card" src="images/gui-09-place-card.svg" width="300">
 
-A place found by Search that is not one of the trip's sites, marked on the map with a grey pin.
+A place or a typed position found by Search that is not one of the trip's sites, marked on the map with a grey pin. For a position, the card's name is its numbers.
 
-- **Navigate** opens screen 10. *(flow 24, UI-29, step 5)*
+- **Navigate** opens screen 10. *(flow 24, UI-29, release B)*
+- **Copy** copies the name and the address; for a position, its numbers. *(flow 21, UI-36, release B)*
 - **"Add to trip"** opens the site form, filled from OpenStreetMap (DESIGN.md section 8.4). *(flow 31, UI-37, step 5)*
-- **Copy** copies the name and the address. *(flow 21, UI-36, step 5)*
 
 ### Screen 10. Navigate
 
@@ -301,9 +304,9 @@ Every flow that needs the screen, in one list, with the screen where it starts, 
 | 18 | Show or hide entries | 1, 6 | Step 3 | ✅ Done: chips and switches; the site card's labels (plan PR 12) |
 | 19 | Every entry of a legend | 6 | Step 3 | ✅ Done |
 | 20 | The site card | 1, or 7 → 8 | Step 4 | ✅ Done (plan PR 12): opening hours and the pins' marks; Navigate grey until release B |
-| 21 | Copy from a card | 8, 9 | Step 4 | ✅ Done (plan PR 13): the site card; the place card in step 5 |
+| 21 | Copy from a card | 8, 9 | Step 4 | ✅ Done (plan PR 13): the site card; the place card in release B |
 | 22 | Website, call, WhatsApp, or e-mail a place | 8 | Step 4 | ✅ Done (plans PR 12 and 13) |
-| 23 | Search | 7 → 9 | Step 5 | Not yet |
+| 23 | Search | 7 → 9 | Release B | Not yet |
 | | **Navigation** | | | |
 | 24 | Open the navigation panel | 8, 9 → 10 | Release B | Not yet |
 | 25 | Direction and distance offline | 10 → 11 | Step 5a | Not yet |
@@ -346,8 +349,8 @@ What each step adds to the frame, and which buttons work after it:
 - **Step 2 (plan PR 33):** the whole frame, in its final look; Trips with "Add trip" (Trip list, Add local trip) and the checker's report; plan PR 35 adds "Paste trip". Working: Trips.
 - **Step 3:** the Legend view, and the chips in the closed tray. Working: Trips and Legend.
 - **Step 4:** the site card and Navigate, in the tray. Working: Trips and Legend.
-- **Release B (steps 7 to 10):** the More view with Settings and About (plan PR 38), and the navigation panel. Working: Trips, Legend, and More.
-- **Step 5:** the Search and Add views, My trips as a full list, and the place card. Working: all five.
+- **Release B (steps 7 to 10):** the More view with Settings and About (plan PR 38), the navigation panel, and the Search view with the place card (plan PR 39). Working: Trips, Legend, Search, and More.
+- **Step 5:** the Add view, "Add to trip" on the place card, and My trips as a full list. Working: all five.
 - **Step 5a:** the offline map, in the More view.
 
 **A trip added while another is open replaces it, without asking** (the owner's decision), until "My trips" (plan PR 17), while the phone holds one trip. From plan PR 17, an added trip joins the others and nothing is replaced.
