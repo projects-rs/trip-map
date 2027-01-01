@@ -182,16 +182,13 @@ test("a site without a value has no line and no button for it", async ({ page })
 });
 
 /**
- * What: Navigate is grey until release B and says "Coming soon"; a legend label switches to its legend and shows
- *       only its entry (UI-26).
- * How: Tap Navigate; expect "Coming soon". Tap the museum's "Museums" label; expect only the museum's pin.
- * Interface: UI-29 → site-card.SiteCard; UI-26 → legend.LegendFilter.showEntry → pins.TripPins.draw
+ * What: A legend label switches to its legend and shows only its entry (UI-26).
+ * How: Tap the museum's "Museums" label; expect only the museum's pin.
+ * Interface: UI-26 → legend.LegendFilter.showEntry → pins.TripPins.draw
  */
-test("grey buttons say Coming soon; a label shows only its entry", async ({ page }) => {
+test("a label shows only its entry", async ({ page }) => {
   await openTrip(page);
   await tapPin(page, 0);
-  await page.locator("#card-navigate").tap();
-  await expect(page.locator("#message")).toHaveText("Coming soon");
   await page.locator(".card-label", { hasText: "Museums" }).tap();
   await expect(page.locator(".site-pin")).toHaveCount(1);
 });

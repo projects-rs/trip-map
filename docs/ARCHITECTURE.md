@@ -45,7 +45,9 @@ How the Trip Map app is built, and how its parts work together. What the app doe
 | `.npmrc` | npm settings: `ignore-scripts=true`, so no package runs code while it is installed |
 | `tools/check-lockfile.ts` | Build stage 3: every package in `package-lock.json` comes from npm's registry, over https, with a checksum (`npm ci` then installs exactly those) |
 | `src/map.ts` | `createMap()`: the full-screen map with OpenStreetMap's street map |
-| `src/location.ts` | class `MyLocation`: the "My location" button and the blue dot (UI-08) |
+| `src/location.ts` | class `MyLocation`: the "My location" button and the blue dot (UI-08); `position`, `turnOn` (Navigate turns location on), and `whenPosition` (a call back at the next position) for the navigation panel |
+| `src/route.ts` | Walking routes from the FOSSGIS routing server (plan PR 22): `walkOf` checks the server's answer field by field, `walkText` writes "450 m · 6 min walk", and class `WalkAsker` asks at most once a second, drops a waiting request for a newer one, and keeps recent answers |
+| `src/navigation.ts` | class `Navigation`: the navigation panel (screen 10), the route's line on the map, and the strip with End (plan PR 22) |
 | `src/format/trip.ts` | The trip file's types, format 3.2 (DESIGN.md 10):<br>1. **The types:** `Trip`, `Place`, `Site`, `Legend`, `Entry`, `Hours`.<br>2. **The fields:** the same as the schema's; format 3.1 adds a site's `note`, and 3.2 its `whatsapp`. |
 | `schema/trip-3.0.json`, `schema/trip-3.1.json`, `schema/trip-3.2.json` | The trip formats as JSON Schemas (DESIGN.md 10):<br>1. **What they hold:** the required fields, patterns, ranges, and limits.<br>2. **Kept forever:** each version stays beside the later ones (DESIGN.md 11.1).<br>3. **The one the build uses:** the version `FORMAT_VERSION` names, now 3.2. |
 | `src/format/check-trip.ts` | The trip checker (DESIGN.md 10.2), called as `checkTrip(text, context)`:<br>• **In:** a trip file's text, and what the trip is for: `"own"`, `"group"`, or `"public"`<br>• **Out:** the trip, or none when a problem is an Error; and the list of problems, each with its rule, level, place in the file, and a plain message<br>• **Runs** on the phone and in Node: plain TypeScript, with no page, storage, or network<br>• **Rules checked here:** I1, I2, I6, I7, and I9 to I12; first, the limits of rule I5, nesting (12 levels) and list length (500, read from the schema), so a crafted file cannot freeze the phone; and, in their own section, link rules R2 to R6 (DESIGN.md 14.3.2, the one place for link rules), links that hide where they go or look like another site, and rules S1 and S2 (10.2), markup and hidden characters in every text of the file. The other rules are in the files below |
@@ -127,6 +129,8 @@ index.html
        ├─ map.ts        createMap("map")  → the Leaflet map
        ├─ location.ts   new MyLocation(map, button, showMessage)
        │                  → navigator.geolocation (the phone's location)
+       ├─ route.ts      new WalkAsker()     → fetch the FOSSGIS routing server, once a second at most
+       ├─ navigation.ts new Navigation(…)   → the panel, the route's line, the strip; MyLocation, WalkAsker
        ├─ tray.ts       new Tray(…)         → the button row, the views, the heights, Back
        ├─ trips-view.ts new TripsView(…)    → the title, Trips, "Add trip"
        ├─ add-trip.ts   new AddTrip(…)      → the file picker; the report
@@ -172,11 +176,13 @@ Every Leaflet call the app makes, with its place in the reference (update this t
 | `map.on("dragstart", …)` | `location.ts` | [Map: on](https://leafletjs.com/reference.html#map-on). The map's `dragstart` event is fired by Leaflet 1.9.4 ([Map.Drag.js](https://github.com/Leaflet/Leaflet/blob/v1.9.4/src/map/handler/Map.Drag.js), line 115) but not listed in the reference; the test "dragging stops it" guards it |
 | `map.attributionControl.setPrefix(…)` | `map.ts` | [Control.Attribution: setPrefix](https://leafletjs.com/reference.html#control-attribution-setprefix) |
 | `L.tileLayer(url, options)`, options `maxZoom`, `attribution` | `map.ts` | [TileLayer: Creation](https://leafletjs.com/reference.html#tilelayer-l-tilelayer), [maxZoom](https://leafletjs.com/reference.html#tilelayer-maxzoom), [attribution](https://leafletjs.com/reference.html#layer-attribution) |
-| `.addTo(map)`, `.remove()` | `map.ts`, `location.ts` | [Layer: addTo](https://leafletjs.com/reference.html#layer-addto), [remove](https://leafletjs.com/reference.html#layer-remove) |
+| `.addTo(map)`, `.remove()` | `map.ts`, `location.ts`, `navigation.ts` | [Layer: addTo](https://leafletjs.com/reference.html#layer-addto), [remove](https://leafletjs.com/reference.html#layer-remove) |
 | `L.latLng(lat, lng)` | `location.ts` | [LatLng: Creation](https://leafletjs.com/reference.html#latlng-l-latlng) |
 | `L.circleMarker(latLng, options)`, `.setLatLng`, `.getLatLng` | `location.ts` | [CircleMarker: Creation](https://leafletjs.com/reference.html#circlemarker-l-circlemarker), [setLatLng](https://leafletjs.com/reference.html#circlemarker-setlatlng) |
 | `L.circle(latLng, options)`, `.setRadius(r)` | `location.ts` | [Circle: Creation](https://leafletjs.com/reference.html#circle-l-circle), [setRadius](https://leafletjs.com/reference.html#circle-setradius) |
-| Options `color`, `weight`, `fillColor`, `fillOpacity`, `stroke`, `className`, `interactive` | `location.ts` | Inherited from [Path](https://leafletjs.com/reference.html#path-color) |
+| `L.polyline(points, options)`, `.getBounds()` | `navigation.ts` | [Polyline: Creation](https://leafletjs.com/reference.html#polyline-l-polyline), [getBounds](https://leafletjs.com/reference.html#polyline-getbounds) |
+| `.fitBounds(bounds, options)`, option `padding` | `navigation.ts` | [Map: fitBounds](https://leafletjs.com/reference.html#map-fitbounds), [padding](https://leafletjs.com/reference.html#fitbounds-options-padding) |
+| Options `color`, `weight`, `opacity`, `fillColor`, `fillOpacity`, `stroke`, `className`, `interactive` | `location.ts`, `navigation.ts` | Inherited from [Path](https://leafletjs.com/reference.html#path-color) |
 | `L.version` | `leaflet.ts` | [version](https://leafletjs.com/reference.html#version) |
 
 ## How the app runs

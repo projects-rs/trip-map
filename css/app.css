@@ -700,6 +700,12 @@ body[data-tray="full"] #message {
   color: #495057;
   text-align: left;
 }
+/* The walk line (DESIGN.md section 6, item 3): it comes a moment after the card opens. */
+.card-walk {
+  margin: 0 0 8px;
+  color: var(--active);
+  font-weight: 600;
+}
 /* The phone and WhatsApp numbers, shown so the user sees where Call and WhatsApp lead (DESIGN.md section 6). */
 .card-number {
   margin: 0 0 4px;
@@ -745,10 +751,6 @@ body[data-tray="full"] #message {
 .view .card-action[hidden] {
   display: none;
 }
-/* Navigate until release B: grey, in its place (docs/GUI.md, section 5). */
-.view .card-action.soon {
-  opacity: 0.4;
-}
 .card-desc,
 .card-note {
   white-space: pre-line;
@@ -759,4 +761,48 @@ body[data-tray="full"] #message {
   list-style: none;
   color: #495057;
   font-size: 14px;
+}
+
+/* The route's strip under the trip's title (DESIGN.md section 7.1): the walk, End, and the credit. */
+.route-strip {
+  position: fixed;
+  top: calc(72px + env(safe-area-inset-top, 0px));
+  left: 12px;
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--button-bg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  z-index: 1001; /* above the install help, which shares its place: during a walk, the route comes first */
+}
+.route-strip[hidden] {
+  display: none;
+}
+.route-strip p {
+  margin: 0;
+}
+#route-strip-text {
+  flex: 1;
+  font-weight: 600;
+}
+#route-end {
+  min-height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 20px;
+  background: var(--active);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+}
+/* The routing server's credit, which its terms require, with a link to report map errors (DESIGN.md section 14.1). */
+.route-credit {
+  width: 100%;
+  margin: 8px 0 0;
+  color: #6c757d;
+  font-size: 12px;
 }

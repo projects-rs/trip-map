@@ -4,16 +4,14 @@
 // The site card (DESIGN.md section 6; docs/GUI.md, screen 8; plan PR 12): a tap on a pin shows its site in
 // the tray at half height. Every text comes from the trip, so it is set only as plain text (section 14.3).
 // Website, Call, WhatsApp, and E-mail show only when the site has them; Navigate and Copy always, first.
-// Copy puts the site's details on the clipboard (section 6.1). Navigate is grey and says "Coming soon"
-// until release B brings the navigation panel (section 7.1; docs/GUI.md, section 5).
+// Copy puts the site's details on the clipboard (section 6.1). Navigate, and a tap on the address, open the
+// navigation panel (section 7.1). While the blue dot is on, the walk comes a moment later, under the address.
 
 import type { Legend, Site, Trip } from "./format/trip.ts";
 import iconSet from "../icons/icons.json" with { type: "json" };
 import { entryColor } from "./pin-slices.ts";
 import { hoursStatus, weeklyHours } from "./opening-hours.ts";
-
-/** What a grey button says (docs/GUI.md, section 5). */
-const COMING_SOON = "Coming soon";
+import { walkText, type Walk } from "./route.ts";
 
 /** What Copy says, and for how long, in milliseconds: about 2 seconds (DESIGN.md section 6.1). */
 const COPIED = "Copied";
@@ -47,6 +45,8 @@ export type SiteCardParts = {
   kind: HTMLElement;
   status: HTMLElement;
   address: HTMLButtonElement;
+  /** The walk line, "450 m · 6 min walk" (DESIGN.md section 6, item 3). */
+  walk: HTMLElement;
   /** The numbers as text, so the user sees where Call and WhatsApp lead before tapping (DESIGN.md section 6). */
   phone: HTMLElement;
   whatsappNumber: HTMLElement;
@@ -67,6 +67,10 @@ export type SiteCardParts = {
   openCard: () => void;
   /** A legend label's tap (UI-26): its legend becomes active, showing only that entry (src/legend.ts). */
   onLabel: (legend: Legend, entryId: string) => void;
+  /** Navigate, and a tap on the address: opens the navigation panel (src/navigation.ts). */
+  onNavigate: (site: Site) => void;
+  /** Asks for the walk to a site; null, with nothing sent, while the blue dot is off (DESIGN.md section 6). */
+  walkTo: (site: Site) => Promise<Walk | null> | null;
 };
 
 /** Sets an element's text, and hides it when there is none (DESIGN.md section 6: a line with no value is hidden). */
@@ -152,9 +156,9 @@ export class SiteCard {
   private site: Site | undefined;
 
   constructor(private readonly parts: SiteCardParts) {
-    parts.navigateButton.addEventListener("click", this.comingSoon);
+    parts.navigateButton.addEventListener("click", this.onNavigate);
     parts.copyButton.addEventListener("click", this.onCopy);
-    parts.address.addEventListener("click", this.comingSoon); // opens Navigate, from release B
+    parts.address.addEventListener("click", this.onNavigate);
   }
 
   /** The trip whose sites the card shows: its time zone and legends. */
@@ -169,6 +173,8 @@ export class SiteCard {
     setText(parts.name, site.name);
     setText(parts.kind, ICON_NAMES.get(site.icon));
     setText(parts.address, site.address ?? `${site.lat}, ${site.lng}`);
+    setText(parts.walk, undefined); // until this site's walk comes
+    this.showWalk(site);
     // Each number shows only with its button; WhatsApp's only when it is not the phone number again
     const hasCall = callOf(site) !== undefined;
     setText(parts.phone, hasCall ? `Phone ${site.phone}` : undefined);
@@ -243,8 +249,21 @@ export class SiteCard {
     }
   };
 
-  /** Navigate, and a tap on the address, until release B (DESIGN.md section 7.1; docs/GUI.md, section 5). */
-  private comingSoon = (): void => {
-    this.parts.showMessage(COMING_SOON);
+  /** Navigate, and a tap on the address (DESIGN.md section 7.1). */
+  private onNavigate = (): void => {
+    if (this.site !== undefined) this.parts.onNavigate(this.site);
   };
+
+  /**
+   * The walk line: asked when the card opens, shown when the answer comes, unless the card shows another
+   * site by then. No line with the blue dot off, no connection, or no answer; never a straight-line guess.
+   */
+  private async showWalk(site: Site): Promise<void> {
+    const asking = this.parts.walkTo(site);
+    if (asking === null) return;
+    const walk = await asking;
+    // prettier-ignore
+    if ((walk === null) || (this.site !== site)) return;
+    setText(this.parts.walk, walkText(walk));
+  }
 }

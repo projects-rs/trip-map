@@ -47,6 +47,8 @@ export class MyLocation {
   private watchId: number | null = null;
   /** The blue dot and its circle; null until the first position. */
   private marker: Marker | null = null;
+  /** Who waits for the next position: the navigation panel (src/navigation.ts); each is called once. */
+  private waiters: ((at: Leaflet.LatLng) => void)[] = [];
 
   /**
    * Connects the "My location" button to the phone's location and the map.
@@ -70,6 +72,23 @@ export class MyLocation {
   /** The current mode. */
   get currentMode(): Mode {
     return this.mode;
+  }
+
+  /** Where the blue dot is now; null while there is none: location off, or the first position not found yet. */
+  get position(): Leaflet.LatLng | null {
+    return this.marker?.dot.getLatLng() ?? null;
+  }
+
+  /** Navigate turns location on as a tap of the button would, when it is off (DESIGN.md section 7.1). */
+  turnOn(): void {
+    if (this.mode === "off") this.onTap();
+  }
+
+  /** Calls back once with the next position, or at once when the blue dot is already on the map. */
+  whenPosition(callback: (at: Leaflet.LatLng) => void): void {
+    const at = this.position;
+    if (at === null) this.waiters.push(callback);
+    else callback(at);
   }
 
   /** Called by the browser on a tap of the button. */
@@ -116,6 +135,10 @@ export class MyLocation {
       this.marker.circle.setLatLng(latLng).setRadius(position.coords.accuracy);
     }
 
+    const waiters = this.waiters;
+    this.waiters = [];
+    for (const callback of waiters) callback(latLng);
+
     if (this.mode === "waiting") {
       this.map.setView(latLng, Math.max(this.map.getZoom(), STREET_ZOOM));
       this.setMode("shown");
@@ -129,6 +152,7 @@ export class MyLocation {
     if (error.code === error.PERMISSION_DENIED) {
       this.stopWatching();
       this.removeMarker(); // an old position must not stay on the map
+      this.waiters = []; // no position will come
       this.setMode("off");
       this.showMessage(MSG_DENIED);
     } else if (this.mode === "waiting") {

@@ -467,7 +467,7 @@ A short tap on a pin opens its card:
 
 1. **Icon title:** the name of the site's icon, for example "History / monument".
 2. **Address,** or the GPS position when the site has no street address.
-3. **The walk** (release B), on its own line under the address: the walking route's distance and time, such as "450 m · 6 min walk". The card opens at once with everything else; the app then asks the routing server (section 7) for the route and adds the line when the answer comes. With no connection, no location, or no answer, the line is left out. Never a straight-line guess: the owner's decision, as in Google Maps and Apple Maps. Whether every card asks is decided in release B (section 15, question 17).
+3. **The walk** (release B), on its own line under the address: the walking route's distance and time, such as "450 m · 6 min walk". The card opens at once with everything else; the app then asks the routing server (section 7) for the route and adds the line when the answer comes. With no connection, no location, or no answer, the line is left out. Never a straight-line guess: the owner's decision, as in Google Maps and Apple Maps. Every card asks while the blue dot is on, with no setting (the owner's decision); with the blue dot off, nothing is sent.
 4. **Description:** free text.
 5. **Note:** the trip users' note on the site (`note`, section 10), such as "Tickets for 10:00 are in the shared folder". In a group trip every member sees it. A note is private: it is never in a public trip (rule I11). A trip written outside the app can carry it from plan PR 12; writing and editing it in the app comes in step 5.
 6. **Webpage link.**
@@ -486,7 +486,7 @@ A line the site has no value for is hidden. So is its button: **Navigate** and *
 | Long press on any text | The phone's own behavior: select and copy all or part of it; each field is copied on its own |
 | Long press on the link | The phone's own link menu (Copy link, Open, …) |
 | Tap on **Copy** | Copies the name, the address, the website, and the phone number, each on its own line; a line the site has none for is left out. A short "Copied" message shows for about 2 seconds |
-| Short tap on the address | Opens the navigation panel (section 7.1), from release B; until then it says "Coming soon", as Navigate does |
+| Short tap on the address | Opens the navigation panel (section 7.1), as Navigate does |
 | Tap on **WhatsApp** | Opens a chat with the place in WhatsApp, or WhatsApp's web page when the app is not installed |
 | Short tap on the link | Opens the page in the phone's default browser |
 
@@ -497,9 +497,13 @@ A line the site has no value for is hidden. So is its button: **Navigate** and *
 **Navigate** on a site card, or a short tap on its address, opens **"Navigate to <site>"**, with the walking distance and time. So does **Navigate** on a search result's card, for any address, place, or latitude and longitude the user types (section 8.4):
 
 - **Start:** route, turn-by-turn directions, and voice, on the app's map (release B); without a connection, the direction and distance to the site (section 7.4, part A3).
-- **Cancel.**
+- **Cancel:** back to the card.
 
-Navigation stays inside the app (the owner's decision): the panel offers no other navigation app. **Copy** still puts a site's details on the clipboard, to paste anywhere (section 6.1). The panel comes with release B; until then, Navigate and a tap on the address say "Coming soon".
+With the blue dot off, Navigate turns "My location" on by itself, as a tap on its button would: the tap is the user asking for a walk (the owner's decision). The first time, the phone asks for permission. Until the walk is found, the panel says so ("Finding your position…", "Finding the walking route…"), and Start stays grey; with no route, it says "No walking route found." or, offline, "A walking route needs a connection.".
+
+**Start** draws the route from the blue dot to the site on the map, shows all of it, and closes the tray. A **strip** under the trip's title shows the walk ("450 m · 6 min walk"), **End**, which takes the route away, and the routing server's credit with a link to report a map error (section 14.1). Plan PR 23 turns the strip into the turn-by-turn banner (the owner's decision). The strip lies over the install help, which shares its place: during a walk, the route comes first.
+
+Navigation stays inside the app (the owner's decision): the panel offers no other navigation app. **Copy** still puts a site's details on the clipboard, to paste anywhere (section 6.1).
 
 ### 7.2 In-app navigation
 
@@ -1810,7 +1814,7 @@ The user's GPS position stays on the phone, with four exceptions, explained in t
 
 - **"See on Google Maps"** (step 15) sends the site's name and position to Google when the user taps it; it is shown only on a trip's sites, never on the user's own or a group's (section 6, item 11).
 - **The WhatsApp button** tells WhatsApp (Meta) the place's number when the user taps it; nothing is sent before the tap (section 6).
-- **In-app walking routes** send the start point (the user's position) and the destination to the routing server, which keeps the request in its log. From release B, so does opening a site card while the location is on, for its walk line (section 6).
+- **In-app walking routes** send the start point (the user's position) and the destination to the routing server, which keeps the request in its log. So does opening a site card while the blue dot is on, for its walk line (section 6), for every site, the user's own and a group's included (the owner's decision: the server learns only the two positions, and the walking time to the apartment is worth it; unlike "See on Google Maps", which is kept to public sites). The app asks at most once a second, and keeps recent answers, so the same walk is asked once.
 - **Map images** are requested from the map server (today OpenStreetMap's) for the area being viewed. Each request carries the area and the phone's internet address, so the server can tell roughly where the user is looking; after "My location", that is the area around the user. Every online map works this way. An offline map (section 7.4) sends no such requests.
 - **Searching OpenStreetMap** sends the search words and the visible map area (section 8.4), from release B. A typed latitude and longitude is read on the phone and sent nowhere.
 
@@ -1843,7 +1847,7 @@ The app must be safe to use. Nothing a user receives (a trip, a link, a shared c
 | `script-src 'self'` | Only the app's own script files run: no inline code, no code from another website | Code hidden in a trip, a link, or any outside text can never run, even if it got past every other check |
 | `style-src 'self'` | Only the app's own style files | Outside text cannot restyle the page to mislead |
 | `img-src 'self' data: https://tile.openstreetmap.org` | Images from the app, from OpenStreetMap's map server, and inline `data:` images | The map images; Leaflet swaps a map image it stops loading for a tiny blank `data:` image. An image cannot run code, and a `data:` image is already inside the page, so no website learns anything. A common setting for map apps |
-| `connect-src 'self'` | The app's code may ask only its own address for data | Nothing is sent elsewhere by accident; each new service (routing, search, Firebase) is added by the pull request that brings it |
+| `connect-src 'self' https://routing.openstreetmap.de` | The app's code may ask only its own address, and the FOSSGIS routing server for walking routes (section 7), for data | Nothing is sent elsewhere by accident; each new service (search, Firebase) is added by the pull request that brings it |
 | `font-src 'self'`, `manifest-src 'self'` | Fonts and the manifest from the app only | Nothing else is needed |
 | `object-src 'none'`, `base-uri 'none'`, `form-action 'none'` | No plugins, no changing the page's base address, no form sent anywhere | Closes old ways around the rules above |
 
@@ -2017,4 +2021,3 @@ Only questions still open are listed. Decided questions are written in the secti
 14. **More sources for the positions of restaurants, bars, cafés, and shops.** They are used once their licenses are checked and fit. OpenStreetMap often lacks such places, and AI-made trips (question 4) will need them most. Two sources allow keeping and publishing positions: Overture Maps (CDLA-Permissive-2.0) and Foursquare Open Places (Apache-2.0), both with credit; Google, Apple, Bing, and HERE do not. Their positions are sometimes guessed from the address, so they would be a second source only, for changing places only (section 10.1), taken only when: two independent sources agree within about 30 meters; the source's address is the site's, and OpenStreetMap finds that exact building close by; and the source's confidence is high and the place is not marked closed. A site that fails is left out. **Open:** a tool to read their data (large files by area, not a search service); whether their licenses fit the trip's license, and how they are credited; the exact distances.
 15. **The language of public trips.** For now public trips are in English only (section 12.1). **To decide:** trips in other languages (the place's or the user's), how a trip in several languages is stored (a name in another language is a new, separate field, section 10), and how the trip list shows a trip's language.
 16. **The maintainer app** (section 12.6): one command, or an app with screens, and what it does beyond checking a trip, giving it its `uid`, and placing its file. Designed in release E.
-17. **The walk line on site cards: decide in release B.** From release B, opening a site card while the location is on asks the routing server for the walk (section 6), which sends the user's position and the site's (section 14.2). **To decide:** every card asks, or only when a setting such as "Show walking time on site cards" is on.
