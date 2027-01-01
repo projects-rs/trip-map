@@ -14,6 +14,7 @@ Everything the app uses that it did not write itself, with its license and the c
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) data | The street map | — | Open Database License (ODbL) | "© OpenStreetMap contributors", shown on the map with a link |
 | [Material Design Icons](https://pictogrammers.com/library/mdi/) by Pictogrammers | The pins' icons (`icons/`, DESIGN.md section 5.4) | Icon set 1.0 | Apache-2.0 (the Pictogrammers Free License), published with the app in `licenses/icons.txt`, with the full Apache-2.0 text in `licenses/icons-apache-2.0.txt` | © Pictogrammers. Changed by Trip Map: published without their dark circle, to sit on the pin's colors; each changed file says so |
 | OpenStreetMap tile server | Map images while online | — | [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/) | Light use only; no bulk or offline downloading |
+| [FOSSGIS routing server](https://routing.openstreetmap.de/about.html) | Walking routes, and the walk line on site cards (DESIGN.md section 7; plan PR 22) | — | FOSSGIS usage terms; its routes are built from OpenStreetMap data (ODbL) | At most one request a second, no heavy use; credited in the navigation panel and the route strip, with a link to report a map error |
 
 ## Used by `trip-db`'s tools, not by the app
 

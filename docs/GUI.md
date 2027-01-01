@@ -194,14 +194,14 @@ Search finds a place to walk to. "Add site" uses the same search to add a place 
 
 What the card shows is DESIGN.md section 6. It takes the whole tray: the button row hides until the card closes.
 
-- **Tapping a pin** slides the card up by itself to half height: the name, the status, the address, the legend labels, the buttons, and the first lines of the description, with the pin in sight above it, drawn as a drop (the owner's decision; DESIGN.md section 5.1). The user swipes up for more. Tapping another pin while a card is open does the same: the card shows that site, at half height. The walk line, under the address, comes a moment later, from release B (DESIGN.md section 6).
+- **Tapping a pin** slides the card up by itself to half height: the name, the status, the address, the legend labels, the buttons, and the first lines of the description, with the pin in sight above it, drawn as a drop (the owner's decision; DESIGN.md section 5.1). The user swipes up for more. Tapping another pin while a card is open does the same: the card shows that site, at half height. The walk line, under the address, comes a moment later, while the blue dot is on (DESIGN.md section 6; plan PR 22).
 - **Swiping down** goes one step at a time: from full to half, and from half to closed, as in Google Maps and Apple Maps (the owner's decision). *(flow 20, UI-20, step 4)*
 - **Swiping up** shows the full card: the weekly hours, all its legend entries, and the whole description. *(flow 20, UI-21, step 4)*
 - **A long press on any text** uses the phone's own text selection, to copy all or part of it (DESIGN.md section 6.1). *(flow 21, UI-22, step 4)*
 - **The numbers:** the phone number, and the WhatsApp number when it is another one, are shown as text under the address, so the user sees where Call and WhatsApp lead (DESIGN.md section 6). *(flow 22, step 4)*
 - **The buttons:** Navigate and Copy are always shown, first; Website, Call, WhatsApp, and E-mail only when the site has one, hidden otherwise (DESIGN.md section 6).
 - **Copy** copies the name, the address, the website, and the phone number, each on its own line; a line the site has none for is left out, and a short "Copied" message shows for about 2 seconds (the owner's decision). *(flow 21, UI-36, step 4)*
-- **Navigate,** or a tap on the address, opens screen 10. Until release B it says "Coming soon" (DESIGN.md section 7.1). *(flow 24, UI-29 and UI-23, release B)*
+- **Navigate,** or a tap on the address, opens screen 10, and turns "My location" on when it is off (DESIGN.md section 7.1). *(flow 24, UI-29 and UI-23, release B)*
 - **Tapping the website** opens it in the phone's browser; **a long press** opens the phone's own link menu (copy, open). *(flow 22, UI-24 and UI-25, step 4)*
 - **Call or E-mail** opens the phone's dialer or mail app, for public places only (DESIGN.md section 6). *(flow 22, UI-35, step 4)*
 - **WhatsApp** opens a chat with the place in WhatsApp, or WhatsApp's web page when it is not installed; public places only (DESIGN.md section 6). *(flow 22, step 4)*
@@ -225,7 +225,8 @@ A place or a typed position found by Search that is not one of the trip's sites,
 
 The navigation panel (DESIGN.md section 7.1), opened from a site card or a place card. It shows the walking distance and time, and one choice: navigation stays inside the app (the owner's decision). *(flows 24–27, UI-40, release B)*
 
-- **Start** starts navigation inside the app (DESIGN.md section 7.2); without a connection, it opens screen 11. *(flows 26 and 27, UI-41: release B; offline, step 5a)*
+- **Start** starts navigation inside the app (DESIGN.md section 7.2): today it draws the route on the map, closes the tray, and shows a strip with the walk and **End** (plan PR 22); turn by turn comes in plan PR 23. Without a connection, it opens screen 11. *(flows 26 and 27, UI-41: release B; offline, step 5a)*
+- **Cancel,** or ‹, goes back to the card. *(flow 24, release B)*
 
 Until step 5a, Start without a connection says that navigation needs one.
 
@@ -303,14 +304,14 @@ Every flow that needs the screen, in one list, with the screen where it starts, 
 | 17 | Switch legend | 6 | Step 3 | ✅ Done |
 | 18 | Show or hide entries | 1, 6 | Step 3 | ✅ Done: chips and switches; the site card's labels (plan PR 12) |
 | 19 | Every entry of a legend | 6 | Step 3 | ✅ Done |
-| 20 | The site card | 1, or 7 → 8 | Step 4 | ✅ Done (plan PR 12): opening hours and the pins' marks; Navigate grey until release B |
+| 20 | The site card | 1, or 7 → 8 | Step 4 | ✅ Done (plan PR 12): opening hours and the pins' marks; the walk line (plan PR 22) |
 | 21 | Copy from a card | 8, 9 | Step 4 | ✅ Done (plan PR 13): the site card; the place card in release B |
 | 22 | Website, call, WhatsApp, or e-mail a place | 8 | Step 4 | ✅ Done (plans PR 12 and 13) |
 | 23 | Search | 7 → 9 | Release B | Not yet |
 | | **Navigation** | | | |
-| 24 | Open the navigation panel | 8, 9 → 10 | Release B | Not yet |
+| 24 | Open the navigation panel | 8, 9 → 10 | Release B | ✅ Done (plan PR 22): from the site card; from the place card with plan PR 39 |
 | 25 | Direction and distance offline | 10 → 11 | Step 5a | Not yet |
-| 26 | A walking route in the app | 10 | Release B | Not yet |
+| 26 | A walking route in the app | 10 | Release B | ✅ Done (plan PR 22): the route on the map, with the strip and End |
 | 27 | Turn by turn, with voice | 10 | Release B | Not yet, not drawn |
 | | **Several trips, and changes** | | | |
 | 28 | Switch trips | 2 | Step 5 | Not yet |

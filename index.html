@@ -18,7 +18,7 @@
        tiny blank one written that way; an image cannot run code, so this opens nothing. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self' https://routing.openstreetmap.de; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <!-- viewport-fit=cover lets the map reach under the phone's notch;
        the buttons keep clear of it with the safe-area insets in app.css. -->
@@ -146,8 +146,13 @@
             <strong>Website, Call, WhatsApp, and E-mail</strong> on a site's card open the site, the phone, WhatsApp, or
             your e-mail app, only when you tap them. WhatsApp (Meta) then knows the place's number.
           </li>
+          <li>
+            <strong>Walking routes</strong> come from the FOSSGIS routing server, routing.openstreetmap.de. Opening a
+            site's card while your blue dot is on, or tapping Navigate, sends it your position and the site's; it keeps
+            them in its log.
+          </li>
         </ul>
-        <p>Nothing else is sent. When the app starts using a new service, such as walking routes, this page says so.</p>
+        <p>Nothing else is sent. When the app starts using a new service, such as search, this page says so.</p>
       </section>
 
       <!-- Notices (DESIGN.md section 14.1): the same list as NOTICES.md; each license is published with the app. -->
@@ -171,6 +176,10 @@
           <li>
             <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Map data</a>: ©
             OpenStreetMap contributors, Open Database License
+          </li>
+          <li>
+            <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">Walking routes</a>: the
+            FOSSGIS routing server, from OpenStreetMap data
           </li>
         </ul>
       </section>
@@ -212,17 +221,19 @@
       </section>
 
       <!-- The site card (screen 8, DESIGN.md section 6): its text is set by src/site-card.ts, always as plain text.
-           Website, Call, WhatsApp, and E-mail show only when the site has them; Navigate is grey until release B. -->
+           Website, Call, WhatsApp, and E-mail show only when the site has them; the walk line only while the blue dot
+           is on, a moment after the card opens. Navigate and the address open the navigation panel. -->
       <section id="view-card" class="view site-card" data-view="card" aria-labelledby="card-name" hidden>
         <h2 id="card-name"></h2>
         <p id="card-kind" class="card-kind"></p>
         <p id="card-status" class="card-status"></p>
         <button id="card-address" class="card-address" type="button"></button>
+        <p id="card-walk" class="card-walk" hidden></p>
         <p id="card-phone" class="card-number" hidden></p>
         <p id="card-whatsapp-number" class="card-number" hidden></p>
         <div id="card-labels" class="card-labels" role="group" aria-label="Legend entries"></div>
         <div class="card-actions">
-          <button id="card-navigate" class="card-action soon" type="button">Navigate</button>
+          <button id="card-navigate" class="card-action" type="button">Navigate</button>
           <button id="card-copy" class="card-action" type="button">Copy</button>
           <a id="card-website" class="card-action" target="_blank" rel="noopener noreferrer" hidden>Website</a>
           <a id="card-call" class="card-action" hidden>Call</a>
@@ -232,6 +243,19 @@
         <p id="card-desc" class="card-desc"></p>
         <p id="card-note" class="card-note" hidden><strong>Note</strong> <span id="card-note-text"></span></p>
         <ul id="card-hours" class="card-hours" aria-label="Opening hours" hidden></ul>
+      </section>
+      <!-- The navigation panel (screen 10, DESIGN.md section 7.1): its text is set by src/navigation.ts. -->
+      <section id="view-navigate" class="view" data-view="navigate" aria-labelledby="navigate-title" hidden>
+        <h2><button class="back" type="button" aria-label="Back">‹</button><span id="navigate-title"></span></h2>
+        <p id="navigate-walk"></p>
+        <button id="navigate-start" type="button" disabled>Start</button>
+        <button id="navigate-cancel" type="button">Cancel</button>
+        <p class="route-credit">
+          Walking routes:
+          <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">FOSSGIS</a>, from ©
+          OpenStreetMap contributors.
+          <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Report a map error</a>
+        </p>
       </section>
       <!-- The checker's report (screen 5, DESIGN.md section 10.2): its text is set by src/add-trip.ts. -->
       <section id="trip-report" class="view trip-report" data-view="report" aria-labelledby="trip-report-title" hidden>
@@ -301,6 +325,17 @@
     </button>
 
     <p id="message" role="status" aria-live="polite" hidden></p>
+
+    <!-- The route's strip (DESIGN.md section 7.1), under the trip's title while a route is on the map: the walk,
+       End, and the routing server's credit. Plan PR 23 turns it into the turn-by-turn banner. -->
+    <section id="route-strip" class="route-strip" aria-label="Route" hidden>
+      <p id="route-strip-text"></p>
+      <button id="route-end" type="button">End</button>
+      <p class="route-credit">
+        Route: <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">FOSSGIS</a> ·
+        <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Report a map error</a>
+      </p>
+    </section>
 
     <!-- Install help (DESIGN.md section 3.1): shown on Android until the app is
        installed or the card is closed; its text is set by src/install.ts. -->

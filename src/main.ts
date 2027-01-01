@@ -18,9 +18,11 @@ import { TripsView } from "./trips-view.ts";
 import { Tray } from "./tray.ts";
 import { SiteCard } from "./site-card.ts";
 import { connectAbout } from "./about.ts";
+import { Navigation } from "./navigation.ts";
+import { WalkAsker, type Walk } from "./route.ts";
 import { checkInBackground } from "./check-in-background.ts";
 import { loadKeptTrip, saveTripText } from "./trip-store.ts";
-import type { Legend, Trip } from "./format/trip.ts";
+import type { Legend, Site, Trip } from "./format/trip.ts";
 import type { Leaflet } from "./leaflet.ts";
 
 /** How long a message stays on the screen, in milliseconds. */
@@ -118,6 +120,7 @@ const cardParts = {
   kind: requireElement("card-kind", HTMLParagraphElement),
   status: requireElement("card-status", HTMLParagraphElement),
   address: requireElement("card-address", HTMLButtonElement),
+  walk: requireElement("card-walk", HTMLParagraphElement),
   phone: requireElement("card-phone", HTMLParagraphElement),
   whatsappNumber: requireElement("card-whatsapp-number", HTMLParagraphElement),
   labels: requireElement("card-labels", HTMLDivElement),
@@ -131,6 +134,15 @@ const cardParts = {
   note: requireElement("card-note", HTMLParagraphElement),
   noteText: requireElement("card-note-text", HTMLSpanElement),
   hours: requireElement("card-hours", HTMLUListElement),
+};
+const navigationParts = {
+  title: requireElement("navigate-title", HTMLSpanElement),
+  walk: requireElement("navigate-walk", HTMLParagraphElement),
+  startButton: requireElement("navigate-start", HTMLButtonElement),
+  cancelButton: requireElement("navigate-cancel", HTMLButtonElement),
+  strip: requireElement("route-strip", HTMLElement),
+  stripText: requireElement("route-strip-text", HTMLParagraphElement),
+  endButton: requireElement("route-end", HTMLButtonElement),
 };
 const aboutParts = {
   aboutChoice: requireElement("more-about", HTMLButtonElement),
@@ -205,11 +217,21 @@ function endStartScreen(): void {
  * @returns  What shows a newly opened trip on the map.
  */
 function tripOnMap(map: Leaflet.Map, tray: Tray, storage: Storage | null): (trip: Trip) => void {
+  const location = new MyLocation(map, button, showMessage);
+  const askWalk = new WalkAsker().ask;
+  const traySteps = { showView: tray.show, back: tray.back, close: tray.close };
+  const navigation = new Navigation({ ...navigationParts, ...traySteps, map, location, askWalk });
+  // The walk line only while the blue dot is on: with it off, nothing is sent (DESIGN.md section 6)
+  const walkTo = (site: Site): Promise<Walk | null> | null => {
+    const at = location.position;
+    return at === null ? null : askWalk(at, site);
+  };
   // Every change of the legend draws the pins again (docs/GUI.md, screens 1 and 6)
   const onChange = (shown: Legend | undefined, hidden: ReadonlySet<string>): void => pins.draw(shown, hidden);
   const legend = new LegendFilter({ ...legendParts, storage, onChange });
   const openCard = (): void => tray.openAtHalf("card");
-  const card = new SiteCard({ ...cardParts, showMessage, openCard, onLabel: legend.showEntry });
+  const cardSteps = { openCard, onLabel: legend.showEntry, onNavigate: navigation.open, walkTo };
+  const card = new SiteCard({ ...cardParts, ...cardSteps, showMessage });
   const pins = new TripPins(map, card.show);
   return (trip: Trip): void => {
     pins.show(trip);
@@ -221,7 +243,6 @@ function tripOnMap(map: Leaflet.Map, tray: Tray, storage: Storage | null): (trip
 /** Start-up, part 2: creates the map, shows the kept trip, and connects the buttons. */
 function start(): void {
   const map = createMap("map");
-  new MyLocation(map, button, showMessage);
   const tray = new Tray({ ...trayParts, showMessage });
   const storage = browserStorage();
   const showOnMap = tripOnMap(map, tray, storage);
